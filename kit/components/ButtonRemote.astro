@@ -1,0 +1,253 @@
+---
+import { stringify } from 'devalue';
+import { toSecureProps } from '../astro/secureProps';
+
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import Loader from './Loader.astro';
+
+// Colored Button Reference: https://getbootstrap.com/docs/5.3/components/buttons/
+const {
+  id,
+  type = 'button',
+  color = 'primary',
+  icon = 'circle-fill',
+  text = 'Click',
+  size,
+  tooltip,
+  props,
+  params,
+  disabled,
+  loading,
+  redirect,
+  reload,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  modal,
+  'modal-size': modalSize,
+  'modal-icon': modalIcon,
+  'modal-head': modalHead,
+  'modal-redirect': modalRedirect,
+  toast,
+  'toast-icon': toastIcon,
+  'toast-head': toastHead,
+  endpoint,
+  'endpoint-callback': endpointCallback,
+  heartbeat,
+  'heartbeat-time': heartbeatTime,
+  'heartbeat-text': heartbeatText,
+  partial,
+  'partial-parent': partialParent,
+  'partial-target': partialTarget,
+  'remove-parent': removeParent,
+} = Astro.props;
+
+const partialPosition = Astro.props['partial-position'] || (partial && (partialParent || partialTarget) && 'innerHTML');
+
+const endpointCallbackArgs = endpointCallback
+  && Astro.props['endpoint-callback-args']
+  && stringify(Astro.props['endpoint-callback-args']);
+---
+<kit-button-remote
+  data-config={JSON.stringify({
+    icon, text, params,
+    heartbeat, heartbeatTime, heartbeatText,
+    redirect, reload,
+    modal, modalIcon, modalHead, modalSize, modalRedirect,
+    toast, toastIcon, toastHead,
+    endpoint, endpointCallback, endpointCallbackArgs,
+    partial, partialTarget, partialParent, partialPosition,
+    removeParent })}
+  data-props={props && await toSecureProps(props)}>
+  <button
+    id={id}
+    type={type}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    disabled={disabled || loading || heartbeat}
+    data-bs-tooltip={tooltip}>
+    <Loader size={size} hidden={!(loading || heartbeat)} />
+    <Icon name={icon} hidden={loading || heartbeat} />
+    <span>{heartbeatText || text}</span>
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </button>
+</kit-button-remote>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  import { parse } from 'devalue';
+  import { partial } from './utilities';
+
+  customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
+    constructor() {
+      super();
+      this.button = this.querySelector('button');
+      this.loader = this.querySelector('kit-loader');
+      this.icon = this.button.querySelector('i');
+    }
+
+    async connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+      const modal = document.querySelector('kit-layout-modal');
+      const toast = document.querySelector('kit-layout-toast');
+
+      let response;
+      let responseBody;
+
+      const requestParams = new URLSearchParams();
+
+      if (this.dataset.props) {
+        requestParams.set('p', this.dataset.props);
+      }
+
+      if (config.params) {
+        for (const [key, value] of Object.entries(config.params)) {
+          requestParams.set(key, value);
+        }
+      }
+
+      const heartbeatPath = config.heartbeat;
+      const heartbeatTime = config.heartbeatTime;
+
+      const endpointPath = config.endpoint;
+      const partialPath = config.partial;
+      const modalPath = config.modal;
+      const toastPath = config.toast;
+
+      const requestPath = endpointPath || modalPath || toastPath || partialPath;
+
+      const removeParent = config.removeParent;
+
+      if (heartbeatPath) {
+        const heartbeatPing = async () => {
+          const heartbeatResp = await fetch(`${heartbeatPath}?${requestParams}`, {
+            method: 'HEAD',
+          });
+          if (heartbeatResp.ok) {
+            if (heartbeatResp.status === 202 && document.contains(this)) {
+              setTimeout(heartbeatPing, heartbeatTime || 5000);
+            }
+            else {
+              this.button.querySelector('span').textContent = config.text;
+              this.enable();
+            }
+          }
+          else {
+            alert('Error: Status check failed, click "OK" to reload the page.');
+            location.reload();
+          }
+        };
+
+        setTimeout(heartbeatPing);
+      }
+
+      this.button.addEventListener('click', async () => {
+        this.loading();
+
+        if (requestPath) {
+          response = await fetch(`${requestPath}?${requestParams}`);
+        }
+        else {
+          if (config.reload) {
+            return document.location = (config.redirect || location);
+          }
+          else {
+            return navigate(config.redirect || location);
+          }
+        }
+
+        if (response.ok) {
+          responseBody = await response.text();
+
+          if (endpointPath) {
+            const responseData = parse(responseBody);
+            const endpointCallback = config.endpointCallback;
+
+            const callbackArgs = config.endpointCallbackArgs && parse(config.endpointCallbackArgs);
+
+            const icon = config.icon;
+            const text = config.text;
+
+            await window.astro.callbacks.use(endpointCallback, {
+              icon, text, partial, modal, toast,
+              args: callbackArgs, data: responseData });
+          }
+
+          if (toastPath) {
+            const responseData = parse(responseBody);
+
+            const toastIcon = responseData.icon;
+            const toastHead = responseData.head;
+
+            toast.show({
+              body: responseData.body,
+              icon: (toastIcon || config.toastIcon || config.icon),
+              head: (toastHead || config.toastHead || config.text),
+            });
+          }
+
+          if (partialPath) {
+            const partialParent = config.partialParent;
+            const partialTarget = config.partialTarget;
+            const partialPosition = config.partialPosition;
+
+            const targetElement = partialParent
+              ? partialTarget
+                ? this.closest(partialParent).querySelector(partialTarget)
+                : this.closest(partialParent)
+              : document.querySelector(partialTarget);
+
+            partial(responseBody, (targetElement || this), (partialPosition || 'outerHTML'));
+          }
+
+          if (modalPath) {
+            const modalSize = response.headers.get('x-modal-size');
+            const modalIcon = response.headers.get('x-modal-icon');
+            const modalHead = response.headers.get('x-modal-head');
+            const modalRedirect = response.headers.get('x-modal-redirect');
+
+            modal.show({
+              body: responseBody,
+              size: (modalSize || config.modalSize),
+              icon: (modalIcon || config.modalIcon || config.icon),
+              head: (modalHead || config.modalHead || config.text),
+              redirect: (modalRedirect || config.modalRedirect),
+            });
+          }
+
+          if (removeParent) {
+            const removeParentElement = removeParent === true
+              ? this
+              : this.closest(removeParent);
+            removeParentElement.remove();
+          }
+          else {
+            this.enable();
+          }
+        }
+        else {
+          alert('Error: Request failed, click "OK" to reload the page and try again.');
+          location.reload();
+        }
+      });
+    }
+
+    enable() {
+      this.button.disabled = false;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    disable() {
+      this.button.disabled = true;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    loading() {
+      this.button.disabled = true;
+      this.loader.show();
+      this.icon.classList.add('d-none');
+    }
+  });
+</script>

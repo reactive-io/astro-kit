@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+
+const {
+  color = 'secondary',
+  icon = 'x-square',
+  text = 'Reset',
+  size,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  confirm = 'Are you sure you want to reset this form? You will lose all of your changes!' } = Astro.props;
+---
+<kit-form-button-reset data-confirm={confirm}>
+  <button
+    type="reset"
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}>
+    <Icon name={icon} />
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </button>
+</kit-form-button-reset>
+
+<script>
+  customElements.define('kit-form-button-reset', class KitFormButtonReset extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector('button');
+
+      button.addEventListener('click', () => {
+        if (!confirm(this.dataset.confirm)) {
+          event.preventDefault();
+        }
+      });
+    }
+  });
+</script>

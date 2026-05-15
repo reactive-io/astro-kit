@@ -1,0 +1,13 @@
+---
+import Heading from '@kit/components/Heading.astro';
+import FormInputTextarea from '@kit/components/FormInputTextarea.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Forms - Richtext Form" sidenav={sidenav}>
+  <Heading title="Richtext Form" description="Let users input rich text." />
+
+  <FormInputTextarea richtext name="additional_notes" description="Any notes that are important" rows="3" />
+</Authenticated>

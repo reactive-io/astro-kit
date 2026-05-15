@@ -1,0 +1,337 @@
+---
+import { actions } from 'astro:actions';
+
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+
+import ButtonAction from '@kit/components/ButtonAction.astro';
+import ButtonRemote from '@kit/components/ButtonRemote.astro';
+import ButtonCallback from '@kit/components/ButtonCallback.astro';
+import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
+import ButtonLink from '@kit/components/ButtonLink.astro';
+import ButtonGroup from '@kit/components/ButtonGroup.astro';
+
+import Form from '@kit/components/Form.astro';
+import FormInputField from '@kit/components/FormInputField.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import FormButtonReset from '@kit/components/FormButtonReset.astro';
+
+import DropdownButton from '@kit/components/DropdownButton.astro';
+import DropdownHeading from '@kit/components/DropdownHeading.astro';
+import DropdownDivider from '@kit/components/DropdownDivider.astro';
+import DropdownLink from '@kit/components/DropdownLink.astro';
+
+import ModalButtonOpen from '@kit/components/ModalButtonOpen.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Components - Buttons" sidenav={sidenav}>
+  <Heading title="Action Buttons" description="Buttons that call an Action via a POST with FormData." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        success-partial="/examples/components/button_modal"
+        success-partial-target="#examples-components-remote-button-insert"
+        success-partial-position="afterbegin"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="textarea"
+        text="Partial"
+        tooltip="Appends a partial on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        success-modal="/examples/components/button_modal"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="window"
+        text="Modal"
+        tooltip="Opens a modal on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        success-toast
+        success-toast-icon="card-text"
+        success-toast-head="Success!"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="card-text"
+        text="Toast"
+        tooltip="Pops up a toast on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        confirm
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="arrow-clockwise"
+        text="Refresh"
+        tooltip="Refreshes the page on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        confirm="Are you sure?"
+        success-redirect="/examples/forms/form_large"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="arrow-left-circle"
+        text="Redirect"
+        tooltip="Redirects the user on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testActionButton}
+        success-callback="action_callback"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        icon="code-square"
+        text="Callback"
+        tooltip="Executes a callback on success"
+      />
+
+      <ButtonAction
+        action={actions.examples.testFormAction}
+        props={{ method: 'callback', type: 'info' }}
+        input={{ first_name: 'throw', last_name: 'error' }}
+        icon="emoji-frown"
+        text="Error"
+        tooltip="Will always show an error"
+        error-toast-icon="emoji-frown"
+        error-toast-head="Something Bad Happened"
+        error-toast-body="Custom error text would go here!"
+      />
+    </Grid>
+  </Grid>
+
+  <Heading title="Remote Buttons" description="Buttons that load remote content via a GET from a partial page or endpoint." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      <ButtonRemote
+        icon="textarea"
+        text="Partial"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        partial="/examples/components/button_partial"
+        partial-target="#examples-components-remote-button-insert"
+        partial-position="afterbegin"
+        tooltip="Appends the partial content into the page"
+      />
+
+      <ButtonRemote
+        icon="window"
+        text="Modal"
+        modal="/examples/components/button_partial"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        tooltip="Opens a modal with the partial content"
+      />
+
+      <ButtonRemote
+        icon="card-text"
+        text="Toast"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
+        toast="/examples/components/button_toast"
+        tooltip="Pops up a toast with endpoint data"
+      />
+
+      <ButtonRemote
+        icon="plugin"
+        text="Endpoint"
+        props={{ method: 'button', first_name: 'Billy', last_name: 'Bones', coins: 123 }}
+        endpoint="/examples/components/button_endpoint"
+        endpoint-callback="endpoint_callback"
+        endpoint-callback-args={{ time: new Date(), fruit: new Map([['a', 'apple'], ['b', 'banana']]) }}
+        tooltip="Executes a callback with the endpoint data"
+      />
+
+      <ButtonRemote
+        icon="heart-pulse"
+        text="Heartbeat"
+        props={{ method: 'heartbeat', first_name: 'Billy', last_name: 'Bones' }}
+        heartbeat="/examples/components/button_heartbeat"
+        heartbeat-text="Loading..."
+        tooltip="Checks a heartbeat endpoint for task completion"
+      />
+    </Grid>
+  </Grid>
+
+  <Heading title="Partial Target" description="The Append Partial operation will insert content here." />
+  <div id="examples-components-remote-button-insert" />
+
+  <Heading title="Link Buttons" description="Buttons that link to other locations." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      <ButtonRedirect
+        href="/examples/forms/form_large"
+        icon="arrow-left-circle"
+        text="Redirect"
+        tooltip="Redirects the user with a loader"
+      />
+
+      <ButtonLink
+        href="/examples/forms/form_large"
+        icon="link-45deg"
+        text="Link"
+        tooltip="Redirects the user"
+      />
+    </Grid>
+  </Grid>
+
+  <Heading title="Modal Buttons" description="Buttons that open a static modal with content." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      <ButtonGroup>
+        <ModalButtonOpen
+          icon="justify-left"
+          text="Content"
+          title="Hello World"
+          tooltip="Modal with static content"
+          modal-close>
+          <h1>Hello World</h1>
+          <p>Here is some modal data!</p>
+          <Fragment slot="footer">
+            <ButtonRedirect color="primary" href="/examples/forms/form_large" text="Go Back" icon="arrow-left-circle-fill" />
+          </Fragment>
+        </ModalButtonOpen>
+
+        <ModalButtonOpen
+          icon="arrow-clockwise"
+          text="Form Refresh"
+          tooltip="Modal with a form that refreshes on success">
+          <Form modal
+            action={actions.examples.testFormAction}
+            props={{ method: 'refresh', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </ModalButtonOpen>
+
+        <ModalButtonOpen
+          group-end
+          icon="card-text"
+          text="Form Toast"
+          tooltip="Modal with a form that pops up a toast on success">
+          <Form modal
+            action={actions.examples.testFormAction}
+            success-toast="/examples/test_form_toast"
+            props={{ method: 'toast', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </ModalButtonOpen>
+      </ButtonGroup>
+    </Grid>
+  </Grid>
+
+  <Heading title="Dropdown Buttons" description="Buttons that open a static dropdown with content." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      <ButtonGroup>
+        <DropdownButton
+          icon="link-45deg"
+          text="Links">
+          <DropdownHeading text="Heading" />
+          {[1, 2, 3].map(i => (
+            <DropdownLink href={Astro.url.pathname} text={`Link ${i}`} />
+          ))}
+          <DropdownDivider />
+          <DropdownLink href={Astro.url.pathname} text="Link 4" />
+        </DropdownButton>
+
+        <DropdownButton
+          form
+          icon="arrow-clockwise"
+          text="Form Refresh">
+          <Form
+            dropdown
+            action={actions.examples.testFormAction}
+            props={{ method: 'dropdown', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </DropdownButton>
+
+        <DropdownButton
+          form
+          icon="window"
+          text="Form Modal">
+          <Form
+            dropdown
+            action={actions.examples.testFormAction}
+            success-modal="/examples/forms/form_modal"
+            props={{ method: 'dropdown', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </DropdownButton>
+
+        <DropdownButton
+          form
+          align-end
+          icon="code-square"
+          text="Form Callback">
+          <Form
+            dropdown
+            action={actions.examples.testFormAction}
+            success-callback="action_callback"
+            props={{ method: 'dropdown', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </DropdownButton>
+      </ButtonGroup>
+    </Grid>
+  </Grid>
+
+  <Heading title="Callback Buttons" description="Buttons that run a callback and can have different sizes, colors, and icons." />
+  <Grid row mb-4>
+    <Grid col-lg-12>
+      {['primary', 'secondary', 'info', 'success', 'warning', 'danger', 'light', 'dark'].map((type, idx) => (
+        <ButtonCallback
+          size="sm"
+          color={type}
+          icon={`${idx}-circle-fill`}
+          text={type}
+          callback="button_callback"
+          callback-props={{ type, idx }}
+        />
+      ))}
+    </Grid>
+  </Grid>
+</Authenticated>
+
+<script>
+  astro.callbacks.add('action_callback', async function ({ input, data, toast, modal }) {
+    console.log(input, data, toast, modal);
+    alert(JSON.stringify(data));
+  });
+
+  astro.callbacks.add('endpoint_callback', async function ({ args, data }) {
+    console.log(args, data);
+    alert(JSON.stringify(data));
+  });
+
+  astro.callbacks.add('button_callback', async function ({ toast, icon, props }) {
+    await new Promise(r => setTimeout(r, 1000));
+
+    toast.show({
+      icon,
+      head: `Clicked Button "${props.type}"`,
+      body: `You clicked the (${props.idx}) "${props.type}" button!`,
+    });
+  });
+</script>

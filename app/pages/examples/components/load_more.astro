@@ -1,0 +1,13 @@
+---
+import Heading from '@kit/components/Heading.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import LoadMorePartial from './load_more_partial.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Components - Load More" sidenav={sidenav}>
+  <Heading title="Load More" description="Continually load more data for extended results." />
+  <LoadMorePartial />
+</Authenticated>

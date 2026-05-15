@@ -1,0 +1,29 @@
+---
+export const authenticated = false;
+
+import { generateCodeVerifier, generateAuthorizeUri } from '@kit/aws/cognito';
+
+import { toSecureProps } from '@kit/astro/secureProps';
+
+import Grid from '@kit/components/Grid.astro';
+import Card from '@kit/components/Card.astro';
+import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
+
+import Unauthenticated from '@app/layouts/Unauthenticated.astro';
+
+const { codeVerifier, codeChallenge } = await generateCodeVerifier();
+
+const state = await toSecureProps({ codeVerifier });
+
+const authorizeUri = generateAuthorizeUri({ state, codeChallenge });
+---
+<Unauthenticated title="Login">
+  <Grid row justify-content-center>
+    <Grid col-lg-4>
+      <Card title="Please Login" center>
+        <p>Login with your Identity Provider</p>
+        <ButtonRedirect reload href={authorizeUri} icon="google" text="Login" />
+      </Card>
+    </Grid>
+  </Grid>
+</Unauthenticated>

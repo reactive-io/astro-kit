@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+
+const { label, description, 'add-text': addText = 'Add Item', values = [] } = Astro.props;
+---
+<kit-form-input-list data-config={JSON.stringify({ values: Array.from(values) })}>
+  {label && <label class="form-label">{label}</label>}
+  {description && <div class:list={['form-text', 'mb-2', 'mt-0']}>{description}</div>}
+  <div class="kit-form-input-list-container">
+  </div>
+  <div class="mb-3">
+    <button type="button" class:list={['btn', 'btn-secondary', 'kit-form-input-list-add']} >
+      <Icon name="plus-circle-fill" />
+      {addText}
+    </button>
+  </div>
+  <div class:list={['kit-form-input-list-template', 'd-none']}>
+    <div class:list={['input-group', 'has-validation', 'mb-2']}>
+      <button type="button" class:list={['btn', 'btn-outline-dark']}><Icon name="dash-circle-fill" /></button>
+      <slot />
+      <div class="invalid-feedback" style={{ whiteSpace: 'pre' }} />
+    </div>
+  </div>
+</kit-form-input-list>
+<div class="py-2" />
+
+<script>
+  import { parse } from 'devalue';
+  import { htmlKey } from './utilities';
+
+  customElements.define('kit-form-input-list', class KitFormInputList extends HTMLElement {
+    constructor() {
+      super();
+      this.config = JSON.parse(this.dataset.config);
+
+      this.initialValues = this.config.values ?? [];
+
+      this.inputGroupContainer = this.querySelector('div.kit-form-input-list-container');
+      this.inputGroupTemplate = this.querySelector('div.kit-form-input-list-template > div');
+      this.inputGroupAdd = this.querySelector('button.kit-form-input-list-add');
+      this.inputGroupIdx = 0;
+    }
+
+    connectedCallback() {
+      this.initializeFields();
+      this.inputGroupAdd.addEventListener('click', () => this.addInputGroup());
+    }
+
+    initializeFields() {
+      for (const initialValue of this.initialValues) {
+        this.addInputGroup(initialValue);
+      }
+    }
+
+    addInputGroup(initialValue) {
+      const inputGroup = this.inputGroupTemplate.cloneNode(true);
+      inputGroup.querySelector('button').addEventListener('click', () => this.removeField(inputGroup));
+
+      let
+        inputItems = inputGroup.querySelectorAll('input, select'),
+        inputFocus;
+
+      inputItems.forEach((inputItem, idx) => {
+        inputItem.name = inputItem.dataset.name;
+        inputItem.dataset.key = htmlKey(inputItem.dataset.field, this.inputGroupIdx);
+
+        if (inputItem.dataset.endpoint) {
+          inputItem.addEventListener('input', event => this.fieldEndpointLookup(event, inputItem));
+        }
+
+        if (initialValue) {
+          if (Array.isArray(initialValue)) {
+            inputItem.value = initialValue[idx];
+          }
+          else {
+            inputItem.value = initialValue;
+          }
+        }
+        else {
+          if (inputItem.dataset.focus) inputFocus = inputItem;
+        }
+      });
+
+      this.inputGroupContainer.appendChild(inputGroup);
+      this.inputGroupIdx++;
+
+      if (!initialValue && inputFocus) {
+        inputFocus.focus();
+        inputFocus.showPicker();
+      }
+    }
+
+    removeField(inputGroup) {
+      inputGroup.remove();
+
+      // Any item could be deleted, so need to reset ids for every one.
+      const inputGroups = this.inputGroupContainer.querySelectorAll('div.input-group');
+      this.inputGroupIdx = inputGroups.length;
+
+      inputGroups.forEach((inputGroup, idx) => {
+        inputGroup.querySelectorAll('input, select').forEach((item) => {
+          item.dataset.key = htmlKey(item.dataset.field, idx);
+        });
+      });
+    }
+
+    resetFields() {
+      this.inputGroupContainer.replaceChildren();
+      this.inputGroupIdx = 0;
+      this.initializeFields();
+    }
+
+    async fieldEndpointLookup(event, inputItem) {
+      if (inputItem.value.length > 2 && event instanceof InputEvent) {
+        const resp = await fetch(`${inputItem.dataset.endpoint}?q=${inputItem.value}`);
+
+        if (resp.ok) {
+          const text = await resp.text();
+          const data = parse(text);
+          const options = data.map(([value, text]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            return option;
+          });
+          inputItem.list.replaceChildren(...options);
+        }
+      }
+      else {
+        inputItem.list.replaceChildren();
+      }
+    }
+  });
+</script>

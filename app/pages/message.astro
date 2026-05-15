@@ -1,0 +1,22 @@
+---
+export const authenticated = false;
+
+import Grid from '@kit/components/Grid.astro';
+import Card from '@kit/components/Card.astro';
+import ButtonLink from '@kit/components/ButtonLink.astro';
+
+import Unauthenticated from '@app/layouts/Unauthenticated.astro';
+
+let { searchParams } = Astro.url;
+---
+<Unauthenticated title="Message">
+  <Grid row justify-content-center>
+    <Grid col-lg-4>
+      <Card title={searchParams.get('title')} center>
+        <p>{searchParams.get('message')}</p>
+        <p>Try to login again to see if the problem is resolved.</p>
+        <ButtonLink href="/login" icon="arrow-left-circle-fill" text="Go to Login">
+      </Card>
+    </Grid>
+  </Grid>
+</Unauthenticated>

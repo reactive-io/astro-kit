@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import Loader from './Loader.astro';
+
+const { type, icon, color, text } = Astro.props;
+
+const statusKey = {
+  info: { icon: 'info-circle', text: 'Info', color: 'info' },
+  success: { icon: 'check-circle', text: 'Success', color: 'success' },
+  warning: { icon: 'exclamation-triangle', text: 'Warning', color: 'warning' },
+  danger: { icon: 'exclamation-octagon', text: 'Error', color: 'danger' },
+  pending: { icon: 'clock', text: 'Pending', color: 'dark' },
+  waiting: { icon: 'dash-circle', text: 'Waiting', color: 'dark' },
+  running: { icon: 'play-circle', text: 'Running', color: 'dark' },
+  paused: { icon: 'pause-circle', text: 'Paused', color: 'light' },
+  stopped: { icon: 'stop-circle', text: 'Stopped', color: 'light' },
+  terminated: { icon: 'x-circle', text: 'Terminated', color: 'light' },
+  restarting: { icon: 'arrow-clockwise', text: 'Restarting', color: 'dark' },
+  loading: { text: 'Loading', color: 'dark' },
+};
+
+const statusType = statusKey[type] ?? statusKey['info'];
+
+const statusIcon = icon || statusType.icon;
+const statusText = text || statusType.text;
+const statusColor = color || statusType.color;
+---
+<span class:list={['status', `status-${statusColor || 'dark'}`, {
+  'ms-1': Astro.props['margin-start'],
+  'me-1': Astro.props['margin-end'] }]}>{statusIcon ? <Icon name={statusIcon} margin-end /> : <Loader />}{statusText || 'Status'}</span>

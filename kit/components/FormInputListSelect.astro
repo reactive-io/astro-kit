@@ -1,0 +1,21 @@
+---
+import { htmlKey, htmlId } from './utilities';
+
+const { name, options = [], focus } = Astro.props;
+
+const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
+const inputField = htmlKey(inputClass, name);
+const inputId = htmlKey(inputField, htmlId());
+---
+<select
+  id={inputId}
+  data-name={name}
+  data-field={inputField}
+  data-focus={focus}
+  class:list={['form-select', 'kit-form-input', inputClass]}>
+  {Array.from(options).map(option => (
+    Array.isArray(option)
+      ? <option value={option[0]}>{option[1]}</option>
+      : <option value={option}>{option}</option>
+  ))}
+</select>

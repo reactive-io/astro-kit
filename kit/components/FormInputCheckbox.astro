@@ -1,0 +1,46 @@
+---
+import { htmlId, htmlKey } from './utilities';
+
+import Asterisk from './Asterisk.astro';
+
+const { idx = 0, name, value, label, required, confirm, disabled, description } = Astro.props;
+
+const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
+const inputKey = htmlKey(inputClass, name, idx);
+const inputId = htmlKey(inputKey, htmlId());
+
+const confirmMessage = confirm === true
+  ? 'Are you sure you want to change this value?'
+  : confirm;
+---
+<kit-form-input-checkbox data-confirm={confirmMessage}>
+  <div class="form-check">
+    <input
+      id={inputId}
+      class:list={['form-check-input', 'kit-form-input', inputClass]}
+      data-key={inputKey}
+      type="checkbox"
+      name={name}
+      checked={value}
+      disabled={disabled} />
+    <label for={inputId} class="form-check-label">{label} {required && <Asterisk />}</label>
+    <div class="invalid-feedback" />
+    {description && (<div class="form-text">{description}</div>)}
+  </div>
+</kit-form-input-checkbox>
+<div class="py-2" />
+
+<script>
+  customElements.define('kit-form-input-checkbox', class KitFormInputCheckbox extends HTMLElement {
+    connectedCallback() {
+      const checkbox = this.querySelector('input[type="checkbox"]');
+      const confirmMessage = this.dataset.confirm;
+
+      checkbox.addEventListener('change', () => {
+        if (confirmMessage && checkbox.checked && !confirm(confirmMessage)) {
+          checkbox.checked = false;
+        }
+      });
+    }
+  });
+</script>

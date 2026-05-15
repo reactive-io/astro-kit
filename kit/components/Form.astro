@@ -1,0 +1,431 @@
+---
+import { stringify } from 'devalue';
+import { htmlKey } from './utilities';
+import { toSecureProps } from '../astro/secureProps';
+
+import AlertBox from './AlertBox.astro';
+
+const { pathname } = Astro.url;
+
+const {
+  id,
+  button,
+  dropdown,
+  modal,
+  method = 'POST',
+  action,
+  confirm,
+  props = {},
+  input = {},
+  params = {},
+  'success-refresh': successRefresh,
+  'success-redirect': successRedirect,
+  'success-reload': successReload,
+  'success-partial': successPartial,
+  'success-partial-parent': successPartialParent,
+  'success-partial-target': successPartialTarget,
+  'success-modal': successModal,
+  'success-modal-size': successModalSize,
+  'success-modal-icon': successModalIcon,
+  'success-modal-head': successModalHead,
+  'success-modal-redirect': successModalRedirect,
+  'success-toast': successToast,
+  'success-toast-icon': successToastIcon,
+  'success-toast-head': successToastHead,
+  'success-toast-body': successToastBody,
+  'success-callback': successCallback,
+  'success-remove-parent': successRemoveParent,
+  'error-toast-icon': errorToastIcon,
+  'error-toast-head': errorToastHead,
+  'error-toast-body': errorToastBody,
+  'error-scroll': errorScroll,
+} = Astro.props;
+
+// If button, dropdown, or error-toast is set then show Errors with a Toast instead of the AlertBox
+const errorToast = button || dropdown || Astro.props['error-toast'];
+
+// If partial is given then:
+//   If success-partial-target and success-partial-position are both given then use the position value.
+//   If success-partial-target is given but success-partial-position is `undefined` position = 'innerHTML'
+//   If success-partial-target and success-partial-position are both `undefined` position = 'outerHTML'
+// If position is provided, see insertAdjacentHTML Documentation: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
+const successPartialPosition = successPartial
+  ? successPartialTarget || Astro.props['success-partial-position']
+    ? Astro.props['success-partial-position']
+    : successPartialParent || successPartialTarget
+      ? 'innerHTML' // Insert the partial into the target element.
+      : 'outerHTML' // Replace the Form with the partial response.
+  : undefined;
+
+const successCallbackArgs = successCallback
+  && Astro.props['success-callback-args']
+  && stringify(Astro.props['success-callback-args']);
+
+const action_params = new URLSearchParams(action.queryString);
+
+input.p = await toSecureProps(props);
+
+for (const [key, value] of Object.entries(params)) {
+  action_params.set(key, value);
+}
+
+const inputClass = htmlKey('kit-form-input', pathname);
+---
+<kit-form
+  data-config={JSON.stringify({
+    inputClass,
+    button, dropdown, modal, confirm,
+    successRefresh, successRedirect, successReload,
+    successPartial, successPartialParent, successPartialTarget, successPartialPosition,
+    successModal, successModalIcon, successModalHead, successModalSize, successModalRedirect,
+    successToast, successToastIcon, successToastHead, successToastBody,
+    successCallback, successCallbackArgs,
+    successRemoveParent,
+    errorToast, errorToastIcon, errorToastHead, errorToastBody,
+    errorScroll,
+  })}>
+  <form
+    id={id}
+    method={method}
+    action={`?${action_params}`}
+    enctype="multipart/form-data"
+    class:list={[{ 'px-3': dropdown, 'd-inline-block': button }]}
+    novalidate>
+    {!errorToast && (
+      <div data-input-error-alert class:list={['alert-box', 'd-none']}>
+        <AlertBox type="danger" text="Your Form Has Invalid Input" body="The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues." />
+      </div>
+      <div data-action-error-alert class:list={['alert-box', 'd-none']}>
+        <AlertBox type="danger" text="Your Form Has A Problem" />
+      </div>
+    )}
+    {Object.entries(input).map(([name, value]) => (
+      Array.isArray(value)
+        ? value.map(item => <input type="hidden" name={name} value={item} />)
+        : <input type="hidden" name={name} value={value} />
+    ))}
+    <slot />
+  </form>
+</kit-form>
+
+<script>
+  import { isInputError } from 'astro:actions';
+  import { navigate } from 'astro:transitions/client';
+  import { parse } from 'devalue';
+
+  import { Modal, Dropdown } from 'bootstrap/dist/js/bootstrap.min.js';
+
+  import { htmlKey, partial } from './utilities';
+
+  customElements.define('kit-form', class KitForm extends HTMLElement {
+    constructor() {
+      super();
+      this.actionConfig = window.astro.config.action;
+      this.config = JSON.parse(this.dataset.config);
+
+      this.form = this.querySelector('form');
+      this.formHeading = this.closest('kit-heading');
+      this.formButtonSubmit = this.querySelector('kit-form-button-submit');
+
+      this.inputErrorAlert = this.querySelector('div[data-input-error-alert]');
+      this.actionErrorAlert = this.querySelector('div[data-action-error-alert]');
+      this.actionErrorAlertBody = this.querySelector('div[data-action-error-alert] div.alert-body');
+    }
+
+    async connectedCallback() {
+      // Prevent Enter from submitting the form, but still let Enter add new lines for textarea.
+      this.form.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          if (event.target.tagName === 'INPUT') {
+            event.preventDefault();
+          }
+        }
+      });
+
+      this.form.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        const confirmSubmit = this.config.confirm;
+        const confirmMessage = confirmSubmit === true
+          ? 'Are you sure?'
+          : this.config.confirm;
+
+        if (confirmSubmit && !confirm(confirmMessage)) {
+          this.formButtonSubmit.enable();
+        }
+        else {
+          this.formButtonSubmit.loading();
+          this.submitForm();
+        }
+      });
+
+      this.form.addEventListener('reset', () => {
+        if (this.config.modal) this.hideModal();
+        if (this.config.dropdown) this.hideDropdown();
+
+        // Hide all AlertBoxes and reset Input issue Highlights.
+        for (const alertBox of Array.from(this.getElementsByClassName('alert-box'))) {
+          alertBox.classList.add('d-none');
+        }
+        this.highlightIssues();
+
+        if (this.config.errorScroll) {
+          this.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // FormInputList and FormInputSelectList components must be reset manually as they use JavaScript.
+        const formInputLists = this.querySelectorAll('kit-form-input-list, ion-form-input-select-list');
+        // Using setTimeout ensures the reset happens after the form reset event.
+        setTimeout(() => {
+          Array.from(formInputLists).forEach((formInputList) => {
+            formInputList.resetFields();
+          });
+        });
+      });
+    }
+
+    async submitForm() {
+      const modal = document.querySelector('kit-layout-modal');
+      const toast = document.querySelector('kit-layout-toast');
+
+      const formCSRFToken = this.actionConfig?.csrf.token;
+
+      const formData = new FormData(this.form);
+      const formAction = this.form.getAttribute('action');
+      const formMethod = this.form.getAttribute('method');
+
+      const successRefresh = this.config.successRefresh;
+      const successRedirect = this.config.successRedirect;
+      const successReload = this.config.successReload;
+      const successCallback = this.config.successCallback;
+      const successPartial = this.config.successPartial;
+      const successPartialParent = this.config.successPartialParent;
+      const successPartialTarget = this.config.successPartialTarget;
+      const successPartialPosition = this.config.successPartialPosition;
+      const successModal = this.config.successModal;
+      const successToast = this.config.successToast;
+
+      const successRemoveParent = this.config.successRemoveParent;
+
+      const errorToast = this.config.errorToast;
+
+      const formActionOptions = {
+        headers: {},
+        method: formMethod,
+        redirect: 'manual',
+        body: formData,
+      };
+
+      if (formCSRFToken) formActionOptions.headers['x-action-csrf-token'] = formCSRFToken;
+      if (successCallback || successToast) formActionOptions.headers['x-action-result'] = 'true';
+
+      const response = await fetch(formAction, formActionOptions);
+      const responseRedirect = response.headers.get('x-action-redirect');
+
+      if (response.ok) {
+        if (successReload || responseRedirect || successRedirect || successRefresh) {
+          const redirect = responseRedirect || successRedirect || location;
+          if (successReload) {
+            return document.location = redirect;
+          }
+          else {
+            return navigate(redirect);
+          }
+        }
+
+        if (successPartial || successModal || successToast || successCallback) {
+          if (successPartial) {
+            const targetElement = (successPartialParent || successPartialTarget)
+              ? successPartialParent && successPartialTarget
+                ? this.closest(successPartialParent).querySelector(successPartialTarget)
+                : successPartialParent
+                  ? this.closest(successPartialParent)
+                  : document.querySelector(successPartialTarget)
+              : this;
+
+            const partialResponse = await fetch(successPartial);
+            const partialResponseBody = await partialResponse.text();
+
+            await partial(partialResponseBody, targetElement, successPartialPosition);
+          }
+
+          if (successModal) {
+            const modalResponse = await fetch(successModal);
+            const modalResponseBody = await modalResponse.text();
+            const modalResponseIcon = modalResponse.headers.get('x-modal-icon');
+            const modalResponseSize = modalResponse.headers.get('x-modal-size');
+            const modalResponseHead = modalResponse.headers.get('x-modal-head');
+            const modalResponseRedirect = modalResponse.headers.get('x-modal-redirect');
+
+            modal.show({
+              body: modalResponseBody,
+              size: (modalResponseSize || this.config.successModalSize),
+              icon: (modalResponseIcon || this.config.successModalIcon || 'check-circle-fill'),
+              head: (modalResponseHead || this.config.successModalHead || 'Success: Request Complete'),
+              redirect: (modalResponseRedirect || this.config.successModalRedirect),
+            });
+          }
+
+          if (successToast) {
+            const resultText = await response.text();
+            const resultData = parse(resultText);
+
+            toast.show({
+              icon: (resultData.toast?.icon || this.config.successToastIcon || 'check-circle-fill'),
+              head: (resultData.toast?.head || this.config.successToastHead || 'Success: Request Complete'),
+              body: (resultData.toast?.body || this.config.successToastBody || 'Your request has been completed successfully!'),
+            });
+          }
+
+          if (successCallback) {
+            const callbackArgs = this.config.successCallbackArgs && parse(this.config.successCallbackArgs);
+
+            const resultText = await response.text();
+            const resultData = parse(resultText);
+            await window.astro.callbacks.use(successCallback, {
+              partial, modal, toast,
+              args: callbackArgs, input: formData, data: resultData,
+            });
+          }
+
+          if (successRemoveParent) {
+            const removeParentElement = successRemoveParent === true
+              ? this
+              : this.closest(successRemoveParent);
+            removeParentElement.remove();
+          }
+
+          // If the kit-form is still around, reset it for another submission.
+          if (document.contains(this)) {
+            document.activeElement.blur();
+
+            if (this.config.modal) this.hideModal();
+            if (this.config.dropdown) this.hideDropdown();
+
+            this.resetForm();
+            this.formButtonSubmit.enable();
+            this.highlightIssues();
+          }
+        }
+        else {
+          // If no success options are provided, just refresh the current page.
+          return navigate(location);
+        }
+      }
+      else {
+        const error = await response.json();
+        this.formButtonSubmit.enable();
+
+        if (this.formHeading) {
+          this.formHeading.expand();
+        }
+
+        if (this.config.errorScroll) {
+          this.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        if (isInputError(error)) {
+          this.highlightIssues(error.issues);
+          if (errorToast) {
+            toast.show({
+              icon: (this.config.errorToastIcon || 'exclamation-octagon-fill'),
+              head: (this.config.errorToastHead || 'Error: Your Form Has Invalid Input'),
+              body: (this.config.errorToastBody || 'The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues.'),
+            });
+          }
+          else {
+            this.inputErrorAlert.classList.remove('d-none');
+            this.actionErrorAlert.classList.add('d-none');
+          }
+        }
+        else {
+          this.highlightIssues();
+          if (errorToast) {
+            toast.show({
+              icon: (this.config.errorToastIcon || 'exclamation-octagon-fill'),
+              head: (this.config.errorToastHead || 'Error: Your Form Has A Problem'),
+              body: (this.config.errorToastBody || error.message),
+            });
+          }
+          else {
+            this.inputErrorAlert.classList.add('d-none');
+            this.actionErrorAlert.classList.remove('d-none');
+            this.actionErrorAlertBody.textContent = error.message;
+          }
+        }
+      }
+    }
+
+    highlightIssues(errorIssues = []) {
+      const issueMap = new Map();
+      const issueTime = Date.now().toString();
+      const inputClass = this.config.inputClass;
+      const formInputs = this.getElementsByClassName(inputClass);
+
+      for (const { path: [name, idx = 0], message } of errorIssues) {
+        const inputKey = htmlKey(inputClass, name, idx);
+        issueMap.set(inputKey, message);
+      }
+
+      for (const formInput of formInputs) {
+        const inputKey = formInput.dataset.key;
+        const parentElem = formInput.parentElement;
+        const headingElem = formInput.closest('kit-heading');
+        const issueField = parentElem.querySelector('.invalid-feedback');
+        const inputIssue = issueMap.get(inputKey);
+
+        if (inputIssue) {
+          formInput.classList.add('is-invalid');
+
+          if (issueField.dataset.time === issueTime) {
+            issueField.textContent += `\n${inputIssue}`;
+          }
+          else {
+            issueField.dataset.time = issueTime;
+            issueField.textContent = inputIssue;
+          }
+
+          // Expand Heading if it is collapsed
+          if (headingElem) {
+            headingElem.expand();
+          }
+
+          // Add issue highlight to TinyMCE Editor
+          if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
+            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '#dc3545';
+          }
+        }
+        else {
+          formInput.classList.remove('is-invalid');
+
+          if (issueField.dataset.time !== issueTime) {
+            issueField.textContent = '';
+          }
+
+          // Remove issue highlight to TinyMCE Editor
+          if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
+            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '';
+          }
+        }
+      }
+    }
+
+    hideModal() {
+      const modalElem = this.form.closest('div.modal');
+      const modal = Modal.getInstance(modalElem);
+      modal.hide();
+    }
+
+    hideDropdown() {
+      const dropdownElem = this.form.closest('ul.dropdown-menu');
+      const dropdown = new Dropdown(dropdownElem);
+      dropdown.hide();
+    }
+
+    resetForm() {
+      // This allows form inputs to have the name 'reset'.
+      const prototype = Object.getPrototypeOf(this.form);
+      prototype.reset.call(this.form);
+    }
+  });
+</script>

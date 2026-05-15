@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+
+const { color = 'secondary', icon, text } = Astro.props;
+---
+<span class:list={['badge', `text-bg-${color}`, {
+  'ms-1': Astro.props['margin-start'],
+  'me-1': Astro.props['margin-end'] }]}>{icon && <Icon name={icon} margin-end />}{text}</span>

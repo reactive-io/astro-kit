@@ -1,0 +1,59 @@
+---
+import Form from './Form.astro';
+import FormButtonSubmit from './FormButtonSubmit.astro';
+
+const {
+  id, color, icon, text, size, tooltip,
+  action, confirm, props, params, input,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  'success-refresh': successRefresh,
+  'success-redirect': successRedirect,
+  'success-reload': successReload,
+  'success-partial': successPartial,
+  'success-partial-parent': successPartialParent,
+  'success-partial-target': successPartialTarget,
+  'success-partial-position': successPartialPosition,
+  'success-modal': successModal,
+  'success-modal-size': successModalSize,
+  'success-modal-icon': successModalIcon,
+  'success-modal-head': successModalHead,
+  'success-modal-redirect': successModalRedirect,
+  'success-toast': successToast,
+  'success-toast-icon': successToastIcon,
+  'success-toast-head': successToastHead,
+  'success-toast-body': successToastBody,
+  'success-callback': successCallback,
+  'success-callback-props': successCallbackProps,
+  'success-remove-parent': successRemoveParent,
+  'error-toast-icon': errorToastIcon,
+  'error-toast-head': errorToastHead,
+  'error-toast-body': errorToastBody,
+} = Astro.props;
+---
+<Form button
+  id={id} action={action} confirm={confirm} props={props} params={params} input={input}
+  success-refresh={successRefresh}
+  success-redirect={successRedirect}
+  success-reload={successReload}
+  success-partial={successPartial}
+  success-partial-parent={successPartialParent}
+  success-partial-target={successPartialTarget}
+  success-partial-position={successPartialPosition}
+  success-modal={successModal}
+  success-modal-size={successModalSize}
+  success-modal-icon={successModalIcon}
+  success-modal-head={successModalHead}
+  success-modal-redirect={successModalRedirect}
+  success-toast={successToast}
+  success-toast-icon={successToastIcon}
+  success-toast-head={successToastHead}
+  success-toast-body={successToastBody}
+  success-callback={successCallback}
+  success-callback-props={successCallbackProps}
+  success-remove-parent={successRemoveParent}
+  error-toast-icon={errorToastIcon}
+  error-toast-head={errorToastHead}
+  error-toast-body={errorToastBody}>
+  <FormButtonSubmit color={color} icon={icon} text={text} size={size} tooltip={tooltip} badge-text={badgeText} badge-color={badgeColor} />
+</Form>

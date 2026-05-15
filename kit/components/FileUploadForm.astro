@@ -1,0 +1,178 @@
+---
+// This uses the S3 Browser-Based Uploads Using POST feature.
+// Documentation: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-UsingHTTPPOST.html
+import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
+
+import { long as uuid } from '../uuid';
+import { htmlId, htmlKey } from './utilities';
+
+import { S3Client } from '@aws-sdk/client-s3';
+import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+
+import Button from './Button.astro';
+import FormButtonSubmit from './FormButtonSubmit.astro';
+
+// Defaults: `maxSize` is 10 megabytes, `expires` is 10 minutes.
+// NOTE: A `redirect` parameter is required if loading as a server island.
+// You can learn more why at: https://docs.astro.build/en/guides/server-islands/#accessing-the-page-url-in-a-server-island
+const {
+  'upload-button-icon': uploadButtonIcon = 'cloud-arrow-up-fill',
+  'upload-button-text': uploadButtonText = 'Upload',
+  'reset-button-text': resetButtonText = 'Reset',
+  'success-redirect': successRedirect,
+  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, modal } = Astro.props;
+
+const metauuid = uuid();
+const inputId = htmlKey('kit-file-input', htmlId(), 'file');
+const maxSizeBytes = parseInt(maxSize, 10) * 1024 * 1024;
+
+// NOTE: Set options using envrionmental variables: https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html
+const client = new S3Client();
+
+// NOTE: The `'${filename}'` token is a reserved keyword where S3 maintains the original filename
+const Key = [prefix, (filename || '${filename}')].filter(i => i).join('/');
+
+const Fields = {
+  'bucket': Bucket,
+  'x-amz-meta-uuid': metauuid,
+};
+
+const [keycond, keyval] = filename
+  ? ['eq', Key]
+  : ['starts-with', prefix];
+
+const Conditions = [
+  ['eq', '$bucket', Bucket],
+  [keycond, '$key', keyval],
+  ['eq', '$x-amz-meta-uuid', metauuid],
+  ['starts-with', '$x-amz-meta-original-filename', ''],
+  ['starts-with', '$Content-Type', ''],
+  ['content-length-range', 0, maxSizeBytes],
+];
+
+const { url, fields } = await createPresignedPost(client, {
+  Bucket, Key, Fields, Conditions, Expires: expires,
+});
+---
+<kit-file-upload data-config={JSON.stringify({ modal, filetypes, maxSizeBytes, successRedirect })}>
+  <form method="POST" action={url} enctype="multipart/form-data">
+    <input type="hidden" name="bucket" value={fields.bucket} />
+    <input type="hidden" name="key" value={fields.key} />
+    <input type="hidden" name="x-amz-meta-uuid" value={fields['x-amz-meta-uuid']} />
+    <input type="hidden" name="x-amz-meta-original-filename" value={fields['x-amz-meta-original-filename']} />
+
+    <input type="hidden" name="Content-Type" />
+    <input type="hidden" name="Policy" value={fields.Policy} />
+    <input type="hidden" name="X-Amz-Algorithm" value={fields['X-Amz-Algorithm']} />
+    <input type="hidden" name="X-Amz-Credential" value={fields['X-Amz-Credential']} />
+    <input type="hidden" name="X-Amz-Date" value={fields['X-Amz-Date']} />
+    <input type="hidden" name="X-Amz-Security-Token" value={fields['X-Amz-Security-Token']} />
+    <input type="hidden" name="X-Amz-Signature" value={fields['X-Amz-Signature']} />
+
+    {label && <label for={inputId} class="form-label">{label}</label>}
+    <div class="input-group mb-2">
+      <input id={inputId} class="form-control" type="file" name="file" accept={filetypes && filetypes.join(',')} />
+    </div>
+    {description && (<div class="form-text">{description}</div>)}
+    {filetypes && (<div class="form-text">Only files of type: {filetypes.join(', ')}</div>)}
+
+    <div class="row mt-3">
+      <div class="col">
+        <FormButtonSubmit icon={uploadButtonIcon} text={uploadButtonText} disabled />
+        <Button type="reset" icon="x-square" text={resetButtonText} />
+      </div>
+      <div class="col d-flex align-items-center justify-content-end form-text">
+        <span data-filesize></span><span class="ms-1" data-max-size-bytes>{maxSize} MB Limit</span>
+      </div>
+    </div>
+  </form>
+</kit-file-upload>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { byteSize } from './utilities';
+
+  import { Modal } from 'bootstrap/dist/js/bootstrap.min.js';
+
+  customElements.define('kit-file-upload', class KitFileUpload extends HTMLElement {
+    connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+
+      const form = this.querySelector('form');
+      const file = this.querySelector('input[type="file"]');
+      const spanFileSize = this.querySelector('span[data-filesize]');
+      const contentType = this.querySelector('input[name="Content-Type"]');
+      const originalFilename = this.querySelector('input[name="x-amz-meta-original-filename"]');
+      const submitButton = this.querySelector('kit-form-button-submit');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        submitButton.loading();
+
+        const formData = new FormData(form);
+        const formAction = form.getAttribute('action');
+        const formMethod = form.getAttribute('method');
+
+        const response = await fetch(formAction, {
+          method: formMethod,
+          body: formData,
+        });
+
+        if (response.ok) {
+          if (config.successRedirect) {
+            navigate(config.successRedirect);
+          }
+          else {
+            navigate(location);
+          }
+        }
+        else {
+          alert('Error: File not uploaded, click "OK" to reload the page and try again.');
+          location.reload();
+        }
+      });
+
+      function hideModal() {
+        const modalElem = form.closest('div .modal');
+        const modal = Modal.getInstance(modalElem);
+        modal.hide();
+      }
+
+      form.addEventListener('reset', () => {
+        if (config.modal) hideModal();
+        spanFileSize.textContent = '';
+      });
+
+      file.addEventListener('change', () => {
+        const fileObject = file.files[0];
+        const fileName = fileObject.name;
+        const fileType = fileObject.type;
+        const fileSize = fileObject.size;
+
+        if (fileObject) {
+          const validFiletype = config.filetypes
+            ? config.filetypes.indexOf(fileType) >= 0
+            : true;
+
+          const validFilesize = config.maxSizeBytes
+            ? config.maxSizeBytes >= fileSize
+            : true;
+
+          if (validFiletype && validFilesize) {
+            spanFileSize.textContent = `${byteSize(fileSize)} /`;
+            contentType.value = fileType;
+            originalFilename.value = fileName;
+            submitButton.enable();
+          }
+          else {
+            if (!validFilesize) {
+              alert(`Warning: Selected file is too large! Maximum file size is ${byteSize(config.maxSizeBytes)}.`);
+              spanFileSize.textContent = `Too Large: ${byteSize(fileSize)} /`;
+            }
+            submitButton.disable();
+          }
+        }
+      });
+    }
+  });
+</script>

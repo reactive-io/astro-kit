@@ -1,0 +1,14 @@
+---
+// See all icons available at: https://icons.getbootstrap.com/
+
+const { name, color, tooltip, size, hidden } = Astro.props;
+---
+<i
+  class:list={['bi', `bi-${name}`, {
+    [`text-${color}`]: color,
+    'd-none': hidden,
+    'ms-1': Astro.props['margin-start'],
+    'me-1': Astro.props['margin-end'] },
+  ]}
+  style={{ fontSize: size }}
+  data-bs-tooltip={tooltip} />

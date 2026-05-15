@@ -1,0 +1,18 @@
+---
+import DropdownToggle from '@kit/components/DropdownToggle.astro';
+import DropdownLink from '@kit/components/DropdownLink.astro';
+import DropdownHeading from '@kit/components/DropdownHeading.astro';
+import DropdownDivider from '@kit/components/DropdownDivider.astro';
+
+import Avatar from '@kit/components/Avatar.astro';
+
+const { user } = Astro.props;
+---
+<DropdownToggle>
+  <Fragment slot="toggle">
+    <Avatar picture={user.picture} size="40px" />
+  </Fragment>
+  <DropdownHeading text={user.name} />
+  <DropdownDivider />
+  <DropdownLink href="/logout" text="Logout" reload />
+</DropdownToggle>

@@ -1,0 +1,52 @@
+---
+import Table from '@kit/components/Table.astro';
+import TableData from '@kit/components/TableData.astro';
+
+import Heading from '@kit/components/Heading.astro';
+import Link from '@kit/components/Link.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+
+const head = ['#', 'ID', 'Email', 'First Name', 'Last Name', 'Title'];
+const data = [
+  ['jim.hawkins', 'Jim', 'Hawkins', 'Inn Keeper'],
+  ['billy.bones', 'Billy', 'Bones', 'Pirate'],
+  ['captain.smollett', 'Captain', 'Smollett', 'Ship Captain'],
+  ['squire.trelawney', 'Squire', 'Trelawney', 'Squire'],
+  ['black.dog', 'Black', 'Dog', 'Vagabond'],
+  ['long.johnsilver', 'Long', 'John Silver', 'Cook'],
+  ['ben.gunn', 'Ben', 'Gunn', 'Surviver'],
+  ['oldman.pew', 'Old Man', 'Pew', 'Begger'],
+];
+---
+<Authenticated title="Examples - Tables - Static Table" sidenav={sidenav}>
+  <Heading title="Static Table Data" />
+  <Table head={head}>
+    <TableData data={data}>
+      {([id, first_name, last_name, title], idx) => <tr>
+        <td>{idx}</td>
+        <td><Link text={id} href={`/people/${id}`}/></td>
+        <td><Link text={`${id}@example.com`} href={`mailto:${id}@example.com`} popup/></td>
+        <td>{first_name}</td>
+        <td>{last_name}</td>
+        <td>{title}</td>
+      </tr>}
+    </TableData>
+  </Table>
+
+  <Heading title="Static Table No Data" />
+  <Table head={head}>
+    <TableData data={[]}>
+      {([x, id, first_name, last_name, title]) => <tr>
+        <td>{x}</td>
+        <td><Link text={id} href={`/people/${id}`}/></td>
+        <td><Link text={`${id}@example.com`} href={`mailto:${id}@example.com`} popup/></td>
+        <td>{first_name}</td>
+        <td>{last_name}</td>
+        <td>{title}</td>
+      </tr>}
+    </TableData>
+  </Table>
+</Authenticated>

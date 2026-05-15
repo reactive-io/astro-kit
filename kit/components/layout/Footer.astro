@@ -1,0 +1,13 @@
+<footer class:list={['mt-auto', 'mb-0', 'py-2', 'border-top']}>
+  <div class:list={['container-lg', 'd-flex', 'align-items-center', 'justify-content-between']}>
+    <div class="my-2">
+      <slot name="start" />
+    </div>
+    <div>
+      <slot />
+    </div>
+    <div>
+      <slot name="end" />
+    </div>
+  </div>
+</footer>

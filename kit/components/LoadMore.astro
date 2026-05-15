@@ -1,0 +1,49 @@
+---
+import Button from './Button.astro';
+import ButtonRemote from './ButtonRemote.astro';
+import Wrapper from './Wrapper.astro';
+
+const {
+  data, more, total, partial,
+  'partial-replace': partialReplace,
+  'button-load-text': buttonLoadText = 'Load More',
+  'button-load-icon': buttonLoadIcon = 'arrow-down-circle-fill',
+  'button-done-text': buttonDoneText = 'No More',
+  'button-done-icon': buttonDoneIcon = 'x-octagon',
+  'button-none-text': buttonNoneText = 'None Found',
+  'button-none-icon': buttonNoneIcon = 'x-octagon',
+} = Astro.props;
+
+let html, count, start;
+
+if (data?.length >= 0) {
+  count = data.length;
+  start = (total || count) - count;
+
+  html = await Promise.all(data.map(async (item, num) => (
+    Astro.slots.render('default', [item, (start + num), num])
+  )));
+}
+else {
+  html = await Astro.slots.render('default');
+}
+---
+<Wrapper If={Astro.url.pathname !== partial} class="load-more-wrapper">
+  <Fragment set:html={html} />
+  <div class:list={['load-more-footer', 'text-center', 'mt-3']}>
+    {more
+      ? <ButtonRemote
+          text={buttonLoadText}
+          icon={buttonLoadIcon}
+          partial={partial}
+          partial-parent="div.load-more-wrapper"
+          partial-position={partialReplace ? 'innerHTML' : 'beforeend'}
+          remove-parent={!partialReplace && 'div.load-more-footer'}
+          props={more}
+        />
+      : total > 0
+        ? <Button text={buttonDoneText} icon={buttonDoneIcon} disabled />
+        : count === 0 && <Button text={buttonNoneText} icon={buttonNoneIcon} disabled />
+    }
+  </div>
+</Wrapper>

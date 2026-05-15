@@ -1,0 +1,11 @@
+---
+export const partial = true;
+
+import { actions } from 'astro:actions';
+import Alert from '@kit/components/Alert.astro';
+
+const result = Astro.getActionResult(actions.examples.testFormAction);
+---
+<Alert action-result={result} />
+
+<p>This Mini Form inserts a <b>Partial</b> into a <b>Target</b> after success!</p>

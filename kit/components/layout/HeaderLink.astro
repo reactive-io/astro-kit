@@ -1,0 +1,59 @@
+---
+const { name, icon, href, reload } = Astro.props;
+
+const currentPath = Astro.url.pathname.split('/').slice(1);
+const path = href.split('/').slice(1);
+
+const iconLight = `bi-${icon}`;
+const iconDark = `bi-${icon}-fill`;
+---
+<li>
+  <kit-layout-header-link data-icon-light={iconLight} data-icon-dark={iconDark}>
+    <a href={href}
+      data-astro-prefetch={reload && 'false'}
+      data-astro-reload={reload}
+      class:list={['ps-2', 'pe-2', 'nav-link', {
+        'link-dark': currentPath[0] === path[0],
+        'link-light': currentPath[0] !== path[0] }]}>
+      <i class:list={['bi', {
+        [iconDark]: currentPath[0] === path[0],
+        [iconLight]: currentPath[0] !== path[0] }]}
+      />
+      {name}
+    </a>
+  </kit-layout-header-link>
+</li>
+
+<script>
+  customElements.define('kit-layout-header-link', class KitLayoutHeaderLink extends HTMLElement {
+    connectedCallback() {
+      const link = this.querySelector('a');
+      const icon = link.querySelector('i');
+      const iconLight = this.dataset.iconLight;
+      const iconDark = this.dataset.iconDark;
+
+      link.addEventListener('mouseover', () => {
+        if (link.classList.contains('link-light')) {
+          icon.classList.add(iconDark);
+          icon.classList.remove(iconLight);
+        }
+      });
+
+      link.addEventListener('mouseout', () => {
+        if (link.classList.contains('link-light')) {
+          icon.classList.remove(iconDark);
+          icon.classList.add(iconLight);
+        }
+      });
+
+      link.addEventListener('click', () => {
+        if (link.classList.contains('link-light')) {
+          link.classList.add('link-dark');
+          link.classList.remove('link-light');
+          icon.classList.add(iconDark);
+          icon.classList.remove(iconLight);
+        }
+      });
+    }
+  });
+</script>

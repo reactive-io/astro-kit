@@ -1,0 +1,11 @@
+---
+import Tooltip from './body/Tooltip.astro';
+import Modal from './body/Modal.astro';
+import Toast from './body/Toast.astro';
+---
+<body class="d-flex flex-column h-100">
+  <slot />
+  <Tooltip />
+  <Toast />
+  <Modal />
+</body>

@@ -1,0 +1,28 @@
+Description: Creates a DynamoDB Table that stores and manages Astro Sessions.
+
+Parameters:
+  SessionsTableName:
+    Description: Name for DynamoDB Sessions Table
+    Type: String
+
+Resources:  
+  SessionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref SessionsTableName
+      TableClass: STANDARD
+      BillingMode: PAY_PER_REQUEST
+      DeletionProtectionEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true

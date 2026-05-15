@@ -1,0 +1,50 @@
+---
+// Documentation for TinyMCE Editor can be found at: https://www.tiny.cloud/docs/tinymce/latest/
+import { htmlId, htmlKey } from './utilities';
+
+import Asterisk from './Asterisk.astro';
+
+const { idx = 0, label, required, name, value, rows, description, placeholder, richtext, readonly, disabled } = Astro.props;
+
+const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
+const inputKey = htmlKey(inputClass, name, idx);
+const inputId = htmlKey(inputKey, htmlId());
+---
+<kit-form-input-textarea data-config={JSON.stringify({ richtext, inputId })}>
+  <label for={inputId} class="form-label">{label} {required && <Asterisk />}</label>
+  <textarea
+    transition:persist={inputKey}
+    id={inputId}
+    class:list={['form-control', 'kit-form-input', inputClass]}
+    data-key={inputKey}
+    data-type={richtext ? 'richtext' : 'plaintext'}
+    rows={rows}
+    name={name}
+    placeholder={placeholder}
+    readonly={readonly}
+    disabled={disabled}>{value}</textarea>
+  <div class="invalid-feedback" />
+  {description && (<div class="form-text">{description}</div>)}
+</kit-form-input-textarea>
+<div class="py-2" />
+
+<script>
+  customElements.define('kit-form-input-textarea', class KitFormInputSelect extends HTMLElement {
+    connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+
+      if (config.richtext) {
+        /* eslint-disable no-undef */
+        tinymce.init({
+          selector: `textarea#${config.inputId}`,
+          plugins: 'link lists wordcount fullscreen',
+          toolbar: 'bold italic underline strikethrough blockquote | forecolor backcolor | hr | link unlink | bullist numlist | outdent indent | fullscreen',
+          license_key: 'gpl',
+          menubar: false,
+          promotion: false,
+          branding: false,
+        });
+      }
+    }
+  });
+</script>

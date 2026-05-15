@@ -1,0 +1,65 @@
+---
+export const partial = true;
+
+import getProps from '@kit/astro/secureProps';
+
+import TableData from '@kit/components/TableData.astro';
+
+import Link from '@kit/components/Link.astro';
+import ModalButtonOpen from '@kit/components/ModalButtonOpen.astro';
+
+let { query, total = 0, begin = 0, until = 10 } = await getProps(Astro);
+// Test with latency by uncommenting this line
+// await new Promise(r => setTimeout(r, 1000));
+
+import people from '../_people';
+
+let queried = people;
+
+function beginsWith(x, y) {
+  return x.toLowerCase().startsWith(y.toLowerCase());
+}
+
+if (query.id) queried = queried.filter(({ id: x }) => beginsWith(x, query.id.begins_with));
+if (query.first_name) queried = queried.filter(({ first_name: x }) => beginsWith(x, query.first_name.begins_with));
+if (query.last_name) queried = queried.filter(({ last_name: x }) => beginsWith(x, query.last_name.begins_with));
+
+const selected = queried.slice(begin, until);
+const count = selected.length;
+
+total += count;
+begin += 10;
+until += 10;
+
+const more = queried[begin] && { query, total, begin, until };
+---
+<TableData data={selected} more={more} total={total} partial="/examples/tables/table_dynamic_partial">
+  {({ id, email, first_name, last_name }, idx) => <tr>
+    <td>
+      <ModalButtonOpen
+        id={idx}
+        icon="list"
+        modal-head={`Modal for ${idx} - ${id}`}
+        color="secondary"
+        size="sm"
+        modal-close
+        modal-prev={(idx > 0) && idx - 1}
+        modal-next={(idx < (total - 1) || more) && idx + 1}>
+        <h4>{first_name} {last_name}</h4>
+        <dl>
+          <dt>#</dt>
+          <dd>{idx}</dd>
+          <dt>ID</dt>
+          <dd><Link text={id} href={`/people/${id}`}/></dd>
+          <dt>Email</dt>
+          <dd><Link text={email} href={`mailto:${email}`} popup/></dd>
+        </dl>
+      </ModalButtonOpen>
+    </td>
+    <td>{idx}</td>
+    <td><Link text={id} href={`/people/${id}`}/></td>
+    <td><Link text={email} href={`mailto:${email}`} popup/></td>
+    <td>{first_name}</td>
+    <td>{last_name}</td>
+  </tr>}
+</TableData>

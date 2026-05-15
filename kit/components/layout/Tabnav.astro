@@ -1,0 +1,23 @@
+---
+const { tabnav } = Astro.props;
+const currentPath = Astro.url.pathname.split('/').slice(1);
+
+function path() {
+  return '/' + Array.from(arguments).flat().filter(i => i).join('/');
+}
+---
+<ul class:list={['mb-2', 'nav', 'nav-tabs', 'd-flex', 'align-items-end']} style={{ minHeight: '2.75rem' }}>
+  {tabnav.map(([name, href = '', { reload } = {}]) => (
+    <li class="nav-item">
+      <a onclick="event.target.classList.remove('link-light'); event.target.classList.add('link-dark');"
+        href={path(currentPath.slice(0, 4), href)}
+        data-astro-prefetch={reload && 'false'}
+        data-astro-reload={reload}
+        class:list={['nav-link', {
+          'link-dark active': path(currentPath.slice(1, 5)) === path(currentPath.slice(1, 4), href),
+          'link-light': path(currentPath.slice(1, 5)) !== path(currentPath.slice(1, 4), href),
+        }]}
+      >{name}</a>
+    </li>
+  ))}
+</ul>

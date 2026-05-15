@@ -1,0 +1,19 @@
+---
+import Sidenav from './Sidenav.astro';
+import Tabnav from './Tabnav.astro';
+import Alert from '../Alert.astro';
+
+const { sidenav, tabnav } = Astro.props;
+---
+<main class="mb-4">
+  <div class="container-lg">
+    {Astro.locals.session?.actionResult?.data?.alert?.text && <Alert action-result={Astro.locals.session.actionResult} />}
+    {sidenav
+      ? <div class="row">
+          <div class:list={['col-lg-2', 'col-sm-3']}><Sidenav sidenav={sidenav} /></div>
+          <div class:list={['col-lg-10', 'col-sm-9']}>{tabnav && <Tabnav tabnav={tabnav} />}<slot /></div>
+        </div>
+      : <slot />
+    }
+  </div>
+</main>

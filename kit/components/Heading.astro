@@ -1,0 +1,55 @@
+---
+import { htmlKey } from './utilities';
+
+import Icon from './Icon.astro';
+
+const { icon, title, description, collapsed, sidenav } = Astro.props;
+
+const headingId = htmlKey(Astro.url.pathname, title);
+
+const collapse = Astro.slots.has('default') ? true : undefined;
+---
+<kit-heading>
+  <div class:list={['heading', 'border-bottom', 'd-flex', 'align-items-end', 'pb-1', { 'mb-2': !sidenav, 'mb-1': sidenav }]} style={{ minHeight: '2.75rem' }}>
+    <div>
+      <a
+        class:list={['text-dark', 'text-decoration-none']}
+        data-bs-toggle={collapse && 'collapse'}
+        role={collapse && 'button'}
+        aria-expanded={collapse && !collapsed}
+        href={collapse && `#heading-content-${headingId}`}>
+        <h5
+          id={`heading-title-${headingId}`}
+          class:list={['heading-title']}
+          style={{ display: 'inline' }}>{icon && <Icon name={icon} margin-end />}{title}</h5></a>
+      {Astro.slots.has('description')
+        ? <span class="form-text"><slot name="description" /></span>
+        : <span class="form-text">{description}</span>
+      }
+    </div>
+    {Astro.slots.has('controls') && (
+      <div class:list={['ms-auto']}>
+        <slot name="controls" />
+      </div>
+    )}
+  </div>
+  {Astro.slots.has('default') && (
+    <div id={`heading-content-${headingId}`} class:list={['heading-content', { collapse: collapse, show: !collapsed }]}>
+      <slot />
+    </div>
+  )}
+</kit-heading>
+
+<script>
+  customElements.define('kit-heading', class KitHeading extends HTMLElement {
+    expand() {
+      this.querySelector('div.heading-content.collapse').classList.add('show');
+      this.querySelector('a[data-bs-toggle="collapse"]').ariaExpanded = 'true';
+    }
+
+    collapse() {
+      this.querySelector('div.heading-content.collapse').classList.remove('show');
+      this.querySelector('a[data-bs-toggle="collapse"]').ariaExpanded = 'false';
+    }
+  });
+</script>

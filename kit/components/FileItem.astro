@@ -1,0 +1,100 @@
+---
+import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
+
+import { headObject } from '../aws/s3';
+
+import Icon from './Icon.astro';
+import Loader from './Loader.astro';
+import { byteSize } from './utilities';
+
+const {
+  label, description, item,
+  bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filename, key,
+  'include-preview': includePreviewUrl,
+  'include-download': includeDownloadUrl,
+  'include-delete': includeDeleteUrl,
+  'include-size': includeSize,
+  'refresh-on-delete': refreshOnDelete,
+  'reload-on-delete': reloadOnDelete } = Astro.props;
+
+const objectKey = key || [prefix, filename].join('/');
+
+if (!item) var { item: s3item } = await headObject(bucket, objectKey, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
+
+const fileItem = item || s3item;
+
+if (!fileItem) return;
+
+const deleteUrl = await fileItem.deleteUrl;
+const previewUrl = await fileItem.previewUrl;
+const downloadUrl = await fileItem.downloadUrl;
+---
+<kit-file-item data-config={JSON.stringify({ refreshOnDelete, reloadOnDelete })}>
+  {label && <label class="form-label">{label}</label>}
+  {description && <div class="form-text mb-2 mt-0">{description}</div>}
+  <div class:list={['input-group', 'mb-2']}>
+    {deleteUrl && <button data-delete-url={deleteUrl} type="button" class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Delete">
+      <Loader hidden />
+      <Icon name="trash3-fill" />
+    </button>}
+    {previewUrl && <a href={previewUrl} target="_blank" class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Preview" onclick="this.blur()"><Icon name="eye-fill" /></a>}
+    {downloadUrl && <a href={downloadUrl} class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Download" onclick="this.blur()"><Icon name="cloud-arrow-down-fill" /></a>}
+    <input
+      readonly
+      type="text"
+      class:list={['form-control', 'kit-form-input']}
+      value={fileItem.name} />
+    {includeSize && <span class="input-group-text">{byteSize(fileItem.size)}</span>}
+  </div>
+</kit-file-item>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  customElements.define('kit-file-item', class KitFileItem extends HTMLElement {
+    connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+
+      const fileItem = this;
+      const deleteButton = this.querySelector('button[data-delete-url]');
+      const deleteLoader = deleteButton.querySelector('kit-loader');
+      const deleteIcon = deleteButton.querySelector('i');
+      const deleteUrl = deleteButton.dataset.deleteUrl;
+
+      deleteButton.addEventListener('click', async () => {
+        if (confirm('Are you sure you want to delete this file? It cannot be recovered!')) {
+          deleteIcon.classList.add('d-none');
+          deleteLoader.show();
+
+          try {
+            const response = await fetch(deleteUrl, {
+              method: 'DELETE',
+            });
+
+            if (response.ok) {
+              if (config.refreshOnDelete || config.reloadOnDelete) {
+                if (config.refreshOnDelete) {
+                  return navigate(location);
+                }
+                else {
+                  return location.reload();
+                }
+              }
+              else {
+                fileItem.classList.add('d-none');
+              }
+            }
+            else {
+              throw new Error();
+            }
+          }
+          catch {
+            alert('Error: File not deleted, click "OK" to reload the page and try again.');
+            location.reload();
+          }
+        }
+        deleteButton.blur();
+      });
+    }
+  });
+</script>

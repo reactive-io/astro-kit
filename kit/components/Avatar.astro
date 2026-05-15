@@ -1,0 +1,12 @@
+---
+import Placeholder from '../assets/images/placeholder.png';
+
+const { picture, size, square, border, 'grayed-out': grayedOut } = Astro.props;
+---
+<img src={picture }
+  class:list={[{ 'rounded-circle': !square, 'grayed-out': grayedOut }]}
+  alt="avatar"
+  width={size}
+  height={size}
+  style={{ margin: 'auto', border: border }}
+  onerror={`this.src="${Placeholder.src}"`} />

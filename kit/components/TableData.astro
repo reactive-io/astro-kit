@@ -1,0 +1,41 @@
+---
+import Button from './Button.astro';
+import ButtonRemote from './ButtonRemote.astro';
+
+const { data = [], more, total, partial } = Astro.props;
+
+const count = data.length;
+const start = (total || count) - count;
+
+const html = await Promise.all(data.map(async (item, num) => (
+  Astro.slots.render('default', [item, (start + num), num])
+)));
+---
+<Fragment set:html={html} />
+<tr class="footer">
+  <td colspan="100%" style={{ tableLayout: 'fixed', width: '100%', paddingTop: '1em' }}>
+    <div class:list={['d-flex', 'align-items-center']}>
+      <div class:list={['col-3', 'text-light']}>
+        {total || count} Items {(partial && more) ? 'Loaded' : 'Total'}
+      </div>
+      <div class:list={['col', 'text-center']}>
+        {more
+          ? <ButtonRemote
+              text="Load More Data"
+              icon="arrow-down-circle-fill"
+              partial={partial}
+              partial-parent="table"
+              partial-target="tbody"
+              partial-position="beforeend"
+              remove-parent="tr.footer"
+              props={more}
+            />
+          : total
+            ? Astro.url.pathname === partial && <Button text="No More Data" icon="x-octagon" disabled />
+            : count === 0 && <Button text="No Data Found" icon="x-octagon" disabled />
+        }
+      </div>
+      <div class:list={['col-3', 'text-end']} />
+    </div>
+  </td>
+</tr>

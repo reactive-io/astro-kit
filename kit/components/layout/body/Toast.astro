@@ -1,0 +1,56 @@
+---
+// Documentation for Toast can be found at: https://getbootstrap.com/docs/5.3/components/toasts/
+---
+<kit-layout-toast>
+  <div id="bs-toast-container" class="toast-container position-fixed translate-middle-x top-0 start-50 mt-3">
+  </div>
+  <div id="bs-toast-template" class="toast" role="alert">
+    <div class="toast-header">
+      <span class="me-auto">
+        <i class="toast-icon" class="bi"></i>
+        <span class="toast-head fw-bold"></span>
+      </span>
+      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+    </div>
+    <div class="toast-body" />
+  </div>
+</kit-layout-toast>
+
+<script>
+  import { Toast } from 'bootstrap/dist/js/bootstrap.min.js';
+
+  customElements.define('kit-layout-toast', class KitLayoutToast extends HTMLElement {
+    show({ icon = 'info-circle-fill', head, body }) {
+      const clonedTemplate = this.templateElem.cloneNode(true);
+
+      clonedTemplate.querySelector('i.toast-icon').classList.add(`bi-${icon}`);
+      clonedTemplate.querySelector('span.toast-head').innerHTML = head;
+      clonedTemplate.querySelector('div.toast-body').innerHTML = body;
+
+      this.templateCont.prepend(clonedTemplate);
+
+      this.instance = new Toast(clonedTemplate);
+      this.instance.show();
+    }
+
+    connectedCallback() {
+      this.templateCont = this.querySelector('#bs-toast-container');
+      this.templateElem = this.querySelector('#bs-toast-template');
+    }
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    // Activate toasts throughout the application.
+    const toast = document.querySelector('kit-layout-toast');
+    const toastTriggerList = document.querySelectorAll('[data-bs-toast-head][data-bs-toast-body]');
+    Array.from(toastTriggerList).forEach((toastTriggerElem) => {
+      toastTriggerElem.addEventListener('click', () => {
+        toast.show({
+          icon: toastTriggerElem.dataset.bsToastIcon,
+          head: toastTriggerElem.dataset.bsToastHead,
+          body: toastTriggerElem.dataset.bsToastBody,
+        });
+      });
+    });
+  });
+</script>

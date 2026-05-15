@@ -1,0 +1,33 @@
+{
+  "type": "module",
+  "name": "astro-kit",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/node": "^10.1.1",
+    "@aws-sdk/client-dynamodb": "^3.1040.0",
+    "@aws-sdk/client-s3": "^3.1040.0",
+    "@aws-sdk/lib-dynamodb": "^3.1040.0",
+    "@aws-sdk/s3-presigned-post": "^3.1040.0",
+    "@aws-sdk/s3-request-presigner": "^3.1040.0",
+    "@date-fns/tz": "^1.4.1",
+    "astro": "^6.3.3",
+    "aws-jwt-verify": "^5.1.1",
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
+    "date-fns": "^4.1.0",
+    "sass": "1.77.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^5.10.0",
+    "eslint": "^10.0.1",
+    "eslint-plugin-astro": "^1.7.0",
+    "globals": "^17.5.0"
+  }
+}

@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import Loader from './Loader.astro';
+
+const {
+  id,
+  color = 'primary',
+  icon = 'check-circle-fill',
+  text = 'Submit',
+  size,
+  tooltip,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  disabled } = Astro.props;
+---
+<kit-form-button-submit>
+  <button
+    id={id}
+    type="submit"
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    data-bs-tooltip={tooltip}
+    disabled={disabled}>
+    <Loader size={size} hidden />
+    {icon && <Icon name={icon} />}
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </button>
+</kit-form-button-submit>
+
+<script>
+  customElements.define('kit-form-button-submit', class KitFormButtonSubmit extends HTMLElement {
+    connectedCallback() {
+      this.button = this.querySelector('button');
+      this.loader = this.querySelector('kit-loader');
+      this.icon = this.querySelector('i');
+    }
+
+    enable() {
+      this.button.disabled = false;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    disable() {
+      this.button.disabled = true;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    loading() {
+      this.button.disabled = true;
+      this.loader.show();
+      this.icon.classList.add('d-none');
+    }
+  });
+</script>

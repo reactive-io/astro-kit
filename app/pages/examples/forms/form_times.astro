@@ -1,0 +1,32 @@
+---
+import { actions } from '@kit/astro/actions';
+
+import * as time from '@kit/time';
+
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Form from '@kit/components/Form.astro';
+import FormInputField from '@kit/components/FormInputField.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import FormButtonReset from '@kit/components/FormButtonReset.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Forms - Small Form" sidenav={sidenav}>
+  <Grid row mb-3>
+    <Grid col-lg-4>
+      <Heading title="Refresh" description="Page will refresh" />
+      <Form
+        action={actions.examples.testTimeForm}
+        error-toast>
+        <FormInputField clearable resetable label="Date" name="dateonly" type="date" value={time.todayString(Astro.locals.timezone)} required />
+        <FormInputField clearable resetable label="Time" name="timeonly" type="time" timezone={Astro.locals.timezone} value={time.clockString(Astro.locals.timezone)} required />
+        <FormInputField clearable resetable label="DateTime" name="datetime" type="datetime-local" timezone={Astro.locals.timezone} value={time.nowLocalString(Astro.locals.timezone)} required />
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+  </Grid>
+</Authenticated>

@@ -1,0 +1,22 @@
+---
+import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
+
+import { listObjects } from '../aws/s3';
+
+import FileItem from './FileItem.astro';
+
+const {
+  items, label, description,
+  bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix,
+  'include-preview': includePreviewUrl,
+  'include-download': includeDownloadUrl,
+  'include-delete': includeDeleteUrl,
+} = Astro.props;
+
+if (bucket) var { items: s3items } = await listObjects(bucket, { prefix, includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
+
+const itemList = s3items || items || [];
+---
+{label && <div><label class="form-label">{label}</label></div>}
+{description && (<div class="form-text mb-2 mt-0">{description}</div>)}
+{itemList.map(item => <FileItem item={item} include-size={Astro.props['include-size']} reload-on-delete={Astro.props['reload-on-delete']} />)}

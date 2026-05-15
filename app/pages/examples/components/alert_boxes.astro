@@ -1,0 +1,42 @@
+---
+import { ActionError } from 'astro:actions';
+
+import Heading from '@kit/components/Heading.astro';
+import AlertBox from '@kit/components/AlertBox.astro';
+
+import Application from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+
+const alerts = {
+  info: 'This is a "info" alert!',
+  success: 'This is a "success" alert!',
+  warning: 'This is a "warning" alert!',
+  danger: 'This is a "danger" alert!',
+};
+
+const actionSuccess = { data: { alert: { type: 'success', text: 'This Alert uses an Action Result', body: 'Additional Details will go here' } } };
+const actionError = { error: new ActionError({ code: 'BAD_REQUEST', message: 'This Alert uses an Action Error!' }) };
+
+const error = new Error('This Alert uses an Error Object!');
+
+const body = 'This is the Alert Box Title!';
+---
+<Application title="Examples - Components - Alerts" sidenav={sidenav}>
+  <Heading title="Alert Boxes" description="Showcase large notifications or errors to users with added detail" />
+
+  <AlertBox text="This Alert Box uses slot content!">
+    <p>This content comes from the slot!</p>
+    <ol><li>One</li><li>Two</li><li>Three</li></ol>
+  </AlertBox>
+
+  <AlertBox class:list={['a', 'b', 'c']} action-result={actionSuccess} />
+  <AlertBox action-result={actionError} />
+
+  <AlertBox error={error} body={error} />
+
+  {Object.entries(alerts).map(([type, text]) => (
+    // alert names include: primary, secondary, success, warning, danger, info, light, dark.
+    <AlertBox type={type} text={text} body={body} />
+  ))}
+</Application>

@@ -1,0 +1,52 @@
+<kit-layout-header-progress transition:persist>
+  <div class="progress" role="progressbar" style={{ height: '4px', borderRadius: '0px' }}>
+    <div class="progress-bar bg-primary" style={{ width: '100%' }} />
+  </div>
+</kit-layout-header-progress>
+
+<script>
+  customElements.define('kit-layout-header-progress', class KitLayoutBodyProgress extends HTMLElement {
+    #progress = 0;
+
+    get progress() {
+      return this.#progress;
+    }
+
+    set progress(value) {
+      this.#progress = value;
+
+      if (value == 0) {
+        this.progressBarElement.remove(),
+        this.progressBarElement.style['width'] = `${value}%`;
+        this.progressElement.append(this.progressBarElement);
+      }
+      else {
+        this.progressBarElement.style['width'] = `${value}%`;
+      }
+    }
+
+    connectedCallback() {
+      this.progressElement = this.querySelector('div.progress');
+      this.progressBarElement = this.querySelector('div.progress-bar');
+    }
+  });
+
+  const kitLayoutBodyProgress = document.querySelector('kit-layout-header-progress');
+
+  document.addEventListener('astro:before-preparation', () => {
+    kitLayoutBodyProgress.progress = 0;
+    kitLayoutBodyProgress.progress = 20;
+  });
+  document.addEventListener('astro:after-preparation', () => {
+    kitLayoutBodyProgress.progress = 40;
+  });
+  document.addEventListener('astro:before-swap', () => {
+    kitLayoutBodyProgress.progress = 60;
+  });
+  document.addEventListener('astro:after-swap', () => {
+    kitLayoutBodyProgress.progress = 80;
+  });
+  document.addEventListener('astro:page-load', () => {
+    kitLayoutBodyProgress.progress = 100;
+  });
+</script>

@@ -1,0 +1,13 @@
+---
+const { title, center, shadow } = Astro.props;
+---
+<div class:list={[{ 'text-center': center }]}>
+  <div class:list={['card', 'rounded', { shadow: shadow }]}>
+    <div class="card-header">
+      <h5 class="fw-normal mb-0">{title}</h5>
+    </div>
+    <div class="card-body">
+      <slot />
+    </div>
+  </div>
+</div>

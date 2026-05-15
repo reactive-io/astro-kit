@@ -1,0 +1,16 @@
+---
+// Documentation for Tooltip can be found at: https://getbootstrap.com/docs/5.3/components/tooltips/
+---
+<script>
+  import { Tooltip } from 'bootstrap/dist/js/bootstrap.min.js';
+
+  document.addEventListener('astro:page-load', () => {
+    // Activate tooltips throughout the application.
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-tooltip]');
+    Array.from(tooltipTriggerList).forEach((tooltipTriggerElem) => {
+      new Tooltip(tooltipTriggerElem, {
+        title: tooltipTriggerElem.dataset.bsTooltip,
+      });
+    });
+  });
+</script>

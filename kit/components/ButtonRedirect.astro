@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import Loader from './Loader.astro';
+
+const {
+  id,
+  href,
+  size,
+  reload,
+  icon = 'circle-fill',
+  text,
+  tooltip,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  color = 'primary' } = Astro.props;
+---
+<kit-button-redirect>
+  <a
+    id={id}
+    href={href}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    data-bs-tooltip={tooltip}
+    data-astro-prefetch="false"
+    data-astro-reload={reload}>
+    <Loader size={size} hidden />
+    {icon && <Icon name={icon} />}
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </a>
+</kit-button-redirect>
+
+<script>
+  customElements.define('kit-button-redirect', class KitButtonRedirect extends HTMLElement {
+    get href() {
+      return this.link.href;
+    }
+
+    set href(href) {
+      this.link.href = href;
+    }
+
+    connectedCallback() {
+      this.loader = this.querySelector('kit-loader');
+      this.link = this.querySelector('a');
+      this.icon = this.querySelector('i');
+
+      this.link.addEventListener('click', () => {
+        this.loader.show();
+        this.link.classList.add('disabled');
+        this.icon.classList.add('d-none');
+      });
+    }
+  });
+</script>

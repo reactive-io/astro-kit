@@ -1,0 +1,209 @@
+---
+import { htmlId, htmlKey } from './utilities';
+
+// Docs for "type" can be found here: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/button
+// Docs for "inputmode" can be found here: https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/inputmode
+import Asterisk from './Asterisk.astro';
+import Icon from './Icon.astro';
+import Loader from './Loader.astro';
+
+const {
+  idx = 0,
+  type = 'text',
+  step,
+  options,
+  endpoint,
+  redirect,
+  'redirect-popup': redirectPopup,
+  name,
+  value,
+  label,
+  required,
+  inputmode,
+  icon,
+  prepend,
+  append,
+  placeholder,
+  description,
+  timezone,
+  readonly,
+  disabled,
+  plaintext,
+  clipboard,
+  clearable,
+  resetable,
+  selectall,
+} = Astro.props;
+
+const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
+const inputKey = htmlKey(inputClass, name, idx);
+const inputId = htmlKey(inputKey, htmlId());
+---
+<kit-form-input-field data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
+  <label for={inputId} class="form-label">{timezone && <Icon name='clock-fill' tooltip={`Your timezone is ${timezone}`} margin-end />}{label} {required && <Asterisk />}</label>
+  <div class:list={['input-group', 'has-validation']}>
+    {icon && (<span class="input-group-text"><Icon name={icon} /></span>)}
+    {prepend && (<span class="input-group-text">{prepend}</span>)}
+    {clearable && <button data-clearable
+      type="button"
+      class:list={['btn', 'btn-outline-dark']}
+      data-bs-tooltip="Clear">
+      <Icon name="eraser-fill" />
+    </button>}
+    {resetable && <button data-resetable
+      type="button"
+      class:list={['btn', 'btn-outline-dark']}
+      data-bs-tooltip="Reset">
+      <Icon name="arrow-counterclockwise" />
+    </button>}
+    {clipboard && <button data-clipboard
+      type="button"
+      class:list={['btn', 'btn-outline-dark']}
+      data-bs-tooltip="Copy to clipboard"
+      data-bs-toast-icon="clipboard-fill"
+      data-bs-toast-head={`${Astro.props['clipboard-label'] || label} Copied`}
+      data-bs-toast-body={`${Astro.props['clipboard-label'] || label} has been copied to your clipboard.`}>
+      <Icon name="clipboard-fill" />
+    </button>}
+    <input
+      id={inputId}
+      class:list={['kit-form-input', inputClass, { 'form-control-color': type === 'color', 'form-control': !plaintext, 'form-control-plaintext': plaintext }]}
+      readonly={readonly || plaintext}
+      disabled={disabled || plaintext}
+      data-key={inputKey}
+      type={type}
+      step={step}
+      name={name}
+      value={value}
+      placeholder={placeholder}
+      inputmode={inputmode}
+      onfocus={selectall && 'this.select()'}
+      list={(options || endpoint) && `${inputId}-options`} />
+    {append && (<span class="input-group-text">{append}</span>)}
+    {redirect && (
+      <a data-redirect-link
+        class:list={['btn', 'btn-primary']}
+        href={value ? `${redirect}/${value}` : redirect}
+        data-astro-prefetch="false"
+        target={redirectPopup && '_blank'}
+        data-bs-tooltip={redirectPopup && 'Open New Window'}>
+        <Fragment>{redirectPopup ? 'Open' : 'Go'}</Fragment>
+        <Loader hidden />
+        <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} />
+      </a>)}
+    <div class="invalid-feedback" />
+  </div>
+  {description && <div class="form-text">{description}</div>}
+  {endpoint && <datalist id={`${inputId}-options`} />}
+  {options && (
+    <datalist id={`${inputId}-options`}>
+      {Array.from(options).map(option => (
+        Array.isArray(option)
+          ? <option value={option[0]}>{option[1]}</option>
+          : <option value={option} />
+      ))}
+    </datalist>
+  )}
+</kit-form-input-field>
+<div class="py-2" />
+
+<script>
+  import { parse } from 'devalue';
+  import { navigate } from 'astro:transitions/client';
+
+  customElements.define('kit-form-input-field', class KitFormInputField extends HTMLElement {
+    connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+
+      const input = this.querySelector('input');
+
+      const clipboardButton = this.querySelector('button[data-clipboard]');
+      const clearableButton = this.querySelector('button[data-clearable]');
+      const resetableButton = this.querySelector('button[data-resetable]');
+      const redirectLink = this.querySelector('a[data-redirect-link]');
+
+      const redirectPopup = config.redirectPopup;
+      const redirectHref = config.redirect;
+      const endpointHref = config.endpoint;
+
+      if (clipboardButton) {
+        clipboardButton.addEventListener('click', () => {
+          navigator.clipboard.writeText(input.value);
+          clipboardButton.blur();
+        });
+      }
+
+      if (clearableButton) {
+        clearableButton.addEventListener('click', () => {
+          input.value = '';
+          clearableButton.blur();
+        });
+      }
+
+      if (resetableButton) {
+        resetableButton.addEventListener('click', () => {
+          input.value = input.defaultValue;
+          resetableButton.blur();
+        });
+      }
+
+      if (redirectHref) {
+        const redirectIcon = redirectLink.querySelector('i');
+        const redirectLoader = redirectLink.querySelector('kit-loader');
+
+        redirectLink.addEventListener('click', () => {
+          redirectLink.blur();
+
+          if (!redirectPopup) {
+            redirectLoader.show();
+            redirectLink.classList.add('disabled');
+            redirectIcon.classList.add('d-none');
+          }
+        });
+
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') {
+            redirectLoader.show();
+            redirectLink.classList.add('disabled');
+            redirectIcon.classList.add('d-none');
+
+            input.blur();
+            navigate(redirectLink.href);
+          }
+        });
+      }
+
+      if (redirectHref || endpointHref) {
+        input.addEventListener('input', (event) => {
+          if (redirectHref) {
+            redirectLink.href = input.value ? `${redirectHref}/${input.value}` : redirectHref;
+          }
+          if (endpointHref) {
+            this.endpointLookup(event, input, endpointHref);
+          }
+        });
+      }
+    }
+
+    async endpointLookup(event, input, endpointHref) {
+      if (input.value.length > 2 && event instanceof InputEvent) {
+        const resp = await fetch(`${endpointHref}?q=${input.value}`);
+
+        if (resp.ok) {
+          const text = await resp.text();
+          const data = parse(text);
+          const options = data.map(([value, text]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = text;
+            return option;
+          });
+          input.list.replaceChildren(...options);
+        }
+      }
+      else {
+        input.list.replaceChildren();
+      }
+    }
+  });
+</script>

@@ -1,0 +1,154 @@
+---
+import { actions } from '@kit/astro/actions';
+
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Form from '@kit/components/Form.astro';
+import FormInputField from '@kit/components/FormInputField.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import FormButtonReset from '@kit/components/FormButtonReset.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Forms - Small Form" sidenav={sidenav}>
+  <Grid row mb-3>
+    <Grid col-lg-4>
+      <Heading title="Refresh" description="Page will refresh" />
+      <Form
+        action={actions.examples.testFormAction}
+        props={{ method: 'refresh', type: 'success' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Redirect" description="Page will redirect" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-redirect="/examples/forms/form_large"
+        props={{ method: 'redirect', type: 'success' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Modal" description="Modal will appear" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-modal="/examples/forms/form_modal"
+        props={{ method: 'modal', type: 'success' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+  </Grid>
+  <Grid row mb-3>
+    <Grid col-lg-4>
+      <Heading title="Replace" description="Form will be replaced" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-partial="/examples/forms/form_partial"
+        props={{ method: 'replace', type: 'info' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Insert" description="Target will be inserted" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-partial="/examples/forms/form_partial"
+        success-partial-target="#examples-form-small-insert-result"
+        props={{ method: 'insert', type: 'info' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Append" description="Target will be appended" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-partial="/examples/forms/form_partial"
+        success-partial-target="#examples-form-small-append-result"
+        success-partial-position="afterbegin"
+        props={{ method: 'position', type: 'info' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+  </Grid>
+  <Grid row mb-3>
+    <Grid col-lg-4>
+      <Heading title="Toast" description="Toast will appear" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-toast
+        props={{ method: 'toast', type: 'info' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Insert Target" description="Partial inserts here" />
+      <div id="examples-form-small-insert-result" />
+    </Grid>
+    <Grid col-lg-4>
+      <Heading title="Append Target" description="Partial appends here" />
+      <div id="examples-form-small-append-result" />
+    </Grid>
+  </Grid>
+  <Grid row mb-3>
+    <Grid col-lg-4>
+      <Heading title="Callback" description="Callback will run" />
+      <Form
+        action={actions.examples.testFormAction}
+        success-callback="action_callback"
+        success-callback-args={{ time: new Date(), fruit: new Map([['a', 'apple'], ['b', 'banana']]) }}
+        props={{ method: 'callback', type: 'info' }}
+        error-toast>
+        <FormInputField label="First Name" name="first_name" required />
+        <FormInputField label="Last Name" name="last_name" required />
+
+        <FormButtonSubmit />
+        <FormButtonReset />
+      </Form>
+    </Grid>
+  </Grid>
+</Authenticated>
+
+<script>
+  astro.callbacks.add('action_callback', async function ({ args, input, data }) {
+    console.log(args, input, data);
+    alert(JSON.stringify(data));
+  });
+</script>

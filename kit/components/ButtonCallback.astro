@@ -1,0 +1,101 @@
+---
+import { stringify } from 'devalue';
+
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import Loader from './Loader.astro';
+
+// Colored Button Reference: https://getbootstrap.com/docs/5.3/components/buttons/
+const {
+  id,
+  type = 'button',
+  color = 'primary',
+  icon = 'circle-fill',
+  text = 'Click',
+  size,
+  tooltip,
+  callback,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  'remove-parent': removeParent,
+} = Astro.props;
+
+const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['callback-props']);
+
+---
+<kit-button-callback
+  data-config={JSON.stringify({ icon, text, callback, callbackProps, removeParent })}>
+  <button
+    id={id}
+    type={type}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    data-bs-tooltip={tooltip}>
+    <Loader size={size} hidden />
+    <Icon name={icon} />
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </button>
+</kit-button-callback>
+
+<script>
+  import { parse } from 'devalue';
+  import { partial } from './utilities';
+
+  customElements.define('kit-button-callback', class KitButtonCallback extends HTMLElement {
+    enable() {
+      this.button.disabled = false;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    disable() {
+      this.button.disabled = true;
+      this.loader.hide();
+      this.icon.classList.remove('d-none');
+    }
+
+    loading() {
+      this.button.disabled = true;
+      this.loader.show();
+      this.icon.classList.add('d-none');
+    }
+
+    constructor() {
+      super();
+      this.button = this.querySelector('button');
+      this.loader = this.querySelector('kit-loader');
+      this.icon = this.button.querySelector('i');
+    }
+
+    async connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+      const removeParent = config.removeParent;
+      const removeParentElement = removeParent && removeParent === true
+        ? this
+        : this.closest(removeParent);
+
+      const modal = document.querySelector('kit-layout-modal');
+      const toast = document.querySelector('kit-layout-toast');
+
+      this.button.addEventListener('click', async () => {
+        this.loading();
+
+        const props = config.callbackProps && parse(config.callbackProps);
+
+        const icon = config.icon;
+        const text = config.text;
+
+        await window.astro.callbacks.use(config.callback, {
+          icon, text, partial, modal, toast, props,
+        });
+
+        if (removeParent) {
+          removeParentElement.remove();
+        }
+        else {
+          this.enable();
+        }
+      });
+    }
+  });
+</script>

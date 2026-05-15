@@ -1,0 +1,53 @@
+---
+import { actions, getActionData } from '@kit/astro/actions';
+
+import Grid from '@kit/components/Grid.astro';
+import Form from '@kit/components/Form.astro';
+import FormInputList from '@kit/components/FormInputList.astro';
+import FormInputListField from '@kit/components/FormInputListField.astro';
+import FormInputListSelect from '@kit/components/FormInputListSelect.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import Table from '@kit/components/Table.astro';
+import ButtonLink from '@kit/components/ButtonLink.astro';
+import Heading from '@kit/components/Heading.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import TablePartial from './table_dynamic_partial.astro';
+import sidenav from '../_sidenav';
+
+const head = [
+  { width: '50px' },
+  { width: '50px', text: '#' },
+  { width: '25%', text: 'ID' },
+  { width: '25%', text: 'Email' },
+  { width: '25%', text: 'First Name' },
+  { width: '25%', text: 'Last Name' },
+];
+
+const { load, query, input } = getActionData(Astro);
+---
+<Authenticated title="Examples - Tables - Dynamic Table" sidenav={sidenav}>
+  <Heading title="Dynamic Table Data" description="Query a dynamic table and filter results">
+    <Grid row>
+      <Form action={actions.examples.testTableQuery}>
+        <Grid row>
+          <Grid col-lg-9>
+            <FormInputList label="Filter Conditions" add-text="Add Condition" values={input}>
+              <FormInputListSelect name="keys" options={[['id', 'ID'], ['first_name', 'First Name'], ['last_name', 'Last Name']]} />
+              <FormInputListSelect name="conds" options={[['begins_with', 'Begins With']]} />
+              <FormInputListField name="values" focus selectall />
+            </FormInputList>
+          </Grid>
+          <Grid col pt-3 mt-3>
+            <FormButtonSubmit text="Query" icon="filter-circle-fill" />
+            <ButtonLink href={Astro.url.pathname} text="Reset" icon="x-octagon" />
+          </Grid>
+        </Grid>
+      </Form>
+    </Grid>
+  </Heading>
+  <Table head={head} load={load ?? false} align-middle>
+    <TablePartial query={query} />
+  </Table>
+</Authenticated>

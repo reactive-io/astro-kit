@@ -1,0 +1,11 @@
+---
+const { href, text, popup, reload } = Astro.props;
+---
+<li>
+  <a
+    href={href}
+    target={popup && '_blank'}
+    class="dropdown-item"
+    data-astro-prefetch={reload && 'false'}
+    data-astro-reload={reload}>{text}</a>
+</li>

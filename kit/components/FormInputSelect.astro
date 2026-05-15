@@ -1,0 +1,37 @@
+---
+import { htmlId, htmlKey } from './utilities';
+
+import Asterisk from './Asterisk.astro';
+
+const { idx = 0, options = [], multiple, name, value, label, required, disabled, placeholder, description } = Astro.props;
+
+const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
+const inputKey = htmlKey(inputClass, name, idx);
+const inputId = htmlKey(inputKey, htmlId());
+---
+<kit-form-input-select>
+  <label for={inputId} class="form-label">{label} {required && <Asterisk />}</label>
+  <div class="input-group has-validation">
+    <select multiple={multiple}
+      id={inputId}
+      class:list={['form-select', 'kit-form-input', inputClass]}
+      data-key={inputKey}
+      name={name}
+      disabled={disabled}>
+      {placeholder && <option disabled selected>{placeholder}</option>}
+      {Array.from(options).map(option => (
+        Array.isArray(option)
+          ? <option selected={option[0] === value} value={option[0]}>{option[1]}</option>
+          : <option selected={option === value} value={option}>{option}</option>
+      ))}
+    </select>
+    <div class="invalid-feedback" />
+  </div>
+  {description && (<div class="form-text">{description}</div>)}
+</kit-form-input-select>
+<div class="py-2" />
+
+<script>
+  customElements.define('kit-form-input-select', class KitFormInputSelect extends HTMLElement {
+  });
+</script>

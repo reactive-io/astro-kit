@@ -1,0 +1,7 @@
+---
+const { If = true, Tag = 'div', ...props } = Astro.props;
+---
+{If
+  ? <Tag { ...props }><slot /></Tag>
+  : <Fragment><slot /></Fragment>
+}

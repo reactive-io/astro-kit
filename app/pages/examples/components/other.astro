@@ -1,0 +1,35 @@
+---
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Badge from '@kit/components/Badge.astro';
+import Status from '@kit/components/Status.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+---
+<Authenticated title="Examples - Components - Other" sidenav={sidenav}>
+  <Heading title="Badges" />
+  <Grid row>
+    <Grid col-lg-12>
+      {['primary', 'secondary', 'info', 'success', 'warning', 'danger', 'light', 'dark'].map((color, idx) => (
+        <Badge icon={`${idx}-circle`} text={color} color={color} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+  <Heading title="Statuses" />
+  <Grid row mb-3>
+    <Grid col-lg-12>
+      {['info', 'success', 'warning', 'danger'].map(type => (
+        <Status type={type} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+  <Grid row>
+    <Grid col-lg-12>
+      {['pending', 'waiting', 'running', 'paused', 'stopped', 'terminated', 'restarting', 'loading'].map(type => (
+        <Status type={type} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+</Authenticated>
