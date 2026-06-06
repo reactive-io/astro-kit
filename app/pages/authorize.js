@@ -8,8 +8,6 @@ import { ddbCookieName, createSession } from '@kit/aws/dynamodb-session';
 import { long as token } from '@kit/uuid';
 
 export async function GET({ url, cookies, redirect }) {
-  cookies.delete(ddbCookieName);
-
   // Get authorizer code from url param
   // https://docs.aws.amazon.com/cognito/latest/developerguide/authorization-endpoint.html
   const code = url.searchParams.get('code');
@@ -17,11 +15,16 @@ export async function GET({ url, cookies, redirect }) {
   // Get PKCE code verifier value from encrypted state url param
   // https://docs.aws.amazon.com/cognito/latest/developerguide/using-pkce-in-authorization-code.html
   const state = url.searchParams.get('state');
-  try {
-    const { codeVerifier } = await fromSecureProps(state);
 
-    // claims, idToken, accessToken, and refreshToken are returned
+  try {
+    cookies.delete(ddbCookieName);
+
+    if (!code || !state) throw new Error('Missing required authorization parameters.');
+
+    const { codeVerifier } = await fromSecureProps(state);
     const { claims, accessToken } = await verifyAuthorizationCode({ code, codeVerifier });
+
+    if (!claims.email) throw new Error('Identity token is missing the email claim.');
 
     const userID = claims.email.split('@')[0];
 
