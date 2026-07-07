@@ -11,6 +11,7 @@ const {
   icon,
   text,
   tooltip,
+  group = false,
   'badge-text': badgeText,
   'badge-color': badgeColor,
   color = 'secondary' } = Astro.props;
@@ -19,7 +20,7 @@ const {
   id={id}
   href={href}
   target={popup && '_blank'}
-  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size, 'me-1': !group }]}
   data-bs-tooltip={tooltip}
   data-astro-prefetch={reload && 'false'}
   data-astro-reload={reload}>
