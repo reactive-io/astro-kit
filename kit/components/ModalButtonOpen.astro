@@ -2,7 +2,7 @@
 import { htmlId } from './utilities';
 
 import Modal from './Modal.astro';
-import ModalButtonTarget from './ModalButtonTarget.astro';
+import ModalButton from './ModalButton.astro';
 
 const {
   id,
@@ -26,7 +26,7 @@ const {
 
 const targetId = id ?? htmlId();
 ---
-<ModalButtonTarget id={targetId} color={color} icon={icon} text={text} size={buttonSize} tooltip={tooltip} group={group} badge-text={badgeText} badge-color={badgeColor} />
+<ModalButton id={targetId} color={color} icon={icon} text={text} size={buttonSize} tooltip={tooltip} group={group} badge-text={badgeText} badge-color={badgeColor} />
 <Modal id={targetId} icon={modalIcon || icon} head={modalHead || text} size={modalSize} prev={modalPrev} next={modalNext} scroll={modalScroll} close={modalClose}>
   <slot />
   <slot name="footer" slot="footer" />

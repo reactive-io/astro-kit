@@ -4,8 +4,8 @@
 import { htmlKey } from './utilities';
 
 import Icon from './Icon.astro';
+import ModalButton from './ModalButton.astro';
 import ModalButtonClose from './ModalButtonClose.astro';
-import ModalButtonTarget from './ModalButtonTarget.astro';
 
 const { id, icon, head, size, prev, next, close, scroll } = Astro.props;
 const footer = await Astro.slots.render('footer');
@@ -34,8 +34,8 @@ function truthy(value) {
               {close && <ModalButtonClose />}
             </div>}
             {(truthy(prev) || truthy(next)) && <div>
-              {truthy(prev) && <ModalButtonTarget id={prev} icon="arrow-left-square" text="Prev" prev />}
-              {truthy(next) && <ModalButtonTarget id={next} icon="arrow-right-square" text="Next" next />}
+              {truthy(prev) && <ModalButton id={prev} icon="arrow-left-square" text="Prev" prev />}
+              {truthy(next) && <ModalButton id={next} icon="arrow-right-square" text="Next" next />}
             </div>}
           </div>
         )}
