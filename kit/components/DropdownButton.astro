@@ -8,6 +8,7 @@ const {
   icon,
   size,
   form,
+  group = false,
   color = 'secondary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
@@ -16,7 +17,7 @@ const {
 <ButtonGroup>
   <button
     type="button"
-    class:list={['dropdown-toggle', 'btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['dropdown-toggle', 'btn', `btn-${color}`, { [`btn-${size}`]: size, 'me-1': !group }]}
     data-bs-toggle="dropdown"
     data-bs-auto-close={form ? 'outside' : 'true'}>
     {icon && <Icon name={icon} margin-end />}

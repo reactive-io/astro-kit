@@ -10,6 +10,7 @@ const {
   icon,
   text,
   tooltip,
+  group = false,
   'size': buttonSize,
   'modal-icon': modalIcon,
   'modal-head': modalHead,
@@ -25,9 +26,9 @@ const {
 
 const targetId = id ?? htmlId();
 ---
-<ModalButtonTarget id={targetId} color={color} icon={icon} text={text} size={buttonSize} tooltip={tooltip} badge-text={badgeText} badge-color={badgeColor} />
+<ModalButtonTarget id={targetId} color={color} icon={icon} text={text} size={buttonSize} tooltip={tooltip} group={group} badge-text={badgeText} badge-color={badgeColor} />
 <Modal id={targetId} icon={modalIcon || icon} head={modalHead || text} size={modalSize} prev={modalPrev} next={modalNext} scroll={modalScroll} close={modalClose}>
   <slot />
   <slot name="footer" slot="footer" />
 </Modal>
-{groupEnd && <div class="btn btn-secondary" style={{ cursor: 'default', padding: '0px', paddingRight: '5px' }} />}
+{groupEnd && <div class=`btn btn-${color}` style={{ cursor: 'default', padding: '0px', paddingRight: '5px' }} />}

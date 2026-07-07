@@ -14,8 +14,8 @@ const {
 <kit-form-button-reset data-confirm={confirm}>
   <button
     type="reset"
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}>
-    <Icon name={icon} />
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }, 'me-1']}>
+    <Icon name={icon} margin-end />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>

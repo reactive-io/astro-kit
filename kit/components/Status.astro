@@ -27,4 +27,4 @@ const statusColor = color || statusType.color;
 ---
 <span class:list={['status', `status-${statusColor || 'dark'}`, {
   'ms-1': Astro.props['margin-start'],
-  'me-1': Astro.props['margin-end'] }]}>{statusIcon ? <Icon name={statusIcon} margin-end /> : <Loader />}{statusText || 'Status'}</span>
+  'me-1': Astro.props['margin-end'] }]}>{statusIcon ? <Icon name={statusIcon} margin-end /> : <Loader margin-end />}{statusText || 'Status'}</span>

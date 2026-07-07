@@ -20,7 +20,7 @@ const collapse = Astro.slots.has('default') ? true : undefined;
         href={collapse && `#heading-content-${headingId}`}>
         <h5
           id={`heading-title-${headingId}`}
-          class:list={['heading-title']}
+          class:list={['heading-title', 'ms-1', 'me-1']}
           style={{ display: 'inline' }}>{icon && <Icon name={icon} margin-end />}{title}</h5></a>
       {Astro.slots.has('description')
         ? <span class="form-text"><slot name="description" /></span>

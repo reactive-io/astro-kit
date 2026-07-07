@@ -15,7 +15,12 @@ if (size === 'lg') {
 }
 ---
 <kit-loader>
-  <div class:list={['spinner-border', { [`spinner-border-sm`]: size === 'md', 'd-none': hidden }]} style={style} role="status" />
+  <div class:list={['spinner-border', {
+    'spinner-border-sm': size === 'md',
+    'd-none': hidden,
+    'ms-1': Astro.props['margin-start'],
+    'me-1': Astro.props['margin-end'],
+  }]} style={style} role="status" />
 </kit-loader>
 
 <script>

@@ -18,11 +18,11 @@ const {
   <button
     id={id}
     type="submit"
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }, 'me-1']}
     data-bs-tooltip={tooltip}
     disabled={disabled}>
-    <Loader size={size} hidden />
-    {icon && <Icon name={icon} />}
+    <Loader size={size} hidden margin-end />
+    {icon && <Icon name={icon} margin-end />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>

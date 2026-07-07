@@ -32,4 +32,9 @@ export default [
     jsx: false,
   }),
   ...pluginAstro.configs.recommended,
+  {
+    rules: {
+      'astro/no-exports-from-components': 'off',
+    },
+  },
 ];

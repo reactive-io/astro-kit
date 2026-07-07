@@ -24,8 +24,6 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
 
-const { user } = await Astro.locals;
-
 const example_people = new Map([
   ['jim.hawkins', 'Jim Hawkins'],
   ['billy.bones', 'Billy Bones'],
@@ -37,13 +35,13 @@ const example_people = new Map([
   <Heading title="Static Inputs" />
   <Grid row>
     <Grid col-lg-4>
-      <FormInputField plaintext label="Google ID" value={user.id} description="Readonly and plaintext" />
+      <FormInputField plaintext label="ID" value='billy bones' description="Readonly and plaintext" />
     </Grid>
     <Grid col-lg-4>
-      <FormInputField readonly label="Email Address" value={user.id} redirect="/people" description="Readonly with clipboard and redirect" clipboard />
+      <FormInputField readonly label="Email Address" value="billy.bones@example.com" redirect="/people" description="Readonly with clipboard and redirect" clipboard />
     </Grid>
     <Grid col-lg-4>
-      <FormInputField disabled label="Full Name" value={user.id} redirect="/people" description="Disabled with clipboard" clipboard />
+      <FormInputField disabled label="Full Name" value="Billy Bones" redirect="/people" description="Disabled with clipboard" clipboard />
     </Grid>
   </Grid>
   <Grid row mb-4>

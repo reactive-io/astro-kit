@@ -19,12 +19,12 @@ const {
   <a
     id={id}
     href={href}
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }, 'me-1']}
     data-bs-tooltip={tooltip}
     data-astro-prefetch="false"
     data-astro-reload={reload}>
-    <Loader size={size} hidden />
-    {icon && <Icon name={icon} />}
+    <Loader size={size} hidden margin-end />
+    {icon && <Icon name={icon} margin-end />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </a>

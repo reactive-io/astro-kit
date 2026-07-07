@@ -3,6 +3,13 @@ import node from '@astrojs/node';
 
 // https://astro.build/config
 export default defineConfig({
+  vite: {
+    resolve: {
+      alias: {
+        '@kit': '/kit',
+      },
+    },
+  },
   site: 'https://example.com',
   output: 'server',
   srcDir: './app',
