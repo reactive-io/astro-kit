@@ -17,11 +17,11 @@ const {
 <button
   id={id}
   type={type}
-  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }, 'me-1']}
+  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
   disabled={disabled}
   data-bs-tooltip={tooltip}
   onclick={tooltip && 'this.blur()'}>
   <Icon name={icon} margin-end />
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-</button>
+</button>{' '}

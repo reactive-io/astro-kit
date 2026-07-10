@@ -18,14 +18,14 @@ const {
   <button
     id={id}
     type="submit"
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }, 'me-1']}
+    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
     data-bs-tooltip={tooltip}
     disabled={disabled}>
     <Loader size={size} hidden margin-end />
     {icon && <Icon name={icon} margin-end />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>
+  </button>{' '}
 </kit-form-button-submit>
 
 <script>

@@ -13,7 +13,6 @@ const {
   prev,
   next,
   tooltip,
-  group = false,
   'badge-text': badgeText,
   'badge-color': badgeColor,
 } = Astro.props;
@@ -21,11 +20,11 @@ const {
 <button
   id={`kit-modal-button-${htmlKey(id)}`}
   type="button"
-  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size, 'btn-modal-prev': prev, 'btn-modal-next': next, 'me-1': !group }]}
+  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size, 'btn-modal-prev': prev, 'btn-modal-next': next }]}
   data-bs-tooltip={tooltip}
   data-bs-toggle="modal"
   data-bs-target={`#kit-modal-target-${htmlKey(id)}`}>
   {icon && <Icon name={icon} margin-end />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-</button>
+</button>{' '}
