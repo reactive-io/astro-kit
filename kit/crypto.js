@@ -11,7 +11,7 @@ export async function sha256(text) {
 
 export async function sha256Hex(text) {
   const hashBytes = await sha256(text);
-  // Convert each Byte into a hexidecimal value and build them into a 64 character String.
+  // Convert each Byte into a hexadecimal value and build them into a 64 character String.
   return hashBytes.reduce((m, b) => m + b.toString(16).padStart(2, '0'), '');
 }
 
