@@ -13,4 +13,4 @@ const content = text || (Astro.slots.has('default') && Astro.slots.render('defau
   data-astro-prefetch={reload && 'false'}
   data-astro-reload={reload}
   data-bs-tooltip={tooltip && href}>
-  {icon && <Icon name={icon} margin-end />}{content}</a>
+  {icon && <Icon name={icon} margin-end={!!text} />}{content}</a>

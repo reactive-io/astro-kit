@@ -21,8 +21,8 @@ const {
     class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
     data-bs-tooltip={tooltip}
     disabled={disabled}>
-    <Loader size={size} hidden margin-end />
-    {icon && <Icon name={icon} margin-end />}
+    <Loader size={size} hidden margin-end={!!text} />
+    {icon && <Icon name={icon} margin-end={!!text} />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>{' '}

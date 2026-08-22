@@ -24,7 +24,7 @@ const {
   data-bs-tooltip={tooltip}
   data-bs-toggle="modal"
   data-bs-target={`#kit-modal-target-${htmlKey(id)}`}>
-  {icon && <Icon name={icon} margin-end />}
+  {icon && <Icon name={icon} margin-end={!!text} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
 </button>{' '}

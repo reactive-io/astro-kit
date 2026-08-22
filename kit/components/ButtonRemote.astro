@@ -65,8 +65,8 @@ const endpointCallbackArgs = endpointCallback
     class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
     disabled={disabled || loading || heartbeat}
     data-bs-tooltip={tooltip}>
-    <Loader size={size} margin-end hidden={!(loading || heartbeat)} />
-    <Icon name={icon} margin-end hidden={loading || heartbeat} />
+    <Loader size={size} margin-end={!!text} hidden={!(loading || heartbeat)} />
+    <Icon name={icon} margin-end={!!text} hidden={loading || heartbeat} />
     <span>{heartbeatText || text}</span>
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>{' '}

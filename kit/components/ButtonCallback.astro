@@ -31,7 +31,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
     class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
     data-bs-tooltip={tooltip}>
     <Loader size={size} hidden margin-end />
-    <Icon name={icon} margin-end />
+    <Icon name={icon} margin-end={!!text} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>{' '}
