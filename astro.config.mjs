@@ -19,6 +19,9 @@ export default defineConfig({
   // For dynamic applications with private data, this is both complicated and unneccessary.
   // Learn more by reading: https://docs.astro.build/en/guides/prefetch/#recommendations
   prefetch: false,
+  // Use persistent storage for data that needs to be shared between requests.
+  // This makes it so user data is not lost in between authenticated sessions.
+  session: false,
   adapter: node({
     mode: 'standalone',
   }),
