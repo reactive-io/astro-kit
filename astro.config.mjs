@@ -34,6 +34,7 @@ export default defineConfig({
       AWS_COGNITO_DOMAIN: envField.string({ context: 'server', access: 'public' }),
       AWS_COGNITO_USER_POOL_ID: envField.string({ context: 'server', access: 'public' }),
       AWS_COGNITO_CLIENT_ID: envField.string({ context: 'server', access: 'public' }),
+      AWS_COGNITO_CLIENT_SECRET: envField.string({ context: 'server', access: 'secret' }),
       AWS_COGNITO_REDIRECT_URI: envField.string({ context: 'server', access: 'public' }),
       AWS_COGNITO_LOGOUT_URI: envField.string({ context: 'server', access: 'public' }),
 

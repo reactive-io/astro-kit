@@ -12,7 +12,7 @@ const { user } = Astro.props;
   <Fragment slot="toggle">
     <Avatar picture={user.picture} size="40px" />
   </Fragment>
-  <DropdownHeading text={user.name} />
+  <DropdownHeading text={`${user.given_name} ${user.family_name}`} />
   <DropdownDivider />
   <DropdownLink href="/logout" text="Logout" reload />
 </DropdownToggle>

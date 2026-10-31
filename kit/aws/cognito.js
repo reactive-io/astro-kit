@@ -1,6 +1,7 @@
 import {
   AWS_COGNITO_DOMAIN,
   AWS_COGNITO_CLIENT_ID,
+  AWS_COGNITO_CLIENT_SECRET,
   AWS_COGNITO_USER_POOL_ID,
   AWS_COGNITO_REDIRECT_URI,
   AWS_COGNITO_LOGOUT_URI } from 'astro:env/server';
@@ -63,11 +64,11 @@ export async function verifyAuthorizationCode({ code, codeVerifier }) {
   const method = 'POST';
 
   const headers = new Headers();
+  headers.append('Authorization', `Basic ${btoa(`${AWS_COGNITO_CLIENT_ID}:${AWS_COGNITO_CLIENT_SECRET}`)}`);
   headers.append('Content-Type', 'application/x-www-form-urlencoded');
 
   const body = new URLSearchParams();
   body.append('grant_type', 'authorization_code');
-  body.append('client_id', AWS_COGNITO_CLIENT_ID);
   body.append('redirect_uri', AWS_COGNITO_REDIRECT_URI);
   body.append('code', code);
 
