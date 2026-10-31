@@ -88,8 +88,8 @@ const inputId = htmlKey(inputKey, htmlId());
         target={redirectPopup && '_blank'}
         data-bs-tooltip={redirectPopup && 'Open New Window'}>
         <Fragment>{redirectPopup ? 'Open' : 'Go'}</Fragment>
-        <Loader hidden />
-        <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} />
+        <Loader hidden margin-start />
+        <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} margin-start />
       </a>)}
     <div class="invalid-feedback" />
   </div>
