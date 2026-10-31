@@ -15,10 +15,8 @@ export default async function sessionHandler({ isPrerendered, locals, cookies, r
       // Server session not found
       if (!session.user) throw new Error();
 
-      const user = session.claims;
-
-      locals.user = { ...session.claims, id: session.user, timezone: user.timezone || APP_DEFAULT_TIMEZONE };
       locals.session = session;
+      locals.timezone = session.timezone ?? APP_DEFAULT_TIMEZONE;
 
       return next();
     }

@@ -15,7 +15,6 @@ import UserMenu from '@app/components/layout/UserMenu.astro';
 import FooterLogo from '@app/components/layout/FooterLogo.astro';
 import FooterLinks from '@app/components/layout/FooterLinks.astro';
 
-const user = Astro.locals.user;
 const { title, sidenav, tabnav } = Astro.props;
 
 const topnav = [
@@ -34,7 +33,7 @@ const topnav = [
   <Body>
     <Header topnav={topnav}>
       <HeaderLogo slot="start" />
-      <UserMenu slot="end" user={user} />
+      <UserMenu slot="end" user={Astro.locals.session.claims} />
     </Header>
 
     <Main sidenav={sidenav} tabnav={tabnav}>
