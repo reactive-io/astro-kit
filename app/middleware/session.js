@@ -17,9 +17,8 @@ export default async function sessionHandler({ isPrerendered, locals, cookies, r
 
       const user = session.claims;
 
-      locals.user = user;
+      locals.user = { ...session.claims, id: session.user, timezone: user.timezone || APP_DEFAULT_TIMEZONE };
       locals.session = session;
-      locals.timezone = user.timezone || APP_DEFAULT_TIMEZONE;
 
       return next();
     }

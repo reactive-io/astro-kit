@@ -21,9 +21,9 @@ import sidenav from '../_sidenav';
       <Form
         action={actions.examples.testTimeForm}
         error-toast>
-        <FormInputField clearable resetable label="Date" name="dateonly" type="date" value={time.todayString(Astro.locals.timezone)} required />
-        <FormInputField clearable resetable label="Time" name="timeonly" type="time" timezone={Astro.locals.timezone} value={time.clockString(Astro.locals.timezone)} required />
-        <FormInputField clearable resetable label="DateTime" name="datetime" type="datetime-local" timezone={Astro.locals.timezone} value={time.nowLocalString(Astro.locals.timezone)} required />
+        <FormInputField clearable resetable label="Date" name="dateonly" type="date" value={time.todayString(Astro.locals.user.timezone)} required />
+        <FormInputField clearable resetable label="Time" name="timeonly" type="time" timezone={Astro.locals.user.timezone} value={time.clockString(Astro.locals.user.timezone)} required />
+        <FormInputField clearable resetable label="DateTime" name="datetime" type="datetime-local" timezone={Astro.locals.user.timezone} value={time.nowLocalString(Astro.locals.user.timezone)} required />
         <FormButtonSubmit />
         <FormButtonReset />
       </Form>

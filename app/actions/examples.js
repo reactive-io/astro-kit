@@ -71,7 +71,7 @@ export default {
       timeonly: zx.timeonly(),
       datetime: zx.localtime(),
     }),
-    handler: function ({ input: { dateonly, timeonly, datetime } }, { locals: { timezone } }) {
+    handler: function ({ input: { dateonly, timeonly, datetime } }, { locals: { user: { timezone } } }) {
       const dateonlyUTC = time.convertLocalToUTC(dateonly, timezone);
       const datetimeUTC = time.convertLocalToUTC(datetime, timezone);
       const dateAndTimeUTC = time.convertLocalDateAndTimeToUTC(dateonly, timeonly, timezone);
