@@ -22,7 +22,7 @@ export async function GET({ url, cookies, redirect }) {
     if (!code || !state) throw new Error('Missing required authorization parameters.');
 
     const { codeVerifier } = await fromSecureProps(state);
-    const { claims, accessToken } = await verifyAuthorizationCode({ code, codeVerifier });
+    const { claims, accessToken, expiresIn } = await verifyAuthorizationCode({ code, codeVerifier });
 
     if (!claims.email) throw new Error('Identity token is missing the email claim.');
 
@@ -31,7 +31,6 @@ export async function GET({ url, cookies, redirect }) {
     const sessionID = token();
     const csrfToken = token();
     const expiresAt = claims.exp; // Get expiration time for server session
-    const expiresIn = claims.exp - claims.iat; // Calculate Max-Age for session cookie
 
     const sessionCookieOptions = generateSessionCookieOptions({ maxAge: expiresIn });
 

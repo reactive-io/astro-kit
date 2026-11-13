@@ -79,11 +79,11 @@ export async function verifyAuthorizationCode({ code, codeVerifier }) {
   const request = { method, headers, body };
 
   const resp = await fetch(`https://${AWS_COGNITO_DOMAIN}/oauth2/token`, request);
-  const { error, id_token: idToken, access_token: accessToken, refresh_token: refreshToken } = await resp.json();
+  const { error, id_token: idToken, access_token: accessToken, refresh_token: refreshToken, expires_in: expiresIn } = await resp.json();
 
   if (error) throw new Error('Invalid authentication response.');
 
   const claims = await cognitoJwtVerifier.verify(idToken);
 
-  return { claims, idToken, accessToken, refreshToken };
+  return { claims, idToken, accessToken, refreshToken, expiresIn };
 }
