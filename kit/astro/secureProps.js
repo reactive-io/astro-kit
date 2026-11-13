@@ -1,4 +1,4 @@
-import { getEnvironmentKey, encryptString, decryptString } from '/node_modules/astro/dist/core/encryption.js';
+import { getEnvironmentKey, encryptString, decryptString } from '@astrojs/runtime/_internal/core/encryption.js';
 import { stringify, parse } from 'devalue';
 
 const EnvrionmentKey = await getEnvironmentKey();
