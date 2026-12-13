@@ -1,7 +1,7 @@
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
 @use "./light.scss";
-// @use "./dark.scss";
+@use "./dark.scss";
 @use "bootstrap/scss/bootstrap";
 
 $tooltip-max-width: 500px;
@@ -89,7 +89,7 @@ div.heading a[data-bs-toggle]:hover h5 {
 }
 
 div.heading a[data-bs-toggle]::before {
-  padding-right: 0.1em;
+  padding-right: 0.3rem;
   display: inline-block;
   position: relative;
   content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");

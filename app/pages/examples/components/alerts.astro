@@ -9,10 +9,14 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 import sidenav from '../_sidenav';
 
 const alerts = {
-  info: 'This is a "info" alert!',
+  primary: 'This is a "primary" alert!',
+  accent: 'This is a "accent" alert!',
   success: 'This is a "success" alert!',
-  warning: 'This is a "warning" alert!',
   danger: 'This is a "danger" alert!',
+  warning: 'This is a "warning" alert!',
+  info: 'This is an "info" alert!',
+  inverse: 'This is an "inverse" alert!',
+  secondary: 'This is a "secondary" alert!',
 };
 
 const actionSuccess = { data: { alert: { type: 'success', text: 'This Alert uses an Action Result' } } };
@@ -22,6 +26,8 @@ const error = new Error('This Alert uses an Error Object!');
 ---
 <Authenticated title="Examples - Components - Alerts" sidenav={sidenav}>
   <Heading title="Alerts" description="Showcase notifications or errors to users" />
+  <Alert text="This is the default alert!" />
+
   <Alert action-result={actionSuccess} />
   <Alert action-result={actionError} />
 

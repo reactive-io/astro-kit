@@ -11,7 +11,7 @@ let { searchParams } = Astro.url;
 ---
 <Unauthenticated title="Message">
   <Grid row justify-content-center>
-    <Grid col-lg-4>
+    <Grid col-4>
       <Card title={searchParams.get('title')} center>
         <p>{searchParams.get('message')}</p>
         <p>Try to login again to see if the problem is resolved.</p>

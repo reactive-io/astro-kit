@@ -29,35 +29,35 @@ const example_tasks = [
   <Form action={actions.examples.testFormValidation} error-scroll>
     <Heading title="Large Form" description="Inputs that can be updated and validated.">
       <Grid row>
-        <Grid col-lg-5>
+        <Grid col-5>
           <FormInputField label="First Name" name="first_name" description="Your first name" required />
         </Grid>
-        <Grid col-lg-2>
+        <Grid col-2>
           <FormInputField label="Middle Initial" name="middle_initial" description="Just one letter" />
         </Grid>
-        <Grid col-lg-5>
+        <Grid col-5>
           <FormInputField label="Last Name" name="last_name" description="Your last name" required />
         </Grid>
       </Grid>
       <Grid row>
-        <Grid col-lg-4>
+        <Grid col-4>
           <FormInputField options={['Austin', 'Dallas', 'Fort Worth', 'Houston', 'San Antonio']} label="City" name="city" description="The city you live in" required />
         </Grid>
-        <Grid col-lg-2>
+        <Grid col-2>
           <FormInputSelect options={['House', 'Condo']} label="Type" name="type" description="The type of home" required />
         </Grid>
-        <Grid col-lg-3>
+        <Grid col-3>
           <FormInputSelect options={Array.from(USStates)} label="State" name="state" placeholder="Choose..." description="The state you live in" required />
         </Grid>
-        <Grid col-lg-3>
+        <Grid col-3>
           <FormInputField options={[['78701', 'Austin'], ['75001', 'Dallas'], ['76006', 'Fort Worth'], ['77001', 'Houston'], ['78015', 'San Antonio']]} label="Zip Code" name="zipcode" description="Your zipcode" required />
         </Grid>
       </Grid>
       <Grid row>
-        <Grid col-lg-6>
+        <Grid col-6>
           <FormInputTextarea label="Additional Notes" name="additional_notes" description="Any notes that are important" rows="3" />
         </Grid>
-        <Grid col-lg-6>
+        <Grid col-6>
           <FormInputField type="file" label="File Upload" name="file_upload" description="File to upload" required />
         </Grid>
       </Grid>
@@ -66,23 +66,23 @@ const example_tasks = [
     <Heading title="List Inputs" description="These are inputs that can be submitted as a list of items. Items come to the action handler as an Array.">
       <Grid row>
         {['first', 'second', 'third'].map((des, idx) => (
-          <Grid col-lg-4>
+          <Grid col-4>
             <FormInputField idx={idx} label={`Task ID ${idx + 1}`} options={example_tasks} name="tasks" description={`Your ${des} task id`} icon={`${idx + 1}-circle-fill`} required />
           </Grid>
         ))}
       </Grid>
       <Grid row>
-        <Grid col-lg-4>
+        <Grid col-4>
           <FormInputList label="Dynamic List One" description="Uses a remote endpoint" values={['billy.bones', 'israel.hands']}>
             <FormInputListField focus selectall name="dynamic_list_one" placeholder="Start typing..." endpoint="/examples/lookup" />
           </FormInputList>
         </Grid>
-        <Grid col-lg-4>
+        <Grid col-4>
           <FormInputList label="Dynamic List Two" description="Uses a static options list" values={[123, 456]}>
             <FormInputListField focus selectall name="dynamic_list_two" placeholder="Pick something..." options={example_tasks} />
           </FormInputList>
         </Grid>
-        <Grid col-lg-4>
+        <Grid col-4>
           <FormInputList label="Dynamic Select List" description="Uses select boxes with static options" values={['A', 'B']}>
             <FormInputListSelect name="dynamic_select_list" options={[['A', 'Apple'], ['B', 'Banana'], ['C', 'Cherry']]} />
           </FormInputList>
@@ -92,7 +92,7 @@ const example_tasks = [
 
     <Heading title="Additional Inputs" description="Other inputs that can be used to collect data.">
       <Grid row>
-        <Grid col-lg-6>
+        <Grid col-6>
           <FormInputCheckbox label="Agree to Terms" name="agree" description="Make sure you read everything first" confirm="Are you sure you agree to these terms?" required />
         </Grid>
       </Grid>

@@ -18,10 +18,10 @@ const collapse = Astro.slots.has('default') ? true : undefined;
         role={collapse && 'button'}
         aria-expanded={collapse && !collapsed}
         href={collapse && `#heading-content-${headingId}`}>
-        <h5
+        <h4
           id={`heading-title-${headingId}`}
-          class:list={['heading-title', 'ms-1', 'me-1']}
-          style={{ display: 'inline' }}>{icon && <Icon name={icon} margin-end />}{title}</h5></a>
+          class:list={['heading-title', 'me-1']}
+          style={{ display: 'inline' }}>{icon && <Icon name={icon} margin-end />}{title}</h4></a>
       {Astro.slots.has('description')
         ? <span class="form-text"><slot name="description" /></span>
         : <span class="form-text">{description}</span>
@@ -34,7 +34,7 @@ const collapse = Astro.slots.has('default') ? true : undefined;
     )}
   </div>
   {Astro.slots.has('default') && (
-    <div id={`heading-content-${headingId}`} class:list={['heading-content', { collapse: collapse, 'collapse-instant': collapse, show: !collapsed }]}>
+    <div id={`heading-content-${headingId}`} class:list={['heading-content', { 'collapse': collapse, 'collapse-instant': collapse, 'show': !collapsed }]}>
       <slot />
     </div>
   )}

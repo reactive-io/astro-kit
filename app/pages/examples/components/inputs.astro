@@ -34,24 +34,24 @@ const example_people = new Map([
 <Authenticated title="Examples - Components - Buttons" sidenav={sidenav}>
   <Heading title="Static Inputs" />
   <Grid row>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField plaintext label="ID" value='billy bones' description="Readonly and plaintext" />
     </Grid>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField readonly label="Email Address" value="billy.bones@example.com" redirect="/people" description="Readonly with clipboard and redirect" clipboard />
     </Grid>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField disabled label="Full Name" value="Billy Bones" redirect="/people" description="Disabled with clipboard" clipboard />
     </Grid>
   </Grid>
   <Grid row mb-4>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField clipboard label="Endpoint Lookup" endpoint="/examples/lookup" description="Lookups from a remote endpoint" redirect="/people" />
     </Grid>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField clipboard label="Static Lookup" options={example_people} description="Lookups from a static list" redirect="/people" />
     </Grid>
-    <Grid col-lg-4>
+    <Grid col-4>
       <FormInputField readonly clipboard label="Readonly Redirect" value="alice.android" description="Redirects a static value" redirect="/people" />
     </Grid>
   </Grid>
@@ -59,7 +59,7 @@ const example_people = new Map([
   <Heading title="List Inputs" />
   <Form action={actions.examples.testInputList}>
     <Grid row mb-4>
-      <Grid col-lg-6>
+      <Grid col-6>
         <FormInputList label="Filter Conditions" description="Enter complex filter criteria" add-text="Add Condition" values={[
           ['id', 'eq', 'jim.hawkins'],
           ['given_name', 'begins_with', 'Billy'],
@@ -70,12 +70,12 @@ const example_people = new Map([
           <FormInputListField name="values" options={example_people} placeholder="Start typing..." focus selectall />
         </FormInputList>
       </Grid>
-      <Grid col-lg-3>
+      <Grid col-3>
         <FormInputList label="Input Fields" description="Enter simple field input" values={example_people.keys()}>
           <FormInputListField name="id_field" endpoint="/examples/lookup" placeholder="Start typing..." focus selectall />
         </FormInputList>
       </Grid>
-      <Grid col-lg-3>
+      <Grid col-3>
         <FormInputList label="Input Selects" description="Enter simple select input" values={example_people}>
           <FormInputListSelect name="id_select" options={example_people} focus />
         </FormInputList>

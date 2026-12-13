@@ -5,14 +5,14 @@ import Icon from './Icon.astro';
 const { type, icon, name, text, body, error, 'action-result': { error: actionError, data: { alert: actionAlert } = {} } = {} } = Astro.props;
 
 const alertKey = {
-  info: { icon: 'info-circle-fill', name: 'Info' },
-  success: { icon: 'check-circle-fill', name: 'Success' },
-  warning: { icon: 'exclamation-triangle-fill', name: 'Warning' },
-  danger: { icon: 'exclamation-octagon-fill', name: 'Error' },
   primary: { icon: 'info-circle-fill', name: 'Info' },
+  accent: { icon: 'info-circle-fill', name: 'Info' },
+  success: { icon: 'check-circle-fill', name: 'Success' },
+  danger: { icon: 'exclamation-octagon-fill', name: 'Error' },
+  warning: { icon: 'exclamation-triangle-fill', name: 'Warning' },
+  info: { icon: 'info-circle-fill', name: 'Info' },
+  inverse: { icon: 'info-circle-fill', name: 'Info' },
   secondary: { icon: 'info-circle-fill', name: 'Info' },
-  light: { icon: 'info-circle-fill', name: 'Info' },
-  dark: { icon: 'info-circle-fill', name: 'Info' },
 };
 
 const alertType = type || actionAlert?.type
@@ -21,13 +21,12 @@ const alertType = type || actionAlert?.type
     ? 'danger'
     : 'info';
 
-const alertTheme = alertType === 'light' ? 'secondary' : alertType === 'dark' ? 'inverse' : alertType;
 const alertIcon = icon || actionAlert?.icon || alertKey[alertType].icon;
 const alertName = name || actionAlert?.name || alertKey[alertType].name;
 const alertText = text || actionAlert?.text || error?.type || actionError?.type || (error && 'There Was a Problem');
 const alertBody = body || actionAlert?.body || error?.message || actionError?.message;
 ---
-{alertText && <div class:list={['alert', `theme-${alertTheme}`, 'flex-column', 'align-items-stretch', 'my-2']} role="alert">
+{alertText && <div class:list={['alert', `theme-${alertType}`, 'flex-column', 'align-items-stretch', 'my-2']} role="alert">
   <h4 class="alert-heading mb-2">
     <Icon name={alertIcon} margin-end />
     <span><b class:list={['pe-1']}>{alertName}:</b>{alertText}</span>

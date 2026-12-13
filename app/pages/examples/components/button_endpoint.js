@@ -5,6 +5,7 @@ export async function GET(context) {
   const { first_name, last_name } = await secureProps(context);
 
   return response({
-    first_name, last_name,
+    first_name,
+    last_name,
   });
 }

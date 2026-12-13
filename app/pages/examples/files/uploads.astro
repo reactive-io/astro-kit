@@ -16,7 +16,7 @@ const s3Prefix = `examples/${user_id}`;
 ---
 <Authenticated title="Examples - Files - Uploads" sidenav={sidenav}>
   <Grid row>
-    <Grid col-lg-4>
+    <Grid col-4>
       <Heading title="Single File" />
       <FileItem label="Avatar uploaded to S3" prefix={`${s3Prefix}/single`} filename="avatar.png" include-delete refresh-on-delete />
       <FileUploadButton text="Upload Avatar" prefix={s3Prefix + '/single'} filename="avatar.png" filetypes={['image/png']} />
@@ -25,7 +25,7 @@ const s3Prefix = `examples/${user_id}`;
       </div>
       <FileImage size="100" prefix={`${s3Prefix}/single`} filename="avatar.png" circle border="2px solid gray" />
     </Grid>
-    <Grid col-lg-8>
+    <Grid col-8>
       <Heading title="Multiple Files" />
       <FileItemList label="Files uploaded to S3" prefix={`${s3Prefix}/multiple`} include-preview include-download include-delete include-size />
       <FileUploadButton text="Upload File" prefix={s3Prefix + '/multiple'} filetypes={['image/jpeg', 'image/png']} max-size="1" />

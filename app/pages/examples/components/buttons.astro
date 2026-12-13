@@ -30,7 +30,7 @@ import sidenav from '../_sidenav';
 <Authenticated title="Examples - Components - Buttons" sidenav={sidenav}>
   <Heading title="Action Buttons" description="Buttons that call an Action via a POST with FormData." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonAction
         action={actions.examples.testActionButton}
         success-partial="/examples/components/button_modal"
@@ -106,7 +106,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Remote Buttons" description="Buttons that load remote content via a GET from a partial page or endpoint." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonRemote
         icon="textarea"
         text="Partial"
@@ -159,7 +159,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Link Buttons" description="Buttons that link to other locations." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonRedirect
         href="/examples/forms/form_large"
         icon="arrow-left-circle-fill"
@@ -178,7 +178,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Modal Buttons" description="Buttons that open a static modal with content." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonGroup>
         <ModalButtonOpen
           icon="justify-left"
@@ -230,7 +230,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Dropdown Buttons" description="Buttons that open a static dropdown with content." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonGroup>
         <DropdownButton
           group
@@ -302,7 +302,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Callback Buttons" description="Buttons that run a callback and can have different sizes, colors, and icons." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       {['primary', 'secondary', 'info', 'success', 'warning', 'danger', 'light', 'dark'].map((type, idx) => (
         <ButtonCallback
           size="sm"

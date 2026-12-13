@@ -14,10 +14,12 @@ const iconDark = `bi-${icon}-fill`;
       data-astro-reload={reload}
       class:list={['ps-2', 'pe-2', 'nav-link', {
         'fg-body': currentPath[0] === path[0],
-        'fg-secondary': currentPath[0] !== path[0] }]}>
-      <i class:list={['bi', 'me-1', {
+        'fg-secondary': currentPath[0] !== path[0],
+      }]}>
+      <i class:list={['bi', {
         [iconDark]: currentPath[0] === path[0],
-        [iconLight]: currentPath[0] !== path[0] }]}
+        [iconLight]: currentPath[0] !== path[0],
+      }]}
       />
       {name}
     </a>

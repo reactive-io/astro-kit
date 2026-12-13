@@ -1,13 +1,4 @@
 ---
-// Documentation for Grid can be found at: https://getbootstrap.com/docs/5.3/layout/grid/
-const classes = Object.keys(Astro.props).map((name) => {
-  const match = name.match(/^(.+)-(sm|md|lg|xl|2xl)-(.+)$/);
-  if (match) return `${match[2]}:${match[1]}-${match[3]}`;
-
-  const colMatch = name.match(/^col-(sm|md|lg|xl|2xl)-(\d+)$/);
-  if (colMatch) return `${colMatch[1]}:col-${colMatch[2]}`;
-
-  return name;
-});
+// Documentation for Grid can be found at: https://getbootstrap.com/docs/6.0/layout/grid/
 ---
-<div class:list={classes}><slot /></div>
+<div class:list={Astro.props}><slot /></div>

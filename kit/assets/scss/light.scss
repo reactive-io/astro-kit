@@ -1,48 +1,50 @@
-body {
-  --primary-base: var(--orange-400);
-  --primary-fg: var(--orange-600);
-  --primary-fg-emphasis: var(--orange-800);
-  --primary-bg: var(--orange-400);
-  --primary-bg-subtle: var(--orange-100);
-  --primary-bg-muted: var(--orange-200);
-  --primary-border: var(--orange-300);
-  --primary-focus-ring: color-mix(in oklch, var(--orange-400) 50%, var(--bg-body));
-  --primary-contrast: var(--gray-900);
-  --link-color: var(--orange-500);
-  --link-hover-color: var(--orange-300);
-}
+// body {
+//   --primary-base: var(--orange-400);
+//   --primary-fg: var(--orange-600);
+//   --primary-fg-emphasis: var(--orange-800);
+//   --primary-bg: var(--orange-400);
+//   --primary-bg-subtle: var(--orange-100);
+//   --primary-bg-muted: var(--orange-200);
+//   --primary-border: var(--orange-300);
+//   --primary-focus-ring: color-mix(in oklch, var(--orange-400) 50%, var(--bg-body));
+//   --primary-contrast: var(--gray-900);
+//   --link-color: var(--orange-500);
+//   --link-hover-color: var(--orange-300);
+// }
 
-div[role="application"].tox .tox-edit-area::before {
-    border: 1px solid var(--primary-base) !important;
-}
+// div[role="application"].tox .tox-edit-area::before {
+//     border: 1px solid var(--primary-base) !important;
+// }
 
-input[readonly].form-control-plaintext, input:not([disabled])[readonly].form-control {
-  color: var(--secondary-fg);
-}
+// input[readonly].form-control-plaintext,
+// input:not([disabled])[readonly].form-control {
+//   color: var(--secondary-fg);
+// }
 
-.input-group a.btn, .input-group button.btn {
-  border-color: var(--gray-300);
-}
+// .input-group a.btn,
+// .input-group button.btn {
+//   border-color: var(--gray-300);
+// }
 
-tr.footer {
-  border-bottom-color: var(--white);
-}
+// tr.footer {
+//   border-bottom-color: var(--white);
+// }
 
-.status.status-info {
-  color: var(--blue-600);
-}
-.status.status-success {
-  color: var(--green-500);
-}
-.status.status-warning {
-  color: var(--yellow-600);
-}
-.status.status-danger {
-  color: var(--red-500);
-}
-.status.status-light {
-  color: var(--secondary-fg);
-}
-.status.status-dark {
-  color: var(--gray-900);
-}
+// .status.status-info {
+//   color: var(--blue-600);
+// }
+// .status.status-success {
+//   color: var(--green-500);
+// }
+// .status.status-warning {
+//   color: var(--yellow-600);
+// }
+// .status.status-danger {
+//   color: var(--red-500);
+// }
+// .status.status-light {
+//   color: var(--secondary-fg);
+// }
+// .status.status-dark {
+//   color: var(--gray-900);
+// }

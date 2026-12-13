@@ -19,7 +19,7 @@ const authorizeUri = generateAuthorizeUri({ state, codeChallenge });
 ---
 <Unauthenticated title="Login">
   <Grid row justify-content-center>
-    <Grid col-lg-4>
+    <Grid col-4>
       <Card title="Please Login" center>
         <p>Login with your Identity Provider</p>
         <ButtonRedirect reload href={authorizeUri} icon="google" text="Login" />
