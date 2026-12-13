@@ -33,12 +33,12 @@ const downloadUrl = await fileItem.downloadUrl;
   {label && <label class="form-label">{label}</label>}
   {description && <div class="form-text mb-2 mt-0">{description}</div>}
   <div class:list={['input-group', 'mb-2']}>
-    {deleteUrl && <button data-delete-url={deleteUrl} type="button" class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Delete">
+    {deleteUrl && <button data-delete-url={deleteUrl} type="button" class:list={['btn-outline', 'theme-inverse']} data-bs-tooltip="Delete">
       <Loader hidden />
       <Icon name="trash3-fill" />
     </button>}
-    {previewUrl && <a href={previewUrl} target="_blank" class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Preview" onclick="this.blur()"><Icon name="eye-fill" /></a>}
-    {downloadUrl && <a href={downloadUrl} class:list={['btn', 'btn-outline-dark']} data-bs-tooltip="Download" onclick="this.blur()"><Icon name="cloud-arrow-down-fill" /></a>}
+    {previewUrl && <a href={previewUrl} target="_blank" class:list={['btn-outline', 'theme-inverse']} data-bs-tooltip="Preview" onclick="this.blur()"><Icon name="eye-fill" /></a>}
+    {downloadUrl && <a href={downloadUrl} class:list={['btn-outline', 'theme-inverse']} data-bs-tooltip="Download" onclick="this.blur()"><Icon name="cloud-arrow-down-fill" /></a>}
     <input
       readonly
       type="text"

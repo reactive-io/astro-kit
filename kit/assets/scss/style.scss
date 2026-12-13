@@ -1,11 +1,8 @@
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
-@import "./light.scss";
-// @import "./dark.scss";
-
-body {
-  overflow-y: scroll;
-}
+@use "./light.scss";
+// @use "./dark.scss";
+@use "bootstrap/scss/bootstrap";
 
 $tooltip-max-width: 500px;
 $toast-max-width: 500px;
@@ -23,13 +20,19 @@ div.input-group .btn {
 }
 
 ul.sidenav .btn-toggle {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  line-height: inherit;
+  cursor: pointer;
   padding: .25rem .5rem;
   font-weight: 600;
-  color: var(--bs-emphasis-color);
+  color: var(--emphasis-color);
 }
 
 ul.sidenav .btn-toggle:hover {
-  color: rgba(var(--bs-emphasis-color-rgb), .70);
+  color: color-mix(in oklch, var(--emphasis-color) 70%, transparent);
 }
 
 ul.sidenav .btn-toggle::before {
@@ -82,7 +85,7 @@ ul.sidenav .btn-toggle-nav a.selected:before {
 }
 
 div.heading a[data-bs-toggle]:hover h5 {
-  color: rgba(var(--bs-emphasis-color-rgb), .70);
+  color: color-mix(in oklch, var(--emphasis-color) 70%, transparent);
 }
 
 div.heading a[data-bs-toggle]::before {
@@ -110,4 +113,3 @@ img.grayed-out {
   -o-filter: grayscale(100%);
 }
 
-@import "bootstrap/scss/bootstrap.scss";

@@ -12,7 +12,7 @@ const inputId = htmlKey(inputField, htmlId());
   data-name={name}
   data-field={inputField}
   data-focus={focus}
-  class:list={['form-select', 'kit-form-input', inputClass]}>
+  class:list={['form-control', 'kit-form-input', inputClass]}>
   {Array.from(options).map(option => (
     Array.isArray(option)
       ? <option value={option[0]}>{option[1]}</option>

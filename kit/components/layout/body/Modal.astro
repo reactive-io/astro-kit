@@ -17,12 +17,12 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
 </kit-layout-modal>
 
 <script>
-  import { Modal } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Dialog } from 'bootstrap';
 
   customElements.define('kit-layout-modal', class KitLayoutModal extends HTMLElement {
     show({ size = 'md', icon = 'window', head, body, redirect } = {}) {
       if (size) {
-        this.modalDialog.classList.add(`modal-${size}`);
+        this.modalDialog.classList.add(`dialog-${size}`);
       }
       if (redirect) {
         this.redirectSpan.classList.remove('d-none');
@@ -48,19 +48,19 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
     }
 
     connectedCallback() {
-      const modalElem = this.querySelector('div.modal');
+      const modalElem = this.querySelector('dialog.dialog');
 
-      this.modalDialog = modalElem.querySelector('div.modal-dialog');
-      this.modalHead = modalElem.querySelector('h5.modal-head');
-      this.modalBody = modalElem.querySelector('div.modal-body');
+      this.modalDialog = modalElem;
+      this.modalHead = modalElem.querySelector('h5.dialog-head');
+      this.modalBody = modalElem.querySelector('div.dialog-body');
       this.redirectSpan = modalElem.querySelector('span.button-redirect');
       this.redirectLink = modalElem.querySelector('kit-button-redirect');
 
-      this.modal = new Modal(modalElem);
+      this.modal = new Dialog(modalElem);
 
-      modalElem.addEventListener('hidden.bs.modal', () => {
+      modalElem.addEventListener('hidden.bs.dialog', () => {
         // Reset Modal size when hidden.
-        this.modalDialog.classList.remove('modal-sm', 'modal-md', 'modal-lg', 'modal-xl');
+        this.modalDialog.classList.remove('dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl');
       });
     }
   });

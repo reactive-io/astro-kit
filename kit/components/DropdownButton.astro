@@ -16,8 +16,8 @@ const {
 <ButtonGroup>
   <button
     type="button"
-    class:list={['dropdown-toggle', 'btn', `btn-${color}`, { [`btn-${size}`]: size }]}
-    data-bs-toggle="dropdown"
+    class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size }]}
+    data-bs-toggle="menu"
     data-bs-auto-close={form ? 'outside' : 'true'}>
     {icon && <Icon name={icon} margin-end={!!text} />}
     {text}
@@ -25,7 +25,7 @@ const {
   </button>
   {Astro.slots.has('default') && (
     <ul
-      class:list={['dropdown-menu', { 'dropdown-menu-end': alignEnd, 'py-3': form }]}
+      class:list={['menu', { 'menu-end': alignEnd, 'py-3': form }]}
       style={form && { width: '22rem' }}>
       <slot />
     </ul>

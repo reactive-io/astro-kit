@@ -92,7 +92,7 @@ const { url, fields } = await createPresignedPost(client, {
   import { navigate } from 'astro:transitions/client';
   import { byteSize } from './utilities';
 
-  import { Modal } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Dialog } from 'bootstrap';
 
   customElements.define('kit-file-upload', class KitFileUpload extends HTMLElement {
     connectedCallback() {
@@ -133,9 +133,9 @@ const { url, fields } = await createPresignedPost(client, {
       });
 
       function hideModal() {
-        const modalElem = form.closest('div .modal');
-        const modal = Modal.getInstance(modalElem);
-        modal.hide();
+        const modalElem = form.closest('dialog.dialog');
+        const modal = Dialog.getInstance(modalElem);
+        modal?.hide();
       }
 
       form.addEventListener('reset', () => {

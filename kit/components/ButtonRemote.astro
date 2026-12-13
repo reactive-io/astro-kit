@@ -62,7 +62,7 @@ const endpointCallbackArgs = endpointCallback
   <button
     id={id}
     type={type}
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size }]}
     disabled={disabled || loading || heartbeat}
     data-bs-tooltip={tooltip}>
     <Loader size={size} margin-end={!!text} hidden={!(loading || heartbeat)} />

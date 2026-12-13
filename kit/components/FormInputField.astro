@@ -39,26 +39,26 @@ const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputKey = htmlKey(inputClass, name, idx);
 const inputId = htmlKey(inputKey, htmlId());
 ---
-<kit-form-input-field data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
+<kit-form-input-field class="form-field" data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
   <label for={inputId} class="form-label">{timezone && <Icon name='clock-fill' tooltip={`Your timezone is ${timezone}`} margin-end />}{label} {required && <Asterisk />}</label>
-  <div class:list={['input-group', 'has-validation']}>
+  <div class="input-group">
     {icon && (<span class="input-group-text"><Icon name={icon} /></span>)}
     {prepend && (<span class="input-group-text">{prepend}</span>)}
     {clearable && <button data-clearable
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-inverse']}
       data-bs-tooltip="Clear">
       <Icon name="eraser-fill" />
     </button>}
     {resetable && <button data-resetable
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-inverse']}
       data-bs-tooltip="Reset">
       <Icon name="arrow-counterclockwise" />
     </button>}
     {clipboard && <button data-clipboard
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-inverse']}
       data-bs-tooltip="Copy to clipboard"
       data-bs-toast-icon="clipboard-fill"
       data-bs-toast-head={`${Astro.props['clipboard-label'] || label} Copied`}
@@ -82,7 +82,7 @@ const inputId = htmlKey(inputKey, htmlId());
     {append && (<span class="input-group-text">{append}</span>)}
     {redirect && (
       <a data-redirect-link
-        class:list={['btn', 'btn-primary']}
+        class:list={['btn-solid', 'theme-primary']}
         href={value ? `${redirect}/${value}` : redirect}
         data-astro-prefetch="false"
         target={redirectPopup && '_blank'}
@@ -91,8 +91,8 @@ const inputId = htmlKey(inputKey, htmlId());
         <Loader hidden margin-start />
         <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} margin-start />
       </a>)}
-    <div class="invalid-feedback" />
   </div>
+  <div class="invalid-feedback" />
   {description && <div class="form-text">{description}</div>}
   {endpoint && <datalist id={`${inputId}-options`} />}
   {options && (

@@ -9,15 +9,17 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
   <div class="kit-form-input-list-container">
   </div>
   <div class="mb-3">
-    <button type="button" class:list={['btn', 'btn-secondary', 'kit-form-input-list-add']} >
+    <button type="button" class:list={['btn-solid', 'theme-secondary', 'kit-form-input-list-add']} >
       <Icon name="plus-circle-fill" margin-end />
       {addText}
     </button>
   </div>
   <div class:list={['kit-form-input-list-template', 'd-none']}>
-    <div class:list={['input-group', 'has-validation', 'mb-2']}>
-      <button type="button" class:list={['btn', 'btn-outline-dark']}><Icon name="dash-circle-fill" /></button>
-      <slot />
+    <div class="form-field mb-2">
+      <div class="input-group">
+        <button type="button" class:list={['btn-outline', 'theme-inverse']}><Icon name="dash-circle-fill" /></button>
+        <slot />
+      </div>
       <div class="invalid-feedback" style={{ whiteSpace: 'pre' }} />
     </div>
   </div>

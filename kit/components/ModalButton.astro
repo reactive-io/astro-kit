@@ -20,10 +20,10 @@ const {
 <button
   id={`kit-modal-button-${htmlKey(id)}`}
   type="button"
-  class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size, 'btn-modal-prev': prev, 'btn-modal-next': next }]}
+  class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size, 'btn-modal-prev': prev, 'btn-modal-next': next }]}
   data-bs-tooltip={tooltip}
-  data-bs-toggle="modal"
-  data-bs-target={`#kit-modal-target-${htmlKey(id)}`}>
+  data-bs-toggle="dialog"
+  data-bs-target={`#kit-dialog-target-${htmlKey(id)}`}>
   {icon && <Icon name={icon} margin-end={!!text} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}

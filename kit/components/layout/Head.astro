@@ -7,6 +7,12 @@ import { ClientRouter } from 'astro:transitions';
   <link rel="icon" type="image/x-icon" href="/favicon.svg">
   <slot />
   <ClientRouter />
+  <style is:global>
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+  </style>
   <title>{Astro.props.title}</title>
 </head>
 

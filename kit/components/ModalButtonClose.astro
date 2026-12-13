@@ -11,8 +11,8 @@ const {
 ---
 <button
   type="button"
-  class:list={['btn', `btn-${color}`]}
-  data-bs-dismiss="modal">
+  class:list={['btn-solid', `theme-${color}`]}
+  data-bs-dismiss="dialog">
   {icon && <Icon name={icon} margin-end={!!text} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}

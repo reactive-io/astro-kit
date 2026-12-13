@@ -14,7 +14,7 @@ if (size === 'lg') {
   style['--bs-spinner-border-width'] = '.175em';
 }
 ---
-<kit-loader>
+<kit-loader class:list={{ 'd-none': hidden }}>
   <div class:list={['spinner-border', {
     'spinner-border-sm': size === 'md',
     'd-none': hidden,
@@ -26,10 +26,12 @@ if (size === 'lg') {
 <script>
     customElements.define('kit-loader', class KitLoader extends HTMLElement {
       show() {
+        this.classList.remove('d-none');
         this.spinner.classList.remove('d-none');
       }
 
       hide() {
+        this.classList.add('d-none');
         this.spinner.classList.add('d-none');
       }
 

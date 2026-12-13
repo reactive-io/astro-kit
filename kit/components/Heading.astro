@@ -13,7 +13,7 @@ const collapse = Astro.slots.has('default') ? true : undefined;
   <div class:list={['heading', 'border-bottom', 'd-flex', 'align-items-end', 'pb-1', { 'mb-2': !sidenav, 'mb-1': sidenav }]} style={{ minHeight: '2.75rem' }}>
     <div>
       <a
-        class:list={['text-dark', 'text-decoration-none']}
+        class:list={['fg-body', 'text-decoration-none']}
         data-bs-toggle={collapse && 'collapse'}
         role={collapse && 'button'}
         aria-expanded={collapse && !collapsed}
@@ -34,13 +34,28 @@ const collapse = Astro.slots.has('default') ? true : undefined;
     )}
   </div>
   {Astro.slots.has('default') && (
-    <div id={`heading-content-${headingId}`} class:list={['heading-content', { collapse: collapse, show: !collapsed }]}>
+    <div id={`heading-content-${headingId}`} class:list={['heading-content', { collapse: collapse, 'collapse-instant': collapse, show: !collapsed }]}>
       <slot />
     </div>
   )}
 </kit-heading>
 
 <script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const trigger = event.target.closest('[data-bs-toggle="collapse"]');
+    if (!trigger) return;
+
+    const selector = trigger.getAttribute('data-bs-target') || trigger.getAttribute('href');
+    const target = selector?.startsWith('#') && document.getElementById(selector.slice(1));
+    if (!target?.classList.contains('collapse')) return;
+
+    target.classList.remove('collapse-instant');
+    const restoreInstantMode = () => target.classList.add('collapse-instant');
+    target.addEventListener('shown.bs.collapse', restoreInstantMode, { once: true });
+    target.addEventListener('hidden.bs.collapse', restoreInstantMode, { once: true });
+  }, true);
+
   customElements.define('kit-heading', class KitHeading extends HTMLElement {
     expand() {
       this.querySelector('div.heading-content.collapse').classList.add('show');

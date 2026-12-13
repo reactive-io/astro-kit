@@ -113,7 +113,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
   import { navigate } from 'astro:transitions/client';
   import { parse } from 'devalue';
 
-  import { Modal, Dropdown } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Dialog, Menu } from 'bootstrap';
 
   import { htmlKey, partial } from './utilities';
 
@@ -369,7 +369,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
       for (const formInput of formInputs) {
         const inputKey = formInput.dataset.key;
-        const parentElem = formInput.parentElement;
+        const parentElem = formInput.closest('.form-field') || formInput.parentElement;
         const headingElem = formInput.closest('kit-heading');
         const issueField = parentElem.querySelector('.invalid-feedback');
         const inputIssue = issueMap.get(inputKey);
@@ -411,15 +411,15 @@ const inputClass = htmlKey('kit-form-input', pathname);
     }
 
     hideModal() {
-      const modalElem = this.form.closest('div.modal');
-      const modal = Modal.getInstance(modalElem);
+      const modalElem = this.form.closest('dialog.dialog');
+      const modal = Dialog.getInstance(modalElem);
       modal.hide();
     }
 
     hideDropdown() {
-      const dropdownElem = this.form.closest('ul.dropdown-menu');
-      const dropdown = new Dropdown(dropdownElem);
-      dropdown.hide();
+      const menuElem = this.form.closest('div.menu');
+      const menu = Menu.getInstance(menuElem);
+      menu?.hide();
     }
 
     resetForm() {

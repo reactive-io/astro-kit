@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 
-// Documentation for Alert can be found at: https://getbootstrap.com/docs/5.3/components/alerts/
+// Documentation for Alert can be found at: https://getbootstrap.com/docs/6.0/components/alerts/
 const { type, icon, name, text, error, dismissible = true, 'action-result': { error: actionError, data: { alert: actionAlert } = {} } = {} } = Astro.props;
 
 const alertKey = {
@@ -21,12 +21,13 @@ const alertType = type || actionAlert?.type
     ? 'danger'
     : 'info';
 
+const alertTheme = alertType === 'light' ? 'secondary' : alertType === 'dark' ? 'inverse' : alertType;
 const alertIcon = icon || actionAlert?.icon || alertKey[alertType].icon;
 const alertName = name || actionAlert?.name || alertKey[alertType].name;
 const alertText = text || actionAlert?.text || error?.message || actionError?.message;
 ---
-{alertText && <div class:list={['alert', `alert-${alertType}`, 'fade', 'show', 'my-2', { 'alert-dismissible': dismissible }]} role="alert">
+{alertText && <div class:list={['alert', `theme-${alertTheme}`, 'fade', 'show', 'my-2']} role="alert">
   <Icon name={alertIcon} margin-end />
   <span><b class:list={['pe-1']}>{alertName}:</b>{alertText}</span>
-  {dismissible && <button type="button" class="btn-close" data-bs-dismiss="alert" />}
+  {dismissible && <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close" />}
 </div>}

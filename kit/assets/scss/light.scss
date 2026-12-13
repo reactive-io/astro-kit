@@ -1,104 +1,48 @@
-@import "bootstrap/scss/functions";
-@import "bootstrap/scss/variables";
-
-$primary-item-color: $orange-400;
-$primary-link-color: $orange-500;
-$primary-link-hover-color: $orange-300;
-
-// Maps found here: https://github.com/twbs/bootstrap/blob/main/scss/_maps.scss
-$theme-colors: (
-  "primary": $primary-item-color,
-  "secondary": $gray-300,
-  "success": $green-300,
-  "warning": $yellow-300,
-  "danger": $red-300,
-  "info": $blue-200,
-  "light": $secondary,
-  "dark":  $dark,
-);
-
-$theme-colors-text: (
-  "primary": $primary-text-emphasis,
-  "secondary": $light-text-emphasis,
-  "success": $success-text-emphasis,
-  "warning": $warning-text-emphasis,
-  "danger": $danger-text-emphasis,
-  "info": $primary-text-emphasis,
-  "light": $secondary-text-emphasis,
-  "dark": $dark-text-emphasis,
-);
-
-$theme-colors-bg-subtle: (
-  "primary": $primary-bg-subtle,
-  "secondary": $light-bg-subtle,
-  "success": $success-bg-subtle,
-  "warning": $warning-bg-subtle,
-  "danger": $danger-bg-subtle,
-  "info": $primary-bg-subtle,
-  "light": $secondary-bg-subtle,
-  "dark": $dark-bg-subtle,
-);
-
-$theme-colors-border-subtle: (
-  "primary": $primary-border-subtle,
-  "secondary": $light-border-subtle,
-  "success": $success-border-subtle,
-  "warning": $warning-border-subtle,
-  "danger": $danger-border-subtle,
-  "info": $primary-border-subtle,
-  "light": $secondary-border-subtle,
-  "dark": $dark-border-subtle,
-);
-
-$link-color: $primary-link-color;
-$link-hover-color: $primary-link-hover-color;
-
-$dropdown-link-hover-bg: $gray-200;
-$dropdown-link-active-bg: $gray-400;
-$dropdown-link-active-color: $gray-900;
-
-$input-focus-border-color: tint-color(map-get($theme-colors, "primary"), 25%);
-$input-focus-box-shadow: 0 0 0 0.25rem rgba(map-get($theme-colors, "primary"), .25);
-
-$form-check-input-focus-border: $input-focus-border-color;
-$form-check-input-focus-box-shadow: $input-focus-box-shadow;
-
-$form-select-focus-border-color: $input-focus-border-color;
-$form-select-focus-box-shadow: $input-focus-box-shadow;
-
-$toast-header-color: $black;
+body {
+  --primary-base: var(--orange-400);
+  --primary-fg: var(--orange-600);
+  --primary-fg-emphasis: var(--orange-800);
+  --primary-bg: var(--orange-400);
+  --primary-bg-subtle: var(--orange-100);
+  --primary-bg-muted: var(--orange-200);
+  --primary-border: var(--orange-300);
+  --primary-focus-ring: color-mix(in oklch, var(--orange-400) 50%, var(--bg-body));
+  --primary-contrast: var(--gray-900);
+  --link-color: var(--orange-500);
+  --link-hover-color: var(--orange-300);
+}
 
 div[role="application"].tox .tox-edit-area::before {
-    border: 1px solid map-get($theme-colors, "primary") !important;
+    border: 1px solid var(--primary-base) !important;
 }
 
 input[readonly].form-control-plaintext, input:not([disabled])[readonly].form-control {
-  color: $secondary;
+  color: var(--secondary-fg);
 }
 
 .input-group a.btn, .input-group button.btn {
-  border-color: $gray-300;
+  border-color: var(--gray-300);
 }
 
 tr.footer {
-  border-bottom-color: $white;
+  border-bottom-color: var(--white);
 }
 
 .status.status-info {
-  color: $blue-600;
+  color: var(--blue-600);
 }
 .status.status-success {
-  color: $green-500;
+  color: var(--green-500);
 }
 .status.status-warning {
-  color: $yellow-600;
+  color: var(--yellow-600);
 }
 .status.status-danger {
-  color: $red-500;
+  color: var(--red-500);
 }
 .status.status-light {
-  color: $secondary;
+  color: var(--secondary-fg);
 }
 .status.status-dark {
-  color: $dark;
+  color: var(--gray-900);
 }

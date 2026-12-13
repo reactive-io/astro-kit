@@ -9,12 +9,12 @@ const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputKey = htmlKey(inputClass, name, idx);
 const inputId = htmlKey(inputKey, htmlId());
 ---
-<kit-form-input-select>
+<kit-form-input-select class="form-field">
   <label for={inputId} class="form-label">{label} {required && <Asterisk />}</label>
-  <div class="input-group has-validation">
+  <div class="input-group">
     <select multiple={multiple}
       id={inputId}
-      class:list={['form-select', 'kit-form-input', inputClass]}
+      class:list={['form-control', 'kit-form-input', inputClass]}
       data-key={inputKey}
       name={name}
       disabled={disabled}>
@@ -25,8 +25,8 @@ const inputId = htmlKey(inputKey, htmlId());
           : <option selected={option === value} value={option}>{option}</option>
       ))}
     </select>
-    <div class="invalid-feedback" />
   </div>
+  <div class="invalid-feedback" />
   {description && (<div class="form-text">{description}</div>)}
 </kit-form-input-select>
 <div class="py-2" />

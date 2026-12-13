@@ -1,89 +1,27 @@
-@import "bootstrap/scss/functions";
-@import "bootstrap/scss/variables";
+[data-bs-theme="dark"] {
+  --primary-base: var(--orange-400);
+  --primary-fg: var(--orange-400);
+  --primary-fg-emphasis: var(--orange-200);
+  --primary-bg: var(--orange-400);
+  --primary-bg-subtle: var(--orange-900);
+  --primary-bg-muted: var(--orange-800);
+  --primary-border: var(--orange-600);
+  --primary-focus-ring: color-mix(in oklch, var(--orange-400) 75%, var(--bg-body));
+  --primary-contrast: var(--gray-900);
+  --link-color: var(--orange-500);
+  --link-hover-color: var(--orange-300);
+}
 
-// Maps found here: https://github.com/twbs/bootstrap/blob/main/scss/_maps.scss
-@if $enable-dark-mode {
-  $theme-colors: (
-    "primary": $orange-400,
-    "secondary": $gray-200,
-    "success": $green-300,
-    "warning": $yellow-300,
-    "danger": $red-300,
-    "info": $blue-200,
-    "light": $secondary,
-    "dark":  $light,
-  );
+[data-bs-theme="dark"] input[readonly].form-control-plaintext,
+[data-bs-theme="dark"] input:not([disabled])[readonly].form-control {
+  color: var(--gray-200);
+}
 
-  $link-color-dark: $orange-500;
-  $link-hover-color-dark: $orange-300;
+[data-bs-theme="dark"] .input-group a.btn,
+[data-bs-theme="dark"] .input-group button.btn {
+  border-color: var(--gray-700);
+}
 
-  $theme-colors-text-dark: (
-    "primary": $primary-text-emphasis-dark,
-    "secondary": $light-text-emphasis-dark,
-    "success": $success-text-emphasis-dark,
-    "warning": $warning-text-emphasis-dark,
-    "danger": $danger-text-emphasis-dark,
-    "info": $primary-text-emphasis-dark,
-    "light": $secondary-text-emphasis-dark,
-    "dark": $dark-text-emphasis-dark,
-  );
-
-  $theme-colors-bg-subtle-dark: (
-    "primary": $primary-bg-subtle-dark,
-    "secondary": $light-bg-subtle-dark,
-    "success": $success-bg-subtle-dark,
-    "warning": $warning-bg-subtle-dark,
-    "danger": $danger-bg-subtle-dark,
-    "info": $primary-bg-subtle-dark,
-    "light": $secondary-bg-subtle-dark,
-    "dark": $dark-bg-subtle-dark,
-  );
-
-  $theme-colors-border-subtle-dark: (
-    "primary": $primary-border-subtle-dark,
-    "secondary": $light-border-subtle-dark,
-    "success": $success-border-subtle-dark,
-    "warning": $warning-border-subtle-dark,
-    "danger": $danger-border-subtle-dark,
-    "info": $primary-border-subtle-dark,
-    "light": $secondary-border-subtle-dark,
-    "dark": $dark-border-subtle-dark,
-  );
-
-  $dropdown-link-hover-bg: $gray-800;
-  $dropdown-link-active-bg: $gray-600;
-  $dropdown-link-active-color: $gray-200;
-
-  $toast-header-color: $white;
-
-  [data-bs-theme="dark"] input[readonly].form-control-plaintext, [data-bs-theme="dark"] input:not([disabled])[readonly].form-control {
-    color: $secondary;
-  }
-
-  [data-bs-theme="dark"] .input-group a.btn, [data-bs-theme="dark"] .input-group button.btn {
-    border-color: $gray-700;
-  }
-
-  tr.footer {
-    border-bottom-color: $gray-900;
-  }
-
-  .status.status-info {
-    color: $blue-600;
-  }
-  .status.status-success {
-    color: $green-500;
-  }
-  .status.status-warning {
-    color: $yellow-600;
-  }
-  .status.status-danger {
-    color: $red-500;
-  }
-  .status.status-light {
-    color: $secondary;
-  }
-  .status.status-dark {
-    color: $light;
-  }
+[data-bs-theme="dark"] tr.footer {
+  border-bottom-color: var(--gray-900);
 }

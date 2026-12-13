@@ -17,42 +17,38 @@ function truthy(value) {
 }
 ---
 <kit-modal>
-  <div id={`kit-modal-target-${htmlKey(id)}`} class="modal fade" data-bs-backdrop="static" tabindex="-1">
-    <div class:list={['modal-dialog', { 'modal-dialog-scrollable': scroll, [`modal-${size}`]: size }]}>
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class:list={['modal-head', 'mb-0']}>{icon && <Icon margin-end name={icon} />}{head}</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-        </div>
-        <div class="modal-body">
-          <slot />
-        </div>
-        {(footer || close || truthy(prev) || truthy(next)) && (
-          <div class="modal-footer justify-content-between">
-            {(footer || close) && <div>
-              {footer && <Fragment set:html={footer} />}
-              {close && <ModalButtonClose />}
-            </div>}
-            {(truthy(prev) || truthy(next)) && <div>
-              {truthy(prev) && <ModalButton id={prev} icon="arrow-left-square" text="Prev" prev />}
-              {truthy(next) && <ModalButton id={next} icon="arrow-right-square" text="Next" next />}
-            </div>}
-          </div>
-        )}
-      </div>
+  <dialog id={`kit-dialog-target-${htmlKey(id)}`} class:list={['dialog', 'dialog-slide-down', { [`dialog-${size}`]: size }]}>
+    <div class="dialog-header">
+      <h5 class:list={['dialog-head', 'mb-0']}>{icon && <Icon margin-end name={icon} />}{head}</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
-  </div>
+    <div class:list={['dialog-body', { 'dialog-body-scrollable': scroll }]}>
+      <slot />
+    </div>
+    {(footer || close || truthy(prev) || truthy(next)) && (
+      <div class="dialog-footer justify-content-between">
+        {(footer || close) && <div>
+          {footer && <Fragment set:html={footer} />}
+          {close && <ModalButtonClose />}
+        </div>}
+        {(truthy(prev) || truthy(next)) && <div>
+          {truthy(prev) && <ModalButton id={prev} icon="arrow-left-square" text="Prev" prev />}
+          {truthy(next) && <ModalButton id={next} icon="arrow-right-square" text="Next" next />}
+        </div>}
+      </div>
+    )}
+  </dialog>
 </kit-modal>
 
 <script>
   customElements.define('kit-modal', class KitModal extends HTMLElement {
     connectedCallback() {
-      const modal = this.querySelector('div.modal');
+      const modal = this.querySelector('dialog.dialog');
 
-      const primaryButton = this.querySelector('div.modal-footer .btn-primary');
-      const closeButton = this.querySelector('div.modal-footer .btn-secondary[data-bs-dismiss]');
-      const prevButton = this.querySelector('div.modal-footer .btn-modal-prev');
-      const nextButton = this.querySelector('div.modal-footer .btn-modal-next');
+      const primaryButton = this.querySelector('div.dialog-footer .theme-primary');
+      const closeButton = this.querySelector('div.dialog-footer .theme-secondary[data-bs-dismiss]');
+      const prevButton = this.querySelector('div.dialog-footer .btn-modal-prev');
+      const nextButton = this.querySelector('div.dialog-footer .btn-modal-next');
 
       if (primaryButton || prevButton || nextButton) {
         function keyDown(event) {
@@ -70,11 +66,11 @@ function truthy(value) {
           }
         }
 
-        modal.addEventListener('shown.bs.modal', () => {
+        modal.addEventListener('shown.bs.dialog', () => {
           document.addEventListener('keydown', keyDown);
         });
 
-        modal.addEventListener('hide.bs.modal', () => {
+        modal.addEventListener('hide.bs.dialog', () => {
           document.removeEventListener('keydown', keyDown);
         });
       }

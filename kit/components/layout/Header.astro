@@ -6,7 +6,7 @@ const { topnav = [] } = Astro.props;
 ---
 <HeaderProgress />
 <header class:list={['my-0', 'py-2', 'border-bottom']}>
-  <div class:list={['container-lg', 'd-flex', 'flex-wrap', 'align-items-center', 'justify-content-center', 'justify-content-lg-start']}>
+  <div class:list={['lg:container', 'd-flex', 'flex-wrap', 'align-items-center', 'justify-content-center', 'lg:justify-content-start']}>
     <slot name="start" />
     <ul class:list={['nav', 'nav-bar', 'ms-2', 'me-auto', 'justify-content-center', 'justify-content-lg-start']}>
       {topnav.map(([name, href, icon, { reload } = {}]) => (

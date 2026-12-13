@@ -18,20 +18,23 @@ function path() {
   {sidenav.map(([title, groups]) => (
     <Heading title={title} sidenav />
     <ul class:list={['sidenav', 'list-unstyled', 'mb-0']}>
-      {groups.map(([group, path1, pages, { expand } = {}] = []) => (
-        group
+      {groups.map(([group, path1, pages, { expand } = {}] = []) => {
+        const currentGroup = path(currentPath.slice(0, 2)) === path(currentPath[0], path1);
+        const initiallyExpanded = Boolean(expand || currentGroup);
+
+        return group
           ? <li class:list={['sidenav-group', 'mb-1']}>
               <button
-                class:list={['sidenav-group-name', 'btn', 'btn-toggle', 'd-inline-flex', 'align-items-center', 'border-0']}
+                class:list={['sidenav-group-name', 'btn-toggle', 'd-inline-flex', 'align-items-center']}
                 data-bs-toggle="collapse"
                 data-bs-target={`#${sidenavClass}-${path1}`}
-                aria-expanded={expand || (path(currentPath.slice(0, 2)) === path(currentPath[0], path1))}>{group}</button>
-              <div id={`${sidenavClass}-${path1}`} class:list={['collapse', { show: expand || (path(currentPath.slice(0, 2)) === path(currentPath[0], path1)) }]}>
+                aria-expanded={initiallyExpanded}>{group}</button>
+              <div id={`${sidenavClass}-${path1}`} class:list={['collapse', 'collapse-instant', { show: initiallyExpanded }]}>
                 <ul class:list={['btn-toggle-nav', 'list-unstyled', 'fw-normal', 'pb-1', 'small']}>
                   {pages.map(([page, path2, { reload } = {}]) => (
                     <li class="sidenav-page"><a
                       href={path(currentPath[0], path1, path2)}
-                      class:list={['sidenav-page-link', 'link-dark', 'd-inline-flex', 'text-decoration-none', { 'selected active': (path(currentPath.slice(0, 3)) === path(currentPath[0], path1, path2)) }]}
+                      class:list={['sidenav-page-link', 'fg-body', 'd-inline-flex', 'text-decoration-none', { 'selected active': (path(currentPath.slice(0, 3)) === path(currentPath[0], path1, path2)) }]}
                       onclick="this.classList.add('selected')"
                       data-astro-prefetch={reload && 'false'}
                       data-astro-reload={reload}>{page}</a>
@@ -40,34 +43,43 @@ function path() {
                 </ul>
               </div>
             </li>
-          : <li class:list={['border-top', 'my-3']}></li>
-      ))}
+          : <li class:list={['border-top', 'my-3']}></li>;
+      })}
     </ul>
   ))}
 </kit-layout-sidenav>
 
 <script>
+  let openGroupIds = null;
+
+  document.addEventListener('astro:before-preparation', () => {
+    openGroupIds = [...document.querySelectorAll('kit-layout-sidenav li.sidenav-group > div.collapse.show')]
+      .map(collapse => collapse.id);
+  });
+
   document.addEventListener('astro:page-load', () => {
-    const sidenav = document.querySelector('kit-layout-sidenav');
+    document.querySelectorAll('kit-layout-sidenav').forEach((sidenav) => {
+      const currentPath = location.pathname;
 
-    if (sidenav) {
-      const [, path1, path2, path3] = location.pathname.split('/');
-      const path = [path1, path2, path3].join('/');
+      sidenav.querySelectorAll('li.sidenav-group').forEach((group) => {
+        const collapse = group.querySelector('div.collapse');
+        const trigger = group.querySelector('button[data-bs-toggle="collapse"]');
+        const activeLink = [...group.querySelectorAll('a.sidenav-page-link')]
+          .find(link => new URL(link.href).pathname === currentPath);
 
-      Array.from(document.querySelector('kit-layout-sidenav').querySelectorAll('a.sidenav-page-link')).map((a) => {
-        const [, href1, href2, href3] = new URL(a).pathname.split('/');
-        const href = [href1, href2, href3].join('/');
-
-        if (path === href) {
-          a.classList.add('active');
-          const div = a.closest('div.collapse');
-          div.classList.add('show');
-          div.previousSibling.ariaExpanded = 'true';
+        if (openGroupIds !== null) {
+          const expanded = openGroupIds.includes(collapse.id) || Boolean(activeLink);
+          collapse.classList.toggle('show', expanded);
+          trigger.setAttribute('aria-expanded', String(expanded));
         }
-        else {
-          a.classList.remove('selected', 'active');
-        }
+
+        group.querySelectorAll('a.sidenav-page-link').forEach((link) => {
+          link.classList.toggle('active', link === activeLink);
+          link.classList.toggle('selected', link === activeLink);
+        });
       });
-    }
+    });
+
+    openGroupIds = null;
   });
 </script>
