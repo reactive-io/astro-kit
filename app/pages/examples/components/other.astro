@@ -12,6 +12,7 @@ import sidenav from '../_sidenav';
   <Heading title="Badges" />
   <Grid row>
     <Grid col-12>
+      <Badge icon="circle" text="Custom" color="primary" loading margin-end />
       {['primary', 'accent', 'success', 'danger', 'warning', 'info', 'inverse', 'secondary'].map((color, idx) => (
         <Badge icon={`${idx}-circle`} text={color} color={color} margin-end />
       ))}
@@ -20,6 +21,7 @@ import sidenav from '../_sidenav';
   <Heading title="Statuses" />
   <Grid row mb-3>
     <Grid col-12>
+      <Status color="primary" icon="circle-fill" text="Custom" margin-end />
       {['primary', 'accent', 'success', 'danger', 'warning', 'info'].map(type => (
         <Status type={type} margin-end />
       ))}

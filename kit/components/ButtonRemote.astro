@@ -6,7 +6,7 @@ import Icon from './Icon.astro';
 import Badge from './Badge.astro';
 import Loader from './Loader.astro';
 
-// Colored Button Reference: https://getbootstrap.com/docs/5.3/components/buttons/
+// Colored Button Reference: https://getbootstrap.com/docs/6.0/components/buttons/
 const {
   id,
   type = 'button',
@@ -82,8 +82,8 @@ const endpointCallbackArgs = endpointCallback
     class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     disabled={disabled || loading || heartbeat}
     data-bs-tooltip={tooltip}>
-    <Loader size={size} margin-end={!!text} hidden={!(loading || heartbeat)} />
-    <Icon name={icon} margin-end={!!text} hidden={loading || heartbeat} />
+    <Loader hidden={!(loading || heartbeat)} />
+    <Icon name={icon} hidden={loading || heartbeat} />
     <span>{heartbeatText || text}</span>
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>{' '}

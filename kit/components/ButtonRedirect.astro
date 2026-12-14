@@ -11,9 +11,10 @@ const {
   icon = 'circle-fill',
   text,
   tooltip,
+  color = 'primary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  color = 'primary' } = Astro.props;
+} = Astro.props;
 ---
 <kit-button-redirect>
   <a
@@ -23,8 +24,8 @@ const {
     data-bs-tooltip={tooltip}
     data-astro-prefetch="false"
     data-astro-reload={reload}>
-    <Loader size={size} hidden margin-end={!!text} />
-    {icon && <Icon name={icon} margin-end={!!text} />}
+    <Loader hidden />
+    {icon && <Icon name={icon} />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </a>{' '}

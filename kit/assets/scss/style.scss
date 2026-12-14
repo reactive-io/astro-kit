@@ -1,17 +1,12 @@
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
-// @use "./light.scss";
-// @use "./dark.scss";
-
-// @use "bootstrap/scss/bootstrap";
-
 @use "bootstrap/scss/bootstrap" with (
   $theme-colors: (
     "primary": (
       "base": light-dark(var(--orange-600), var(--orange-500)),
       "fg": light-dark(var(--orange-700), var(--orange-300)),
       "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
-      "bg": light-dark(var(--orange-600), var(--orange-500)),
+      "bg": light-dark(var(--orange-500), var(--orange-500)),
       "bg-subtle": light-dark(var(--orange-200), var(--orange-900)),
       "bg-muted": light-dark(var(--orange-300), var(--orange-800)),
       "border": light-dark(var(--orange-400), var(--orange-700)),
@@ -80,11 +75,10 @@ ul.sidenav .btn-toggle {
   cursor: pointer;
   padding: .25rem .5rem;
   font-weight: 600;
-  color: var(--emphasis-color);
 }
 
 ul.sidenav .btn-toggle:hover {
-  color: color-mix(in oklch, var(--emphasis-color) 70%, transparent);
+  color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 ul.sidenav .btn-toggle::before {
@@ -110,6 +104,7 @@ ul.sidenav .btn-toggle-nav a {
 
 ul.sidenav .btn-toggle-nav a:hover {
   margin-left: .5rem;
+  color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 ul.sidenav .btn-toggle-nav a:hover:before {
@@ -136,8 +131,8 @@ ul.sidenav .btn-toggle-nav a.selected:before {
   content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%28255,255,255,.8%29' fill='rgba%28255,255,255,.8%29' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
 }
 
-div.heading a[data-bs-toggle]:hover h5 {
-  color: color-mix(in oklch, var(--emphasis-color) 70%, transparent);
+div.heading a[data-bs-toggle]:hover h4 {
+  color: color-mix(in srgb, currentColor 70%, transparent);
 }
 
 div.heading a[data-bs-toggle]::before {

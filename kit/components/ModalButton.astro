@@ -24,7 +24,7 @@ const {
   data-bs-tooltip={tooltip}
   data-bs-toggle="dialog"
   data-bs-target={`#kit-dialog-target-${htmlKey(id)}`}>
-  {icon && <Icon name={icon} margin-end={!!text} />}
+  {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
 </button>{' '}

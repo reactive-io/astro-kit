@@ -11,9 +11,10 @@ const {
   icon,
   text,
   tooltip,
+  color = 'secondary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  color = 'secondary' } = Astro.props;
+} = Astro.props;
 ---
 <a
   id={id}
@@ -23,7 +24,7 @@ const {
   data-bs-tooltip={tooltip}
   data-astro-prefetch={reload && 'false'}
   data-astro-reload={reload}>
-  {icon && <Icon name={icon} margin-end={!!text} />}
+  {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
 </a>{' '}

@@ -16,7 +16,7 @@ const {
   <button
     type="reset"
     class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}>
-    <Icon name={icon} margin-end={!!text} />
+    <Icon name={icon} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </button>{' '}
