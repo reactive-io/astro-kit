@@ -26,25 +26,27 @@
 //   border-color: var(--gray-300);
 // }
 
-// tr.footer {
-//   border-bottom-color: var(--white);
+// .status.status-primary {
+//   color: var(--primary-fg);
 // }
-
+// .status.status-accent {
+//   color: var(--accent-fg);
+// }
 // .status.status-info {
-//   color: var(--blue-600);
+//   color: var(--info-fg);
 // }
 // .status.status-success {
-//   color: var(--green-500);
+//   color: var(--success-fg);
 // }
 // .status.status-warning {
-//   color: var(--yellow-600);
+//   color: var(--warning-fg);
 // }
 // .status.status-danger {
-//   color: var(--red-500);
+//   color: var(--danger-fg);
 // }
 // .status.status-light {
 //   color: var(--secondary-fg);
 // }
 // .status.status-dark {
-//   color: var(--gray-900);
+//   color: var(--inverse-fg);
 // }

@@ -5,6 +5,8 @@ import Loader from './Loader.astro';
 const { type, icon, color, text } = Astro.props;
 
 const statusKey = {
+  primary: { icon: 'info-circle', text: 'Primary', color: 'primary' },
+  accent: { icon: 'info-circle', text: 'Accent', color: 'accent' },
   info: { icon: 'info-circle', text: 'Info', color: 'info' },
   success: { icon: 'check-circle', text: 'Success', color: 'success' },
   warning: { icon: 'exclamation-triangle', text: 'Warning', color: 'warning' },

@@ -40,7 +40,6 @@ const body = 'This is the Alert Box Text!';
   <AlertBox error={error} body={error} />
 
   {Object.entries(alerts).map(([type, text]) => (
-    // alert names include: primary, secondary, success, warning, danger, info, light, dark.
     <AlertBox type={type} text={text} body={body} />
   ))}
 </Application>

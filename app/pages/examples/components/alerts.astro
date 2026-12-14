@@ -34,7 +34,6 @@ const error = new Error('This Alert uses an Error Object!');
   <Alert error={error} />
 
   {Object.entries(alerts).map(([type, text]) => (
-    // alert names include: info, success, warning, danger.
     <Alert type={type} text={text} />
   ))}
 </Authenticated>

@@ -11,12 +11,13 @@ const {
   color = 'secondary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  'align-end': alignEnd } = Astro.props;
+  'align-end': alignEnd,
+} = Astro.props;
 ---
 <ButtonGroup>
   <button
     type="button"
-    class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     data-bs-toggle="menu"
     data-bs-auto-close={form ? 'outside' : 'true'}>
     {icon && <Icon name={icon} margin-end={!!text} />}

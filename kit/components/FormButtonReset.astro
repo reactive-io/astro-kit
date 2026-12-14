@@ -9,12 +9,13 @@ const {
   size,
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  confirm = 'Are you sure you want to reset this form? You will lose all of your changes!' } = Astro.props;
+  confirm = 'Are you sure you want to reset this form? You will lose all of your changes!',
+} = Astro.props;
 ---
 <kit-form-button-reset data-confirm={confirm}>
   <button
     type="reset"
-    class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size }]}>
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}>
     <Icon name={icon} margin-end={!!text} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}

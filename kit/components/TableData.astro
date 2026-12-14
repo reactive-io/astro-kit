@@ -12,7 +12,7 @@ const html = await Promise.all(data.map(async (item, num) => (
 )));
 ---
 <Fragment set:html={html} />
-<tr class="footer">
+<tr class="footer" style={{ borderBottomColor: 'transparent' }}>
   <td colspan="100%" style={{ tableLayout: 'fixed', width: '100%', paddingTop: '1em' }}>
     <div class:list={['d-flex', 'align-items-center']}>
       <div class:list={['col-3', 'fg-white']}>

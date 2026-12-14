@@ -5,8 +5,8 @@ import Icon from './Icon.astro';
 const { type, icon, name, text, error, dismissible = true, 'action-result': { error: actionError, data: { alert: actionAlert } = {} } = {} } = Astro.props;
 
 const alertKey = {
-  primary: { icon: 'info-circle-fill', name: 'Info' },
-  accent: { icon: 'info-circle-fill', name: 'Info' },
+  primary: { icon: 'info-circle-fill', name: 'Primary' },
+  accent: { icon: 'info-circle-fill', name: 'Accent' },
   success: { icon: 'check-circle-fill', name: 'Success' },
   danger: { icon: 'exclamation-octagon-fill', name: 'Error' },
   warning: { icon: 'exclamation-triangle-fill', name: 'Warning' },

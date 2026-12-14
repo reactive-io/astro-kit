@@ -82,7 +82,7 @@ const inputId = htmlKey(inputKey, htmlId());
     {append && (<span class="input-group-text">{append}</span>)}
     {redirect && (
       <a data-redirect-link
-        class:list={['btn-solid', 'theme-primary']}
+        class:list={['btn-subtle', 'theme-primary']}
         href={value ? `${redirect}/${value}` : redirect}
         data-astro-prefetch="false"
         target={redirectPopup && '_blank'}

@@ -7,11 +7,12 @@ const {
   text = 'Close',
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  color = 'secondary' } = Astro.props;
+  color = 'secondary',
+} = Astro.props;
 ---
 <button
   type="button"
-  class:list={['btn-solid', `theme-${color}`]}
+  class:list={['btn-subtle', `theme-${color}`]}
   data-bs-dismiss="dialog">
   {icon && <Icon name={icon} margin-end={!!text} />}
   {text}

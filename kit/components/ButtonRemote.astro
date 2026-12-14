@@ -50,19 +50,36 @@ const endpointCallbackArgs = endpointCallback
 ---
 <kit-button-remote
   data-config={JSON.stringify({
-    icon, text, params,
-    heartbeat, heartbeatTime, heartbeatText,
-    redirect, reload,
-    modal, modalIcon, modalHead, modalSize, modalRedirect,
-    toast, toastIcon, toastHead,
-    endpoint, endpointCallback, endpointCallbackArgs,
-    partial, partialTarget, partialParent, partialPosition,
-    removeParent })}
+    icon,
+    text,
+    params,
+    heartbeat,
+    heartbeatTime,
+    heartbeatText,
+    redirect,
+    reload,
+    modal,
+    modalIcon,
+    modalHead,
+    modalSize,
+    modalRedirect,
+    toast,
+    toastIcon,
+    toastHead,
+    endpoint,
+    endpointCallback,
+    endpointCallbackArgs,
+    partial,
+    partialTarget,
+    partialParent,
+    partialPosition,
+    removeParent,
+  })}
   data-props={props && await toSecureProps(props)}>
   <button
     id={id}
     type={type}
-    class:list={['btn-solid', `theme-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     disabled={disabled || loading || heartbeat}
     data-bs-tooltip={tooltip}>
     <Loader size={size} margin-end={!!text} hidden={!(loading || heartbeat)} />
@@ -169,8 +186,14 @@ const endpointCallbackArgs = endpointCallback
             const text = config.text;
 
             await window.astro.callbacks.use(endpointCallback, {
-              icon, text, partial, modal, toast,
-              args: callbackArgs, data: responseData });
+              icon,
+              text,
+              partial,
+              modal,
+              toast,
+              args: callbackArgs,
+              data: responseData,
+            });
           }
 
           if (toastPath) {
