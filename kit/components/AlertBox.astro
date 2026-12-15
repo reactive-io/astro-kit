@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 
 // Documentation for Alert can be found at: https://getbootstrap.com/docs/6.0/components/alerts/
-const { type, icon, name, text, body, error, 'action-result': { error: actionError, data: { alert: actionAlert } = {} } = {} } = Astro.props;
+const { type, icon, name, text, body, error, dismissible = true, 'action-result': { error: actionError, data: { alert: actionAlert } = {} } = {} } = Astro.props;
 
 const alertKey = {
   primary: { icon: 'info-circle-fill', name: 'Primary' },
@@ -27,9 +27,10 @@ const alertText = text || actionAlert?.text || error?.type || actionError?.type 
 const alertBody = body || actionAlert?.body || error?.message || actionError?.message;
 ---
 {alertText && <div class:list={['alert', `theme-${alertType}`, 'flex-column', 'align-items-stretch', 'my-2']} role="alert">
-  <h4 class="alert-heading mb-2">
+  <h4 class:list={['alert-heading', 'mb-2', 'd-flex' ]}>
     <Icon name={alertIcon} margin-end />
     <span><b class:list={['pe-1']}>{alertName}:</b>{alertText}</span>
+    {dismissible && <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close" />}
   </h4>
   <hr class="my-2" />
   <div>

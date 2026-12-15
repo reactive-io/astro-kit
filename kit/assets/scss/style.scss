@@ -4,7 +4,7 @@
   $theme-colors: (
     "primary": (
       "base": light-dark(var(--orange-600), var(--orange-500)),
-      "fg": light-dark(var(--orange-700), var(--orange-300)),
+      "fg": light-dark(var(--orange-600), var(--orange-300)),
       "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
       "bg": light-dark(var(--orange-500), var(--orange-500)),
       "bg-subtle": light-dark(var(--orange-200), var(--orange-900)),
@@ -59,11 +59,6 @@
 
 div[role="application"].tox.tox-tinymce {
   border-width: 1px;
-}
-
-div.input-group .btn {
-  border-right: 0px;
-  padding-right: 13px;
 }
 
 ul.sidenav .btn-toggle {

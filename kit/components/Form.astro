@@ -93,10 +93,10 @@ const inputClass = htmlKey('kit-form-input', pathname);
     novalidate>
     {!errorToast && (
       <div data-input-error-alert class:list={['alert-box', 'd-none']}>
-        <AlertBox type="danger" text="Your Form Has Invalid Input" body="The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues." />
+        <AlertBox dismissible={false} type="danger" text="Your Form Has Invalid Input" body="The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues." />
       </div>
       <div data-action-error-alert class:list={['alert-box', 'd-none']}>
-        <AlertBox type="danger" text="Your Form Has A Problem" />
+        <AlertBox dismissible={false} type="danger" text="Your Form Has A Problem" />
       </div>
     )}
     {Object.entries(input).map(([name, value]) => (

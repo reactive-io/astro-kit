@@ -46,24 +46,24 @@ const inputId = htmlKey(inputKey, htmlId());
     {prepend && (<span class="input-group-text">{prepend}</span>)}
     {clearable && <button data-clearable
       type="button"
-      class:list={['btn-outline', 'theme-inverse']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Clear">
-      <Icon name="eraser-fill" />
+      <Icon color="inverse" name="eraser-fill" />
     </button>}
     {resetable && <button data-resetable
       type="button"
-      class:list={['btn-outline', 'theme-inverse']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Reset">
-      <Icon name="arrow-counterclockwise" />
+      <Icon color="inverse" name="arrow-counterclockwise" />
     </button>}
     {clipboard && <button data-clipboard
       type="button"
-      class:list={['btn-outline', 'theme-inverse']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Copy to clipboard"
       data-bs-toast-icon="clipboard-fill"
       data-bs-toast-head={`${Astro.props['clipboard-label'] || label} Copied`}
       data-bs-toast-body={`${Astro.props['clipboard-label'] || label} has been copied to your clipboard.`}>
-      <Icon name="clipboard-fill" />
+      <Icon color="inverse"name="clipboard-fill" />
     </button>}
     <input
       id={inputId}

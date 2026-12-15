@@ -16,7 +16,6 @@
     "@aws-sdk/s3-presigned-post": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@date-fns/tz": "^1.5.0",
-    "@floating-ui/dom": "^1.8.0",
     "astro": "^7.5.1",
     "aws-jwt-verify": "^5.2.1",
     "bootstrap": "^6.0.0-alpha.2",

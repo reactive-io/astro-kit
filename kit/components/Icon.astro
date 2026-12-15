@@ -5,10 +5,10 @@ const { name, color, tooltip, size, hidden } = Astro.props;
 ---
 <i
   class:list={['bi', `bi-${name}`, {
-    [`text-${color}`]: color,
+    [`fg-${color}`]: color,
     'd-none': hidden,
     'ms-1': Astro.props['margin-start'],
-    'me-1': Astro.props['margin-end'] },
-  ]}
+    'me-1': Astro.props['margin-end'],
+  }]}
   style={{ fontSize: size }}
   data-bs-tooltip={tooltip} />

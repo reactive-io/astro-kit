@@ -34,6 +34,7 @@ export default [
   ...pluginAstro.configs.recommended,
   {
     rules: {
+      '@stylistic/list-style': 'off',
       'astro/no-exports-from-components': 'off',
     },
   },

@@ -35,6 +35,19 @@ const example_people = new Map([
   <Heading title="Static Inputs" />
   <Grid row>
     <Grid col-4>
+      <FormInputField label="Phone Number" value='123-456-7890' prepend="+1" description="Shows an prepend value" />
+    </Grid>
+    <Grid col-4>
+      <FormInputField label="Age" value='45' append="years old" description="Shows an append value" />
+    </Grid>
+    <Grid col-4>
+      <FormInputField label="X" icon="twitter-x" value="Marks the Spot" description="Shows an icon" />
+    </Grid>
+  </Grid>
+
+  <Heading title="Dynamic Inputs" />
+  <Grid row>
+    <Grid col-4>
       <FormInputField plaintext label="ID" value='billy bones' description="Readonly and plaintext" />
     </Grid>
     <Grid col-4>
