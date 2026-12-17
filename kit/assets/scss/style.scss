@@ -3,44 +3,44 @@
 @use "bootstrap/scss/bootstrap" with (
   $theme-colors: (
     "primary": (
-      "base": light-dark(var(--orange-600), var(--orange-500)),
+      "base": var(--orange-500),
       "fg": light-dark(var(--orange-600), var(--orange-300)),
       "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
-      "bg": light-dark(var(--orange-500), var(--orange-500)),
-      "bg-subtle": light-dark(var(--orange-200), var(--orange-900)),
-      "bg-muted": light-dark(var(--orange-300), var(--orange-800)),
-      "border": light-dark(var(--orange-400), var(--orange-700)),
+      "bg": var(--orange-500),
+      "bg-subtle": light-dark(var(--orange-100), var(--orange-900)),
+      "bg-muted": light-dark(var(--orange-200), var(--orange-800)),
+      "border": light-dark(var(--orange-300), var(--orange-600)),
       "focus-ring": light-dark(
-        color-mix(in srgb, var(--orange-600) 40%, transparent),
-        color-mix(in srgb, var(--orange-500) 50%, transparent)
+        color-mix(in srgb, var(--orange-500) 40%, transparent),
+        color-mix(in srgb, var(--orange-500) 75%, transparent)
       ),
-      "contrast": light-dark(var(--white), var(--black))
+      "contrast": var(--white)
     ),
     "info": (
       "base": var(--blue-500),
       "fg": light-dark(var(--blue-600), var(--blue-300)),
-      "fg-emphasis": light-dark(var(--blue-700), var(--blue-200)),
+      "fg-emphasis": light-dark(var(--blue-800), var(--blue-200)),
       "bg": var(--blue-500),
       "bg-subtle": light-dark(var(--blue-100), var(--blue-900)),
       "bg-muted": light-dark(var(--blue-200), var(--blue-800)),
-      "border": light-dark(var(--blue-300), var(--blue-700)),
+      "border": light-dark(var(--blue-300), var(--blue-600)),
       "focus-ring": light-dark(
         color-mix(in srgb, var(--blue-500) 40%, transparent),
-        color-mix(in srgb, var(--blue-500) 50%, transparent)
+        color-mix(in srgb, var(--blue-500) 75%, transparent)
       ),
       "contrast": var(--white)
     ),
     "danger": (
       "base": var(--red-500),
-      "fg": light-dark(var(--red-600), var(--red-300)),
-      "fg-emphasis": light-dark(var(--red-700), var(--red-200)),
+      "fg": light-dark(var(--red-600), var(--red-500)),
+      "fg-emphasis": light-dark(var(--red-800), var(--red-300)),
       "bg": var(--red-500),
       "bg-subtle": light-dark(var(--red-100), var(--red-900)),
       "bg-muted": light-dark(var(--red-200), var(--red-800)),
-      "border": light-dark(var(--red-300), var(--red-700)),
+      "border": light-dark(var(--red-300), var(--red-600)),
       "focus-ring": light-dark(
-        color-mix(in srgb, var(--red-500) 40%, transparent),
-        color-mix(in srgb, var(--red-500) 50%, transparent)
+        color-mix(in srgb, var(--red-500) 50%, transparent),
+        color-mix(in srgb, var(--red-500) 75%, transparent)
       ),
       "contrast": var(--white)
     )
@@ -59,6 +59,9 @@
 
 div[role="application"].tox.tox-tinymce {
   border-width: 1px;
+}
+div[role="application"].tox .tox-edit-area::before {
+    border: 1px solid var(--orange-500) !important;
 }
 
 ul.sidenav .btn-toggle {
