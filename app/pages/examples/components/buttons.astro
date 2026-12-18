@@ -247,10 +247,10 @@ import sidenav from '../_sidenav';
           text="Links">
           <DropdownHeading text="Heading" />
           {[1, 2, 3].map(i => (
-            <DropdownLink href={Astro.url.pathname} text={`Link ${i}`} />
+            <DropdownLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
           ))}
           <DropdownDivider />
-          <DropdownLink href={Astro.url.pathname} text="Link 4" />
+          <DropdownLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
         </DropdownButton>
 
         <DropdownButton
