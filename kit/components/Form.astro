@@ -10,7 +10,7 @@ const { pathname } = Astro.url;
 const {
   id,
   button,
-  dropdown,
+  menu,
   dialog,
   method = 'POST',
   action,
@@ -41,8 +41,8 @@ const {
   'error-scroll': errorScroll,
 } = Astro.props;
 
-// If button, dropdown, or error-toast is set then show Errors with a Toast instead of the AlertBox
-const errorToast = button || dropdown || Astro.props['error-toast'];
+// If button, menu, or error-toast is set then show Errors with a Toast instead of the AlertBox
+const errorToast = button || menu || Astro.props['error-toast'];
 
 // If partial is given then:
 //   If success-partial-target and success-partial-position are both given then use the position value.
@@ -74,7 +74,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 <kit-form
   data-config={JSON.stringify({
     inputClass,
-    button, dropdown, dialog, confirm,
+    button, menu, dialog, confirm,
     successRefresh, successRedirect, successReload,
     successPartial, successPartialParent, successPartialTarget, successPartialPosition,
     successDialog, successDialogIcon, successDialogHead, successDialogSize, successDialogRedirect,
@@ -89,7 +89,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
     method={method}
     action={`?${action_params}`}
     enctype="multipart/form-data"
-    class:list={[{ 'px-3': dropdown, 'd-inline-block': button }]}
+    class:list={[{ 'px-3': menu, 'd-inline-block': button }]}
     novalidate>
     {!errorToast && (
       <div data-input-error-alert class:list={['alert-box', 'd-none']}>
@@ -161,7 +161,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
       this.form.addEventListener('reset', () => {
         if (this.config.dialog) this.hideDialog();
-        if (this.config.dropdown) this.hideDropdown();
+        if (this.config.menu) this.hideMenu();
 
         // Hide all AlertBoxes and reset Input issue Highlights.
         for (const alertBox of Array.from(this.getElementsByClassName('alert-box'))) {
@@ -300,7 +300,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
             document.activeElement.blur();
 
             if (this.config.dialog) this.hideDialog();
-            if (this.config.dropdown) this.hideDropdown();
+            if (this.config.menu) this.hideMenu();
 
             this.resetForm();
             this.formButtonSubmit.enable();
@@ -413,11 +413,11 @@ const inputClass = htmlKey('kit-form-input', pathname);
     hideDialog() {
       const dialogElem = this.form.closest('dialog.dialog');
       const dialog = Dialog.getInstance(dialogElem);
-      dialog.hide();
+      dialog?.hide();
     }
 
-    hideDropdown() {
-      const menuElem = this.form.closest('div.menu');
+    hideMenu() {
+      const menuElem = this.form.closest('div.btn-group').querySelector('[data-bs-toggle="menu"]');
       const menu = Menu.getInstance(menuElem);
       menu?.hide();
     }

@@ -1,18 +1,18 @@
 ---
-import DropdownToggle from '@kit/components/DropdownToggle.astro';
-import DropdownLink from '@kit/components/DropdownLink.astro';
-import DropdownHeading from '@kit/components/DropdownHeading.astro';
-import DropdownDivider from '@kit/components/DropdownDivider.astro';
+import MenuToggle from '@kit/components/MenuToggle.astro';
+import MenuLink from '@kit/components/MenuLink.astro';
+import MenuHeading from '@kit/components/MenuHeading.astro';
+import MenuDivider from '@kit/components/MenuDivider.astro';
 
 import Avatar from '@kit/components/Avatar.astro';
 
 const { user } = Astro.props;
 ---
-<DropdownToggle>
+<MenuToggle>
   <Fragment slot="toggle">
     <Avatar picture={user.picture} size="40px" />
   </Fragment>
-  <DropdownHeading text={`${user.given_name} ${user.family_name}`} />
-  <DropdownDivider />
-  <DropdownLink href="/logout" text="Logout" reload />
-</DropdownToggle>
+  <MenuHeading text={`${user.given_name} ${user.family_name}`} />
+  <MenuDivider />
+  <MenuLink href="/logout" text="Logout" reload />
+</MenuToggle>

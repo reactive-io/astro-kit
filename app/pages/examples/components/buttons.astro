@@ -17,10 +17,10 @@ import FormInputField from '@kit/components/FormInputField.astro';
 import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
 import FormButtonReset from '@kit/components/FormButtonReset.astro';
 
-import DropdownButton from '@kit/components/DropdownButton.astro';
-import DropdownHeading from '@kit/components/DropdownHeading.astro';
-import DropdownDivider from '@kit/components/DropdownDivider.astro';
-import DropdownLink from '@kit/components/DropdownLink.astro';
+import MenuButton from '@kit/components/MenuButton.astro';
+import MenuHeading from '@kit/components/MenuHeading.astro';
+import MenuDivider from '@kit/components/MenuDivider.astro';
+import MenuLink from '@kit/components/MenuLink.astro';
 
 import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
 
@@ -237,74 +237,74 @@ import sidenav from '../_sidenav';
     </Grid>
   </Grid>
 
-  <Heading title="Dropdown Buttons" description="Buttons that open a static dropdown with content." />
+  <Heading title="Menu Buttons" description="Buttons that open a static menu with content." />
   <Grid row mb-4>
     <Grid col-12>
       <ButtonGroup>
-        <DropdownButton
+        <MenuButton
           group
           icon="link-45deg"
           text="Links">
-          <DropdownHeading text="Heading" />
+          <MenuHeading text="Heading" />
           {[1, 2, 3].map(i => (
-            <DropdownLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
+            <MenuLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
           ))}
-          <DropdownDivider />
-          <DropdownLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
-        </DropdownButton>
+          <MenuDivider />
+          <MenuLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           group
           form
           icon="arrow-clockwise"
           text="Form Refresh">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
-            props={{ method: 'dropdown', type: 'success' }}>
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           group
           form
           icon="window"
           text="Form Dialog">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
             success-dialog="/examples/forms/form_dialog"
-            props={{ method: 'dropdown', type: 'success' }}>
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           form
           align-end
           icon="code-square"
           text="Form Callback">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
             success-callback="action_callback"
-            props={{ method: 'dropdown', type: 'success' }}>
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
       </ButtonGroup>
     </Grid>
   </Grid>

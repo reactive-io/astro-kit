@@ -1,4 +1,6 @@
 ---
+// Documentation for Menu can be found at: https://getbootstrap.com/docs/6.0/components/menu/
+
 import Icon from './Icon.astro';
 import Badge from './Badge.astro';
 import ButtonGroup from './ButtonGroup.astro';
@@ -14,7 +16,7 @@ const {
   'align-end': alignEnd,
 } = Astro.props;
 ---
-<ButtonGroup>
+<ButtonGroup class="menu">
   <button
     type="button"
     class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
@@ -26,10 +28,10 @@ const {
     <Icon name="chevron-expand" />
   </button>
   {Astro.slots.has('default') && (
-    <ul
+    <div
       class:list={['menu', { 'menu-end': alignEnd, 'py-3': form }]}
       style={form && { width: '22rem' }}>
       <slot />
-    </ul>
+    </div>
   )}
 </ButtonGroup>{' '}
