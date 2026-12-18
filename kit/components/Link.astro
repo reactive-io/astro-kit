@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 
-// Colored Link Reference: https://getbootstrap.com/docs/5.3/helpers/colored-links/
+// Link Reference: https://getbootstrap.com/docs/6.0/utilities/link/
 const { href, popup, icon, text, tooltip, color, reload } = Astro.props;
 
 const content = text || (Astro.slots.has('default') && Astro.slots.render('default'));
