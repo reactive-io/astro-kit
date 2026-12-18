@@ -1,0 +1,19 @@
+---
+export const partial = true;
+
+import { actions } from 'astro:actions';
+import Alert from '@kit/components/Alert.astro';
+
+const result = Astro.getActionResult(actions.examples.testFormAction);
+
+Astro.response.headers.set('x-dialog-size', 'lg');
+Astro.response.headers.set('x-dialog-icon', 'hand-thumbs-up-fill');
+Astro.response.headers.set('x-dialog-head', 'Good Job!');
+Astro.response.headers.set('x-dialog-redirect', '/examples/forms/form_small');
+---
+<Alert action-result={result} />
+
+<p>This {result.data.method} Mini Form shows a <b>Dialog Window</b> after success!</p>
+
+<p class="fw-bold">Action Data</p>
+<pre>{JSON.stringify(result?.data.alert, null, 2)}</pre>

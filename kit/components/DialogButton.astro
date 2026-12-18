@@ -18,9 +18,9 @@ const {
 } = Astro.props;
 ---
 <button
-  id={`kit-modal-button-${htmlKey(id)}`}
+  id={`kit-dialog-button-${htmlKey(id)}`}
   type="button"
-  class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, 'btn-modal-prev': prev, 'btn-modal-next': next }]}
+  class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, 'btn-dialog-prev': prev, 'btn-dialog-next': next }]}
   data-bs-tooltip={tooltip}
   data-bs-toggle="dialog"
   data-bs-target={`#kit-dialog-target-${htmlKey(id)}`}>

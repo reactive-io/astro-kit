@@ -74,7 +74,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         ? this
         : this.closest(removeParent);
 
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
       this.button.addEventListener('click', async () => {
@@ -86,7 +86,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         const text = config.text;
 
         await window.astro.callbacks.use(config.callback, {
-          icon, text, partial, modal, toast, props,
+          icon, text, partial, dialog, toast, props,
         });
 
         if (removeParent) {

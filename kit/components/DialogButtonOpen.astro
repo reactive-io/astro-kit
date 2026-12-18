@@ -1,0 +1,34 @@
+---
+import { htmlId } from './utilities';
+
+import Dialog from './Dialog.astro';
+import DialogButton from './DialogButton.astro';
+
+const {
+  id,
+  color = 'secondary',
+  icon,
+  text,
+  tooltip,
+  group = false,
+  'size': buttonSize,
+  'dialog-icon': dialogIcon,
+  'dialog-head': dialogHead,
+  'dialog-size': dialogSize,
+  'dialog-prev': dialogPrev,
+  'dialog-next': dialogNext,
+  'dialog-close': dialogClose,
+  'dialog-scroll': dialogScroll,
+  'group-end': groupEnd,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+} = Astro.props;
+
+const targetId = id ?? htmlId();
+---
+<DialogButton id={targetId} color={color} icon={icon} text={text} size={buttonSize} tooltip={tooltip} group={group} badge-text={badgeText} badge-color={badgeColor} />
+<Dialog id={targetId} icon={dialogIcon || icon} head={dialogHead || text} size={dialogSize} prev={dialogPrev} next={dialogNext} scroll={dialogScroll} close={dialogClose}>
+  <slot />
+  <slot name="footer" slot="footer" />
+</Dialog>
+{groupEnd && <div class=`btn-subtle theme-${color}` style={{ cursor: 'default', padding: '0px', paddingRight: '5px' }} />}

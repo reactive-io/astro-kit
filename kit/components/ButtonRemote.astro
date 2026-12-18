@@ -23,11 +23,11 @@ const {
   reload,
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  modal,
-  'modal-size': modalSize,
-  'modal-icon': modalIcon,
-  'modal-head': modalHead,
-  'modal-redirect': modalRedirect,
+  dialog,
+  'dialog-size': dialogSize,
+  'dialog-icon': dialogIcon,
+  'dialog-head': dialogHead,
+  'dialog-redirect': dialogRedirect,
   toast,
   'toast-icon': toastIcon,
   'toast-head': toastHead,
@@ -58,11 +58,11 @@ const endpointCallbackArgs = endpointCallback
     heartbeatText,
     redirect,
     reload,
-    modal,
-    modalIcon,
-    modalHead,
-    modalSize,
-    modalRedirect,
+    dialog,
+    dialogIcon,
+    dialogHead,
+    dialogSize,
+    dialogRedirect,
     toast,
     toastIcon,
     toastHead,
@@ -105,7 +105,7 @@ const endpointCallbackArgs = endpointCallback
 
     async connectedCallback() {
       const config = JSON.parse(this.dataset.config);
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
       let response;
@@ -128,10 +128,10 @@ const endpointCallbackArgs = endpointCallback
 
       const endpointPath = config.endpoint;
       const partialPath = config.partial;
-      const modalPath = config.modal;
+      const dialogPath = config.dialog;
       const toastPath = config.toast;
 
-      const requestPath = endpointPath || modalPath || toastPath || partialPath;
+      const requestPath = endpointPath || dialogPath || toastPath || partialPath;
 
       const removeParent = config.removeParent;
 
@@ -189,7 +189,7 @@ const endpointCallbackArgs = endpointCallback
               icon,
               text,
               partial,
-              modal,
+              dialog,
               toast,
               args: callbackArgs,
               data: responseData,
@@ -223,18 +223,18 @@ const endpointCallbackArgs = endpointCallback
             partial(responseBody, (targetElement || this), (partialPosition || 'outerHTML'));
           }
 
-          if (modalPath) {
-            const modalSize = response.headers.get('x-modal-size');
-            const modalIcon = response.headers.get('x-modal-icon');
-            const modalHead = response.headers.get('x-modal-head');
-            const modalRedirect = response.headers.get('x-modal-redirect');
+          if (dialogPath) {
+            const dialogSize = response.headers.get('x-dialog-size');
+            const dialogIcon = response.headers.get('x-dialog-icon');
+            const dialogHead = response.headers.get('x-dialog-head');
+            const dialogRedirect = response.headers.get('x-dialog-redirect');
 
-            modal.show({
+            dialog.show({
               body: responseBody,
-              size: (modalSize || config.modalSize),
-              icon: (modalIcon || config.modalIcon || config.icon),
-              head: (modalHead || config.modalHead || config.text),
-              redirect: (modalRedirect || config.modalRedirect),
+              size: (dialogSize || config.dialogSize),
+              icon: (dialogIcon || config.dialogIcon || config.icon),
+              head: (dialogHead || config.dialogHead || config.text),
+              redirect: (dialogRedirect || config.dialogRedirect),
             });
           }
 

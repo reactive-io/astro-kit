@@ -42,11 +42,11 @@ import sidenav from '../_sidenav';
       </Form>
     </Grid>
     <Grid col-4>
-      <Heading title="Modal" description="Modal will appear" />
+      <Heading title="Dialog" description="Dialog will appear" />
       <Form
         action={actions.examples.testFormAction}
-        success-modal="/examples/forms/form_modal"
-        props={{ method: 'modal', type: 'success' }}
+        success-dialog="/examples/forms/form_dialog"
+        props={{ method: 'dialog', type: 'success' }}
         error-toast>
         <FormInputField label="First Name" name="first_name" required />
         <FormInputField label="Last Name" name="last_name" required />

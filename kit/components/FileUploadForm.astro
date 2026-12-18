@@ -20,7 +20,7 @@ const {
   'upload-button-text': uploadButtonText = 'Upload',
   'reset-button-text': resetButtonText = 'Reset',
   'success-redirect': successRedirect,
-  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, modal } = Astro.props;
+  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, dialog } = Astro.props;
 
 const metauuid = uuid();
 const inputId = htmlKey('kit-file-input', htmlId(), 'file');
@@ -54,7 +54,7 @@ const { url, fields } = await createPresignedPost(client, {
   Bucket, Key, Fields, Conditions, Expires: expires,
 });
 ---
-<kit-file-upload data-config={JSON.stringify({ modal, filetypes, maxSizeBytes, successRedirect })}>
+<kit-file-upload data-config={JSON.stringify({ dialog, filetypes, maxSizeBytes, successRedirect })}>
   <form method="POST" action={url} enctype="multipart/form-data">
     <input type="hidden" name="bucket" value={fields.bucket} />
     <input type="hidden" name="key" value={fields.key} />
@@ -132,14 +132,14 @@ const { url, fields } = await createPresignedPost(client, {
         }
       });
 
-      function hideModal() {
-        const modalElem = form.closest('dialog.dialog');
-        const modal = Dialog.getInstance(modalElem);
-        modal?.hide();
+      function hideDialog() {
+        const dialogElem = form.closest('dialog.dialog');
+        const dialog = Dialog.getInstance(dialogElem);
+        dialog?.hide();
       }
 
       form.addEventListener('reset', () => {
-        if (config.modal) hideModal();
+        if (config.dialog) hideDialog();
         spanFileSize.textContent = '';
       });
 

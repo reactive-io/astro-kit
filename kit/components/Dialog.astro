@@ -1,11 +1,11 @@
 ---
-// Documentation for Modal can be found at: https://getbootstrap.com/docs/6.0/components/dialog/
+// Documentation for Dialog can be found at: https://getbootstrap.com/docs/6.0/components/dialog/
 
 import { htmlKey } from './utilities';
 
 import Icon from './Icon.astro';
-import ModalButton from './ModalButton.astro';
-import ModalButtonClose from './ModalButtonClose.astro';
+import DialogButton from './DialogButton.astro';
+import DialogButtonClose from './DialogButtonClose.astro';
 
 const { id, icon, head, size, prev, next, close, scroll } = Astro.props;
 const footer = await Astro.slots.render('footer');
@@ -16,7 +16,7 @@ function truthy(value) {
   return value || value === 0;
 }
 ---
-<kit-modal>
+<kit-dialog>
   <dialog id={`kit-dialog-target-${htmlKey(id)}`} class:list={['dialog', 'dialog-slide-down', { [`dialog-${size}`]: size }]}>
     <div class="dialog-header">
       <h5 class:list={['dialog-head', 'mb-0']}>{icon && <Icon margin-end name={icon} />}{head}</h5>
@@ -29,26 +29,26 @@ function truthy(value) {
       <div class="dialog-footer justify-content-between">
         {(footer || close) && <div>
           {footer && <Fragment set:html={footer} />}
-          {close && <ModalButtonClose />}
+          {close && <DialogButtonClose />}
         </div>}
         {(truthy(prev) || truthy(next)) && <div>
-          {truthy(prev) && <ModalButton id={prev} icon="arrow-left-square" text="Prev" prev />}
-          {truthy(next) && <ModalButton id={next} icon="arrow-right-square" text="Next" next />}
+          {truthy(prev) && <DialogButton id={prev} icon="arrow-left-square" text="Prev" prev />}
+          {truthy(next) && <DialogButton id={next} icon="arrow-right-square" text="Next" next />}
         </div>}
       </div>
     )}
   </dialog>
-</kit-modal>
+</kit-dialog>
 
 <script>
-  customElements.define('kit-modal', class KitModal extends HTMLElement {
+  customElements.define('kit-dialog', class KitDialog extends HTMLElement {
     connectedCallback() {
-      const modal = this.querySelector('dialog.dialog');
+      const dialog = this.querySelector('dialog.dialog');
 
       const primaryButton = this.querySelector('div.dialog-footer .theme-primary');
       const closeButton = this.querySelector('div.dialog-footer .theme-secondary[data-bs-dismiss]');
-      const prevButton = this.querySelector('div.dialog-footer .btn-modal-prev');
-      const nextButton = this.querySelector('div.dialog-footer .btn-modal-next');
+      const prevButton = this.querySelector('div.dialog-footer .btn-dialog-prev');
+      const nextButton = this.querySelector('div.dialog-footer .btn-dialog-next');
 
       if (primaryButton || prevButton || nextButton) {
         function keyDown(event) {
@@ -66,11 +66,11 @@ function truthy(value) {
           }
         }
 
-        modal.addEventListener('shown.bs.dialog', () => {
+        dialog.addEventListener('shown.bs.dialog', () => {
           document.addEventListener('keydown', keyDown);
         });
 
-        modal.addEventListener('hide.bs.dialog', () => {
+        dialog.addEventListener('hide.bs.dialog', () => {
           document.removeEventListener('keydown', keyDown);
         });
       }

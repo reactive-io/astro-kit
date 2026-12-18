@@ -11,7 +11,7 @@ const {
   id,
   button,
   dropdown,
-  modal,
+  dialog,
   method = 'POST',
   action,
   confirm,
@@ -24,11 +24,11 @@ const {
   'success-partial': successPartial,
   'success-partial-parent': successPartialParent,
   'success-partial-target': successPartialTarget,
-  'success-modal': successModal,
-  'success-modal-size': successModalSize,
-  'success-modal-icon': successModalIcon,
-  'success-modal-head': successModalHead,
-  'success-modal-redirect': successModalRedirect,
+  'success-dialog': successDialog,
+  'success-dialog-size': successDialogSize,
+  'success-dialog-icon': successDialogIcon,
+  'success-dialog-head': successDialogHead,
+  'success-dialog-redirect': successDialogRedirect,
   'success-toast': successToast,
   'success-toast-icon': successToastIcon,
   'success-toast-head': successToastHead,
@@ -74,10 +74,10 @@ const inputClass = htmlKey('kit-form-input', pathname);
 <kit-form
   data-config={JSON.stringify({
     inputClass,
-    button, dropdown, modal, confirm,
+    button, dropdown, dialog, confirm,
     successRefresh, successRedirect, successReload,
     successPartial, successPartialParent, successPartialTarget, successPartialPosition,
-    successModal, successModalIcon, successModalHead, successModalSize, successModalRedirect,
+    successDialog, successDialogIcon, successDialogHead, successDialogSize, successDialogRedirect,
     successToast, successToastIcon, successToastHead, successToastBody,
     successCallback, successCallbackArgs,
     successRemoveParent,
@@ -160,7 +160,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       });
 
       this.form.addEventListener('reset', () => {
-        if (this.config.modal) this.hideModal();
+        if (this.config.dialog) this.hideDialog();
         if (this.config.dropdown) this.hideDropdown();
 
         // Hide all AlertBoxes and reset Input issue Highlights.
@@ -185,7 +185,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
     }
 
     async submitForm() {
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
       const formCSRFToken = this.actionConfig?.csrf.token;
@@ -202,7 +202,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       const successPartialParent = this.config.successPartialParent;
       const successPartialTarget = this.config.successPartialTarget;
       const successPartialPosition = this.config.successPartialPosition;
-      const successModal = this.config.successModal;
+      const successDialog = this.config.successDialog;
       const successToast = this.config.successToast;
 
       const successRemoveParent = this.config.successRemoveParent;
@@ -233,7 +233,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
           }
         }
 
-        if (successPartial || successModal || successToast || successCallback) {
+        if (successPartial || successDialog || successToast || successCallback) {
           if (successPartial) {
             const targetElement = (successPartialParent || successPartialTarget)
               ? successPartialParent && successPartialTarget
@@ -249,20 +249,20 @@ const inputClass = htmlKey('kit-form-input', pathname);
             await partial(partialResponseBody, targetElement, successPartialPosition);
           }
 
-          if (successModal) {
-            const modalResponse = await fetch(successModal);
-            const modalResponseBody = await modalResponse.text();
-            const modalResponseIcon = modalResponse.headers.get('x-modal-icon');
-            const modalResponseSize = modalResponse.headers.get('x-modal-size');
-            const modalResponseHead = modalResponse.headers.get('x-modal-head');
-            const modalResponseRedirect = modalResponse.headers.get('x-modal-redirect');
+          if (successDialog) {
+            const dialogResponse = await fetch(successDialog);
+            const dialogResponseBody = await dialogResponse.text();
+            const dialogResponseIcon = dialogResponse.headers.get('x-dialog-icon');
+            const dialogResponseSize = dialogResponse.headers.get('x-dialog-size');
+            const dialogResponseHead = dialogResponse.headers.get('x-dialog-head');
+            const dialogResponseRedirect = dialogResponse.headers.get('x-dialog-redirect');
 
-            modal.show({
-              body: modalResponseBody,
-              size: (modalResponseSize || this.config.successModalSize),
-              icon: (modalResponseIcon || this.config.successModalIcon || 'check-circle-fill'),
-              head: (modalResponseHead || this.config.successModalHead || 'Success: Request Complete'),
-              redirect: (modalResponseRedirect || this.config.successModalRedirect),
+            dialog.show({
+              body: dialogResponseBody,
+              size: (dialogResponseSize || this.config.successDialogSize),
+              icon: (dialogResponseIcon || this.config.successDialogIcon || 'check-circle-fill'),
+              head: (dialogResponseHead || this.config.successDialogHead || 'Success: Request Complete'),
+              redirect: (dialogResponseRedirect || this.config.successDialogRedirect),
             });
           }
 
@@ -283,7 +283,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
             const resultText = await response.text();
             const resultData = parse(resultText);
             await window.astro.callbacks.use(successCallback, {
-              partial, modal, toast,
+              partial, dialog, toast,
               args: callbackArgs, input: formData, data: resultData,
             });
           }
@@ -299,7 +299,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
           if (document.contains(this)) {
             document.activeElement.blur();
 
-            if (this.config.modal) this.hideModal();
+            if (this.config.dialog) this.hideDialog();
             if (this.config.dropdown) this.hideDropdown();
 
             this.resetForm();
@@ -410,10 +410,10 @@ const inputClass = htmlKey('kit-form-input', pathname);
       }
     }
 
-    hideModal() {
-      const modalElem = this.form.closest('dialog.dialog');
-      const modal = Dialog.getInstance(modalElem);
-      modal.hide();
+    hideDialog() {
+      const dialogElem = this.form.closest('dialog.dialog');
+      const dialog = Dialog.getInstance(dialogElem);
+      dialog.hide();
     }
 
     hideDropdown() {

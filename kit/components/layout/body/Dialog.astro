@@ -1,0 +1,67 @@
+---
+// Documentation for Dialog can be found at: https://getbootstrap.com/docs/6.0/components/dialog/
+
+import Dialog from '../../Dialog.astro';
+import DialogButtonClose from '../../DialogButtonClose.astro';
+import ButtonRedirect from '../../ButtonRedirect.astro';
+---
+<kit-layout-dialog>
+  <Dialog id="layout">
+    <Fragment slot="footer">
+      <span class="button-redirect d-none">
+        <ButtonRedirect icon="arrow-right-circle-fill" text="Continue" />
+      </span>
+      <DialogButtonClose />
+    </Fragment>
+  </Dialog>
+</kit-layout-dialog>
+
+<script>
+  import { Dialog } from 'bootstrap';
+
+  customElements.define('kit-layout-dialog', class KitLayoutDialog extends HTMLElement {
+    show({ size = 'md', icon = 'window', head, body, redirect } = {}) {
+      if (size) {
+        this.dialogDialog.classList.add(`dialog-${size}`);
+      }
+      if (redirect) {
+        this.redirectSpan.classList.remove('d-none');
+        this.redirectLink.href = redirect;
+      }
+      else {
+        this.redirectSpan.classList.add('d-none');
+      }
+
+      const iconelem = document.createElement('i');
+      iconelem.classList.add('bi', `bi-${icon}`);
+
+      this.dialogHead.innerHTML = '';
+      this.dialogHead.append(iconelem, ' ', head);
+
+      this.dialogBody.innerHTML = body;
+
+      return this.dialog.show();
+    }
+
+    hide() {
+      return this.dialog.hide();
+    }
+
+    connectedCallback() {
+      const dialogElem = this.querySelector('dialog.dialog');
+
+      this.dialogDialog = dialogElem;
+      this.dialogHead = dialogElem.querySelector('h5.dialog-head');
+      this.dialogBody = dialogElem.querySelector('div.dialog-body');
+      this.redirectSpan = dialogElem.querySelector('span.button-redirect');
+      this.redirectLink = dialogElem.querySelector('kit-button-redirect');
+
+      this.dialog = new Dialog(dialogElem);
+
+      dialogElem.addEventListener('hidden.bs.dialog', () => {
+        // Reset Dialog size when hidden.
+        this.dialogDialog.classList.remove('dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl');
+      });
+    }
+  });
+</script>

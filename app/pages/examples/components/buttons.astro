@@ -22,7 +22,7 @@ import DropdownHeading from '@kit/components/DropdownHeading.astro';
 import DropdownDivider from '@kit/components/DropdownDivider.astro';
 import DropdownLink from '@kit/components/DropdownLink.astro';
 
-import ModalButtonOpen from '@kit/components/ModalButtonOpen.astro';
+import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
@@ -34,7 +34,7 @@ import sidenav from '../_sidenav';
     <Grid col-12>
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-partial="/examples/components/button_modal"
+        success-partial="/examples/components/button_dialog"
         success-partial-target="#examples-components-remote-button-insert"
         success-partial-position="afterbegin"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
@@ -45,11 +45,11 @@ import sidenav from '../_sidenav';
 
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-modal="/examples/components/button_modal"
+        success-dialog="/examples/components/button_dialog"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         icon="window"
-        text="Modal"
-        tooltip="Opens a modal on success"
+        text="Dialog"
+        tooltip="Opens a dialog on success"
       />
 
       <ButtonAction
@@ -120,10 +120,10 @@ import sidenav from '../_sidenav';
 
       <ButtonRemote
         icon="window"
-        text="Modal"
-        modal="/examples/components/button_partial"
+        text="Dialog"
+        dialog="/examples/components/button_partial"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
-        tooltip="Opens a modal with the partial content"
+        tooltip="Opens a dialog with the partial content"
       />
 
       <ButtonRemote
@@ -185,28 +185,28 @@ import sidenav from '../_sidenav';
     </Grid>
   </Grid>
 
-  <Heading title="Modal Buttons" description="Buttons that open a static modal with content." />
+  <Heading title="Dialog Buttons" description="Buttons that open a static dialog with content." />
   <Grid row mb-4>
     <Grid col-12>
       <ButtonGroup>
-        <ModalButtonOpen
+        <DialogButtonOpen
           icon="justify-left"
           text="Content"
           title="Hello World"
-          tooltip="Modal with static content"
-          modal-close>
+          tooltip="Dialog with static content"
+          dialog-close>
           <h1>Hello World</h1>
-          <p>Here is some modal data!</p>
+          <p>Here is some dialog data!</p>
           <Fragment slot="footer">
             <ButtonRedirect color="primary" href="/examples/forms/form_large" text="Go Back" icon="arrow-left-circle-fill" />
           </Fragment>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
 
-        <ModalButtonOpen
+        <DialogButtonOpen
           icon="arrow-clockwise"
           text="Form Refresh"
-          tooltip="Modal with a form that refreshes on success">
-          <Form modal
+          tooltip="Dialog with a form that refreshes on success">
+          <Form dialog
             action={actions.examples.testFormAction}
             props={{ method: 'refresh', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
@@ -215,14 +215,14 @@ import sidenav from '../_sidenav';
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
 
-        <ModalButtonOpen
+        <DialogButtonOpen
           group-end
           icon="card-text"
           text="Form Toast"
-          tooltip="Modal with a form that pops up a toast on success">
-          <Form modal
+          tooltip="Dialog with a form that pops up a toast on success">
+          <Form dialog
             action={actions.examples.testFormAction}
             success-toast="/examples/test_form_toast"
             props={{ method: 'toast', type: 'success' }}>
@@ -232,7 +232,7 @@ import sidenav from '../_sidenav';
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
       </ButtonGroup>
     </Grid>
   </Grid>
@@ -274,11 +274,11 @@ import sidenav from '../_sidenav';
           group
           form
           icon="window"
-          text="Form Modal">
+          text="Form Dialog">
           <Form
             dropdown
             action={actions.examples.testFormAction}
-            success-modal="/examples/forms/form_modal"
+            success-dialog="/examples/forms/form_dialog"
             props={{ method: 'dropdown', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
@@ -327,8 +327,8 @@ import sidenav from '../_sidenav';
 </Authenticated>
 
 <script>
-  astro.callbacks.add('action_callback', async function ({ input, data, toast, modal }) {
-    console.log(input, data, toast, modal);
+  astro.callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
+    console.log(input, data, toast, dialog);
     alert(JSON.stringify(data));
   });
 
