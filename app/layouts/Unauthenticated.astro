@@ -15,7 +15,7 @@ import FooterLinks from '@app/components/layout/FooterLinks.astro';
 
 const { title } = Astro.props;
 ---
-<Html theme="light">
+<Html theme={Astro.cookies.get('theme')?.value || 'light'}>
   <Head title={title} />
   <Body>
     <HeaderProgress />

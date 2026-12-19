@@ -1,5 +1,6 @@
 ---
-import Logo from '@app/assets/images/astro-icon-dark.svg';
+import LogoLight from '@app/assets/images/astro-icon-light.svg';
+import LogoDark from '@app/assets/images/astro-icon-dark.svg';
 ---
 <h1 class="d-none">Astro Kit</h1>
-<h3 class="mx-0 my-1"><Logo width={24} height={24} /></h3>
+<h3 class="mx-0 my-1">{Astro.cookies.get('theme')?.value === 'dark' ? <LogoLight width={24} height={24} /> : <LogoDark width={24} height={24} />}</h3>

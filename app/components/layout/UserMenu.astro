@@ -14,5 +14,6 @@ const { user } = Astro.props;
   </Fragment>
   <MenuHeading text={`${user.given_name} ${user.family_name}`} />
   <MenuDivider />
-  <MenuLink href="/logout" text="Logout" reload />
+  <MenuLink href="javascript:document.cookie='theme='+(document.cookie.split('; ').includes('theme=dark')?'light':'dark')+'; path=/; max-age=31536000; SameSite=Lax';location.reload();" icon="brightness-low" text="Toggle Theme" reload />
+  <MenuLink href="/logout" icon="box-arrow-left" text="Logout" reload />
 </MenuToggle>

@@ -22,7 +22,7 @@ const topnav = [
   ['Examples', '/examples/forms/form_large', 'box'],
 ];
 ---
-<Html theme="light">
+<Html theme={Astro.cookies.get('theme')?.value || 'light'}>
   <Head title={title} config={{
     action: {
       csrf: { token: Astro.locals.session.csrfToken },
