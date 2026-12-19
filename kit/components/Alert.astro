@@ -28,5 +28,5 @@ const alertText = text || actionAlert?.text || error?.message || actionError?.me
 {alertText && <div class:list={['alert', `theme-${alertType}`, 'fade', 'show', 'my-2']} role="alert">
   <Icon name={alertIcon} margin-end />
   <span><b class:list={['pe-1']}>{alertName}:</b>{alertText}</span>
-  {dismissible && <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close" />}
+  {dismissible && <button type="button" class="btn-close ms-auto pt-1" data-bs-dismiss="alert" aria-label="Close" />}
 </div>}
