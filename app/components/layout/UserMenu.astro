@@ -10,7 +10,7 @@ const { user } = Astro.props;
 ---
 <MenuToggle>
   <Fragment slot="toggle">
-    <Avatar picture={user.picture} size="40px" />
+    <Avatar picture={user.picture} text="XX" />
   </Fragment>
   <MenuHeading text={`${user.given_name} ${user.family_name}`} />
   <MenuDivider />

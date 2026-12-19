@@ -1,12 +1,16 @@
 ---
 import Placeholder from '../assets/images/placeholder.png';
 
-const { picture, size, square, border, alt = 'avatar', 'grayed-out': grayedOut } = Astro.props;
+const { picture, text, size, color, status, alt = 'avatar', 'grayed-out': grayedOut } = Astro.props;
 ---
-<img src={picture }
-  class:list={[{ 'rounded-circle': !square, 'grayed-out': grayedOut }]}
-  alt={alt}
-  width={size}
-  height={size}
-  style={{ margin: 'auto', border: border }}
-  onerror={`this.src="${Placeholder.src}"`} />
+<span
+  class:list={['avatar', { [`avatar-${size}`]: size, [`avatar-subtle theme-${color}`]: color }]}>
+  {!picture && text}
+  {(picture || !text) && <img src={picture || Placeholder.src}
+    class:list={['avatar-img', {'grayed-out': grayedOut }]}
+    alt={alt}
+    width={size}
+    height={size}
+    onerror={`this.src="${Placeholder.src}"`} />}
+  {status && <span class:list={['avatar-status', `status-${status}`]} role="img" aria-label="Online" />}
+</span>
