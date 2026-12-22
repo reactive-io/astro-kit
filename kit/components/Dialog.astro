@@ -43,6 +43,10 @@ function truthy(value) {
 <script>
   customElements.define('kit-dialog', class KitDialog extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const dialog = this.querySelector('dialog.dialog');
 
       const primaryButton = this.querySelector('div.dialog-footer .theme-primary');
@@ -51,29 +55,36 @@ function truthy(value) {
       const nextButton = this.querySelector('div.dialog-footer .btn-dialog-next');
 
       if (primaryButton || prevButton || nextButton) {
-        function keyDown(event) {
+        const keyDown = (event) => {
           if (event.ctrlKey && event.key === 'Enter') {
-            primaryButton && primaryButton.click();
+            primaryButton?.click();
           }
           if (event.ctrlKey && event.key === 'x') {
-            closeButton && closeButton.click();
+            closeButton?.click();
           }
           if (event.ctrlKey && event.key === 'ArrowLeft') {
-            prevButton && prevButton.click();
+            prevButton?.click();
           }
           if (event.ctrlKey && event.key === 'ArrowRight') {
-            nextButton && nextButton.click();
+            nextButton?.click();
           }
-        }
+        };
+
+        const detachKeyDown = () => {
+          document.removeEventListener('keydown', keyDown);
+        };
 
         dialog.addEventListener('shown.bs.dialog', () => {
-          document.addEventListener('keydown', keyDown);
-        });
+          document.addEventListener('keydown', keyDown, { signal });
+        }, { signal });
 
-        dialog.addEventListener('hide.bs.dialog', () => {
-          document.removeEventListener('keydown', keyDown);
-        });
+        dialog.addEventListener('hide.bs.dialog', detachKeyDown, { signal });
+        dialog.addEventListener('close', detachKeyDown, { signal });
       }
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

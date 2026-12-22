@@ -4,13 +4,23 @@
 <script>
   import { Tooltip } from 'bootstrap';
 
+  const tooltips = new Set();
+
   document.addEventListener('astro:page-load', () => {
     // Activate tooltips throughout the application.
-    const tooltipTriggerList = document.querySelectorAll('[data-bs-tooltip]');
-    Array.from(tooltipTriggerList).forEach((tooltipTriggerElem) => {
-      new Tooltip(tooltipTriggerElem, {
+    for (const tooltipTriggerElem of document.querySelectorAll('[data-bs-tooltip]')) {
+      const instance = Tooltip.getOrCreateInstance(tooltipTriggerElem, {
         title: tooltipTriggerElem.dataset.bsTooltip,
       });
-    });
+      tooltips.add(instance);
+    }
+  });
+
+  // Cleanup tooltips on page swap to avoid memory leaks.
+  document.addEventListener('astro:before-swap', () => {
+    for (const instance of tooltips) {
+      instance.dispose();
+    }
+    tooltips.clear();
   });
 </script>
