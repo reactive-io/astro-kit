@@ -49,7 +49,9 @@ const {
       this.link.addEventListener('click', () => {
         this.loader.show();
         this.link.classList.add('disabled');
-        this.icon.classList.add('d-none');
+        if (this.icon) {
+          this.icon.classList.add('d-none');
+        }
       });
     }
   });

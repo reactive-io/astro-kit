@@ -17,12 +17,12 @@ function truthy(value) {
 }
 ---
 <kit-dialog>
-  <dialog id={`kit-dialog-target-${htmlKey(id)}`} class:list={['dialog', 'dialog-slide-down', { [`dialog-${size}`]: size }]}>
+  <dialog id={`kit-dialog-target-${htmlKey(id)}`} class:list={['dialog', 'dialog-slide-down', { [`dialog-${size}`]: size, 'dialog-scrollable': scroll }]}>
     <div class="dialog-header">
-      <h5 class:list={['dialog-head', 'mb-0']}>{icon && <Icon margin-end name={icon} />}{head}</h5>
+      <h5 class:list={['dialog-head', 'dialog-title', 'mb-0']}>{icon && <Icon margin-end name={icon} />}{head}</h5>
       <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Close"></button>
     </div>
-    <div class:list={['dialog-body', { 'dialog-body-scrollable': scroll }]}>
+    <div class:list={['dialog-body']}>
       <slot />
     </div>
     {(footer || close || truthy(prev) || truthy(next)) && (

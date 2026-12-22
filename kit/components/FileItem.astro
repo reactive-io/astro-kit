@@ -29,7 +29,7 @@ const deleteUrl = await fileItem.deleteUrl;
 const previewUrl = await fileItem.previewUrl;
 const downloadUrl = await fileItem.downloadUrl;
 ---
-<kit-file-item data-config={JSON.stringify({ refreshOnDelete, reloadOnDelete })}>
+<kit-file-item data-config={JSON.stringify({ includeDeleteUrl, refreshOnDelete, reloadOnDelete })}>
   {label && <label class="form-label">{label}</label>}
   {description && <div class="form-text mb-2 mt-0">{description}</div>}
   <div class:list={['input-group', 'mb-2']}>
@@ -56,45 +56,48 @@ const downloadUrl = await fileItem.downloadUrl;
       const config = JSON.parse(this.dataset.config);
 
       const fileItem = this;
-      const deleteButton = this.querySelector('button[data-delete-url]');
-      const deleteLoader = deleteButton.querySelector('kit-loader');
-      const deleteIcon = deleteButton.querySelector('i');
-      const deleteUrl = deleteButton.dataset.deleteUrl;
 
-      deleteButton.addEventListener('click', async () => {
-        if (confirm('Are you sure you want to delete this file? It cannot be recovered!')) {
-          deleteIcon.classList.add('d-none');
-          deleteLoader.show();
+      if (config.includeDeleteUrl) {
+        const deleteButton = this.querySelector('button[data-delete-url]');
+        const deleteLoader = deleteButton.querySelector('kit-loader');
+        const deleteIcon = deleteButton.querySelector('i');
+        const deleteUrl = deleteButton.dataset.deleteUrl;
 
-          try {
-            const response = await fetch(deleteUrl, {
-              method: 'DELETE',
-            });
+        deleteButton.addEventListener('click', async () => {
+          if (confirm('Are you sure you want to delete this file? It cannot be recovered!')) {
+            deleteIcon.classList.add('d-none');
+            deleteLoader.show();
 
-            if (response.ok) {
-              if (config.refreshOnDelete || config.reloadOnDelete) {
-                if (config.refreshOnDelete) {
-                  return navigate(location);
+            try {
+              const response = await fetch(deleteUrl, {
+                method: 'DELETE',
+              });
+
+              if (response.ok) {
+                if (config.refreshOnDelete || config.reloadOnDelete) {
+                  if (config.refreshOnDelete) {
+                    return navigate(location);
+                  }
+                  else {
+                    return location.reload();
+                  }
                 }
                 else {
-                  return location.reload();
+                  fileItem.classList.add('d-none');
                 }
               }
               else {
-                fileItem.classList.add('d-none');
+                throw new Error();
               }
             }
-            else {
-              throw new Error();
+            catch {
+              alert('Error: File not deleted, click "OK" to reload the page and try again.');
+              location.reload();
             }
           }
-          catch {
-            alert('Error: File not deleted, click "OK" to reload the page and try again.');
-            location.reload();
-          }
-        }
-        deleteButton.blur();
-      });
+          deleteButton.blur();
+        });
+      }
     }
   });
 </script>

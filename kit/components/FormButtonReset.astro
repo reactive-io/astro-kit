@@ -27,7 +27,7 @@ const {
     connectedCallback() {
       const button = this.querySelector('button');
 
-      button.addEventListener('click', () => {
+      button.addEventListener('click', (event) => {
         if (!confirm(this.dataset.confirm)) {
           event.preventDefault();
         }

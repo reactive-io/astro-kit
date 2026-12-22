@@ -13,10 +13,10 @@ const {
   'include-delete': includeDeleteUrl,
 } = Astro.props;
 
-if (bucket) var { items: s3items } = await listObjects(bucket, { prefix, includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
-
-const itemList = s3items || items || [];
+const itemList = items
+  ?? (bucket && (await listObjects(bucket, { prefix, includePreviewUrl, includeDownloadUrl, includeDeleteUrl })).items)
+  ?? [];
 ---
 {label && <div><label class="form-label">{label}</label></div>}
 {description && (<div class="form-text mb-2 mt-0">{description}</div>)}
-{itemList.map(item => <FileItem item={item} include-size={Astro.props['include-size']} reload-on-delete={Astro.props['reload-on-delete']} />)}
+{itemList.map(item => <FileItem item={item} include-size={Astro.props['include-size']} refresh-on-delete={Astro.props['refresh-on-delete']} reload-on-delete={Astro.props['reload-on-delete']} />)}

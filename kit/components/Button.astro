@@ -22,7 +22,7 @@ const {
   disabled={disabled}
   data-bs-tooltip={tooltip}
   onclick={tooltip && 'this.blur()'}>
-  <Icon name={icon} />
+  {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
 </button>{' '}

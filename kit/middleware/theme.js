@@ -1,4 +1,5 @@
 export default async function themeHandler(context, next) {
-  context.locals.theme = context.cookies.get('bs-theme')?.value || 'light';
+  const theme = context.cookies.get('bs-theme')?.value;
+  context.locals.theme = theme === 'dark' ? 'dark' : 'light';
   return next();
 }

@@ -174,7 +174,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
         }
 
         // FormInputList and FormInputSelectList components must be reset manually as they use JavaScript.
-        const formInputLists = this.querySelectorAll('kit-form-input-list, ion-form-input-select-list');
+        const formInputLists = this.querySelectorAll('kit-form-input-list, kit-form-input-select-list');
         // Using setTimeout ensures the reset happens after the form reset event.
         setTimeout(() => {
           Array.from(formInputLists).forEach((formInputList) => {

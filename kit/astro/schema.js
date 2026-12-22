@@ -4,10 +4,10 @@ import { z } from 'astro/zod';
 
 const zx = {
   uuid(size = 16, params = {}) {
-    return z.string(params).regex(new RegExp(`^[A-Za-z0-9+/]{${size}}$`), { error: `Must be a valid ${size} character UUID` }).default(uuid(size));
+    return z.string(params).regex(new RegExp(`^[A-Za-z0-9+/]{${size}}$`), { error: `Must be a valid ${size} character UUID` }).default(() => uuid(size));
   },
   timestamp({ precision, error = 'Valid datetime is required' } = {}) {
-    return z.iso.datetime({ precision, error }).default(nowString());
+    return z.iso.datetime({ precision, error }).default(() => nowString());
   },
   datetime({ precision, error = 'Valid datetime is required' } = {}) {
     return z.iso.datetime({ precision, error });

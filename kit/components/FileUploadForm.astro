@@ -145,9 +145,9 @@ const { url, fields } = await createPresignedPost(client, {
 
       file.addEventListener('change', () => {
         const fileObject = file.files[0];
-        const fileName = fileObject.name;
-        const fileType = fileObject.type;
-        const fileSize = fileObject.size;
+        const fileName = fileObject?.name;
+        const fileType = fileObject?.type;
+        const fileSize = fileObject?.size;
 
         if (fileObject) {
           const validFiletype = config.filetypes

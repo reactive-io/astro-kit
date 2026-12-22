@@ -16,11 +16,12 @@ const {
   'align-end': alignEnd,
 } = Astro.props;
 ---
-<ButtonGroup class="menu">
+<ButtonGroup>
   <button
     type="button"
     class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     data-bs-toggle="menu"
+    data-bs-placement={alignEnd && 'bottom-end'}
     data-bs-auto-close={form ? 'outside' : 'true'}>
     {icon && <Icon name={icon} margin-end={!!text} />}
     {text}
@@ -29,7 +30,7 @@ const {
   </button>
   {Astro.slots.has('default') && (
     <div
-      class:list={['menu', { 'menu-end': alignEnd, 'py-3': form }]}
+      class:list={['menu', { 'py-3': form }]}
       style={form && { width: '22rem' }}>
       <slot />
     </div>
