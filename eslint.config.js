@@ -5,7 +5,7 @@ import pluginAstro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist', 'public'],
+    ignores: ['.astro', 'dist', 'web'],
   },
   {
     languageOptions: {

@@ -6,9 +6,15 @@ import {
   AWS_COGNITO_REDIRECT_URI,
   AWS_COGNITO_LOGOUT_URI } from 'astro:env/server';
 
+import crypto from 'crypto';
+
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 
-import crypto from 'crypto';
+const cognitoJwtVerifier = CognitoJwtVerifier.create({
+  userPoolId: AWS_COGNITO_USER_POOL_ID,
+  clientId: AWS_COGNITO_CLIENT_ID,
+  tokenUse: 'id',
+});
 
 export function generateAuthorizeUri({ state, codeChallenge }) {
   const authParams = new URLSearchParams();
@@ -54,12 +60,6 @@ export function generateSessionCookieOptions({ path = '/', maxAge = (60 * 60 * 1
 
 export async function verifyAuthorizationCode({ code, codeVerifier }) {
   if (!code) throw new Error('No authentication code provided');
-
-  const cognitoJwtVerifier = CognitoJwtVerifier.create({
-    userPoolId: AWS_COGNITO_USER_POOL_ID,
-    clientId: AWS_COGNITO_CLIENT_ID,
-    tokenUse: 'id',
-  });
 
   const method = 'POST';
 
