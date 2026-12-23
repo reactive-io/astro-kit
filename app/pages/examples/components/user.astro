@@ -1,0 +1,134 @@
+---
+import { actions, getActionResult } from '@kit/astro/actions';
+import TimeZones from '@kit/constants/TimeZones';
+import * as time from '@kit/time';
+
+import AlertBox from '@kit/components/AlertBox.astro';
+import Avatar from '@kit/components/Avatar.astro';
+import Badge from '@kit/components/Badge.astro';
+import ButtonLink from '@kit/components/ButtonLink.astro';
+import Form from '@kit/components/Form.astro';
+import FormButtonReset from '@kit/components/FormButtonReset.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import FormInputField from '@kit/components/FormInputField.astro';
+import FormInputSelect from '@kit/components/FormInputSelect.astro';
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Table from '@kit/components/Table.astro';
+import TableData from '@kit/components/TableData.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../_sidenav';
+
+const { claims = {} } = Astro.locals.session;
+const timezone = Astro.locals.timezone;
+
+const { result: updated } = getActionResult(Astro, actions.examples.updateUserAttributes);
+
+const fullName = [claims.given_name, claims.family_name].filter(Boolean).join(' ')
+  || claims.name
+  || claims.email
+  || 'Unknown User';
+
+const initials = (
+  [claims.given_name?.[0], claims.family_name?.[0]].filter(Boolean).join('')
+  || claims.email?.slice(0, 2)
+  || '??'
+).toUpperCase();
+
+const groups = Array.isArray(claims['cognito:groups']) ? claims['cognito:groups'] : [];
+
+function formatUnix(seconds) {
+  return seconds ? time.format(time.fromUnix(seconds, timezone), 'zonetime') : '—';
+}
+
+const timestampClaims = new Set(['auth_time', 'iat', 'exp']);
+const claimEntries = Object.entries(claims).sort(([a], [b]) => a.localeCompare(b));
+
+const head = [
+  { width: '25%', text: 'Claim' },
+  { width: '75%', text: 'Value' },
+];
+---
+<Authenticated title="Examples - Components - User" sidenav={sidenav}>
+  {updated && (
+    <AlertBox type="success" text="User Attributes Updated">
+      <p class="mb-2">Your attributes were saved to Cognito. You must log out and sign back in for the updated claims to appear in your session.</p>
+      <ButtonLink href="/logout" color="success" icon="box-arrow-left" text="Logout" reload />
+    </AlertBox>
+  )}
+
+  <Heading icon="person-circle" title="User Profile" description="Current authenticated user from Cognito ID token claims." />
+
+  <Grid row mb-4 align-items-center>
+    <Grid col-auto>
+      <Avatar picture={claims.picture} text={initials} size="xl" color="primary" status="online" />
+    </Grid>
+    <Grid col>
+      <h5 class="mb-1">{fullName}</h5>
+      <div class="d-flex flex-wrap align-items-center gap-1">
+        {typeof claims.email_verified === 'boolean' && (
+          <Badge
+            color={claims.email_verified ? 'success' : 'warning'}
+            icon={claims.email_verified ? 'check-circle-fill' : 'exclamation-triangle-fill'}
+            text={claims.email_verified ? 'Email Verified' : 'Email Unverified'}
+          />
+        )}
+        {groups.map(group => (
+          <Badge color="info" icon="people-fill" text={group} />
+        ))}
+      </div>
+    </Grid>
+  </Grid>
+
+  <Heading icon="pencil-square" title="Update User Attributes" description="Update writable Cognito attributes for your account.">
+    <Form action={actions.examples.updateUserAttributes} success-callback="update_callback">
+      <Grid row>
+        <Grid md:col-4>
+          <FormInputSelect label="Time Zone" name="zoneinfo" options={TimeZones} value={claims.zoneinfo || timezone} required />
+        </Grid>
+        <Grid md:col-4>
+          <FormInputField label="Nickname" name="nickname" value={claims.nickname} clearable resetable />
+        </Grid>
+        <Grid md:col-4>
+          <FormInputField type="date" label="Birthdate" name="birthdate" value={claims.birthdate} clearable resetable />
+        </Grid>
+      </Grid>
+      <FormButtonSubmit text="Save Attributes" />
+      <FormButtonReset />
+    </Form>
+  </Heading>
+
+  <Heading icon="key" title="Claims" description="Complete list of decoded JWT claims from the current session.">
+    <Table head={head} small responsive align-middle>
+      <TableData data={claimEntries}>
+        {([key, value]) => (
+          <tr>
+            <td><code>{key}</code></td>
+            <td>
+              {typeof value === 'boolean'
+                ? <Badge color={value ? 'success' : 'secondary'} text={String(value)} />
+                : Array.isArray(value) && value.every(item => typeof item !== 'object' || item === null)
+                  ? <div class="d-flex flex-wrap gap-1">{value.map(item => <Badge color="secondary" text={String(item)} />)}</div>
+                  : typeof value === 'object' && value !== null
+                    ? <pre class="mb-0 text-break">{JSON.stringify(value, null, 2)}</pre>
+                    : timestampClaims.has(key) && typeof value === 'number'
+                      ? <span class="text-break">{formatUnix(value)} <code class="ms-1">({value})</code></span>
+                      : <span class="text-break">{String(value)}</span>
+              }
+            </td>
+          </tr>
+        )}
+      </TableData>
+    </Table>
+  </Heading>
+</Authenticated>
+
+<script>
+  astro.callbacks.add('update_callback', async function ({ args, input, data }) {
+    console.log(args, input, data);
+    alert('You must log out and log back in for the updated claims to appear in your session.');
+    document.location.href = '/logout';
+  });
+</script>

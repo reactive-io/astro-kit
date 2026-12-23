@@ -13,7 +13,7 @@ export default async function sessionHandler(context, next) {
       if (!session) throw new Error();
 
       locals.session = session;
-      locals.timezone = session.timezone ?? APP_DEFAULT_TIMEZONE;
+      locals.timezone = session.claims?.zoneinfo ?? APP_DEFAULT_TIMEZONE;
 
       return next();
     }

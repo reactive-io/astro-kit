@@ -8,6 +8,7 @@ import {
   generateLogoutUrl,
   verifyAuthorizationCode,
   verifyIdToken,
+  updateUserAttributes,
 } from '../aws/cognito';
 
 import {
@@ -129,4 +130,12 @@ export async function deleteSession({ cookies, locals: { session } }) {
   const logoutUrl = generateLogoutUrl();
 
   return { logoutUrl };
+}
+
+export async function updateSessionUserAttributes({ locals: { session } }, attributes) {
+  if (!session?.accessToken) {
+    throw new Error('An active session is required to update user attributes.');
+  }
+
+  return await updateUserAttributes({ accessToken: session.accessToken, attributes });
 }
