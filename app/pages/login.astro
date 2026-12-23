@@ -9,7 +9,7 @@ import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
 
 import Unauthenticated from '@app/layouts/Unauthenticated.astro';
 
-const expiresIn = 60; // 10 seconds for testing (change to 60 * 5 for 5 minutes)
+const expiresIn = 5; // 10 seconds for testing (change to 60 * 5 for 5 minutes)
 const authorizeUrl = await generateAuthorizeUrl(Astro, { expiresIn });
 ---
 <Unauthenticated title="Login">

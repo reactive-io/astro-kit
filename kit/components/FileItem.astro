@@ -29,7 +29,7 @@ const deleteUrl = await fileItem.deleteUrl;
 const previewUrl = await fileItem.previewUrl;
 const downloadUrl = await fileItem.downloadUrl;
 ---
-<kit-file-item data-config={JSON.stringify({ includeDeleteUrl, refreshOnDelete, reloadOnDelete })}>
+<kit-file-item data-config={JSON.stringify({ refreshOnDelete, reloadOnDelete })}>
   {label && <label class="form-label">{label}</label>}
   {description && <div class="form-text mb-2 mt-0">{description}</div>}
   <div class:list={['input-group', 'mb-2']}>
@@ -57,8 +57,9 @@ const downloadUrl = await fileItem.downloadUrl;
 
       const fileItem = this;
 
-      if (config.includeDeleteUrl) {
-        const deleteButton = this.querySelector('button[data-delete-url]');
+      const deleteButton = this.querySelector('button[data-delete-url]');
+
+      if (deleteButton) {
         const deleteLoader = deleteButton.querySelector('kit-loader');
         const deleteIcon = deleteButton.querySelector('i');
         const deleteUrl = deleteButton.dataset.deleteUrl;
@@ -76,7 +77,7 @@ const downloadUrl = await fileItem.downloadUrl;
               if (response.ok) {
                 if (config.refreshOnDelete || config.reloadOnDelete) {
                   if (config.refreshOnDelete) {
-                    return navigate(location);
+                    return navigate(location.href);
                   }
                   else {
                     return location.reload();
