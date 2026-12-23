@@ -31,13 +31,13 @@
 
       this.templateCont.prepend(toastElem);
 
-      const instance = new Toast(toastElem);
+      const toastInstance = new Toast(toastElem);
       toastElem.addEventListener('hidden.bs.toast', () => {
-        instance.dispose();
+        toastInstance.dispose();
         toastElem.remove();
       }, { once: true });
 
-      instance.show();
+      toastInstance.show();
     }
 
     connectedCallback() {

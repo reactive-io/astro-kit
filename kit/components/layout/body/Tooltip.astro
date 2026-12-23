@@ -9,17 +9,17 @@
   document.addEventListener('astro:page-load', () => {
     // Activate tooltips throughout the application.
     for (const tooltipTriggerElem of document.querySelectorAll('[data-bs-tooltip]')) {
-      const instance = Tooltip.getOrCreateInstance(tooltipTriggerElem, {
+      const tooltipInstance = Tooltip.getOrCreateInstance(tooltipTriggerElem, {
         title: tooltipTriggerElem.dataset.bsTooltip,
       });
-      tooltips.add(instance);
+      tooltips.add(tooltipInstance);
     }
   });
 
   // Cleanup tooltips on page swap to avoid memory leaks.
   document.addEventListener('astro:before-swap', () => {
-    for (const instance of tooltips) {
-      instance.dispose();
+    for (const tooltipInstance of tooltips) {
+      tooltipInstance.dispose();
     }
     tooltips.clear();
   });
