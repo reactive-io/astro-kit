@@ -14,7 +14,6 @@ let { searchParams } = Astro.url;
     <Grid col-4>
       <Card title={searchParams.get('title')} center>
         <p>{searchParams.get('message')}</p>
-        <p>Try to login again to see if the problem is resolved.</p>
         <ButtonLink href="/login" icon="arrow-left-circle-fill" text="Go to Login" />
       </Card>
     </Grid>

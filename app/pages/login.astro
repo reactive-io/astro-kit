@@ -1,9 +1,7 @@
 ---
 export const authenticated = false;
 
-import { generateCodeVerifier, generateAuthorizeUri } from '@kit/aws/cognito';
-
-import { toSecureProps } from '@kit/astro/secureProps';
+import { generateAuthorizeUrl } from '@kit/astro/session';
 
 import Grid from '@kit/components/Grid.astro';
 import Card from '@kit/components/Card.astro';
@@ -11,18 +9,15 @@ import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
 
 import Unauthenticated from '@app/layouts/Unauthenticated.astro';
 
-const { codeVerifier, codeChallenge } = await generateCodeVerifier();
-
-const state = await toSecureProps({ codeVerifier });
-
-const authorizeUri = generateAuthorizeUri({ state, codeChallenge });
+const expiresIn = 60; // 10 seconds for testing (change to 60 * 5 for 5 minutes)
+const authorizeUrl = await generateAuthorizeUrl(Astro, { expiresIn });
 ---
 <Unauthenticated title="Login">
   <Grid row justify-content-center>
     <Grid col-4>
       <Card title="Please Login" center>
         <p>Login with your Identity Provider</p>
-        <ButtonRedirect reload href={authorizeUri} icon="google" text="Login" />
+        <ButtonRedirect reload href={authorizeUrl} icon="google" text="Login" expires={expiresIn} />
       </Card>
     </Grid>
   </Grid>

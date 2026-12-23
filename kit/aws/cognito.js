@@ -10,30 +10,73 @@ import crypto from 'crypto';
 
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 
+import { toSecureProps, fromSecureProps } from '../astro/secureProps';
+import { long as token } from '../uuid';
+
 const cognitoJwtVerifier = CognitoJwtVerifier.create({
   userPoolId: AWS_COGNITO_USER_POOL_ID,
   clientId: AWS_COGNITO_CLIENT_ID,
   tokenUse: 'id',
 });
 
-export function generateAuthorizeUri({ state, codeChallenge }) {
+const cognitoStateCookieName = `cognito-state-${AWS_COGNITO_CLIENT_ID}`;
+const stateCookiePath = new URL(AWS_COGNITO_REDIRECT_URI).pathname;
+
+const cognitoSessionCookieName = `cognito-session-${AWS_COGNITO_CLIENT_ID}`;
+
+export async function generateAuthorizeUrl({ cookies }, { expiresIn = 60 * 5 } = {}) {
+  const { codeVerifier, codeChallenge } = generateCodeVerifier();
+  const state = token();
+  const exp = Date.now() + expiresIn * 1000;
+
+  const stateCookie = await toSecureProps({ state, codeVerifier, exp });
+  cookies.set(cognitoStateCookieName, stateCookie, generateStateCookieOptions({ maxAge: expiresIn }));
+
   const authParams = new URLSearchParams();
   authParams.append('response_type', 'code');
   authParams.append('client_id', AWS_COGNITO_CLIENT_ID);
   authParams.append('redirect_uri', AWS_COGNITO_REDIRECT_URI);
-
-  if (state) {
-    authParams.append('state', state);
-  }
-  if (codeChallenge) {
-    authParams.append('code_challenge', codeChallenge);
-    authParams.append('code_challenge_method', 'S256');
-  }
+  authParams.append('state', state);
+  authParams.append('code_challenge', codeChallenge);
+  authParams.append('code_challenge_method', 'S256');
 
   return `https://${AWS_COGNITO_DOMAIN}/oauth2/authorize?${authParams}`;
 }
 
-export function generateLogoutUri() {
+export async function verifyAuthorizeCallback({ url, cookies }) {
+  const code = url.searchParams.get('code');
+  const state = url.searchParams.get('state');
+  const stateCookie = cookies.get(cognitoStateCookieName)?.value;
+
+  cookies.delete(cognitoStateCookieName, { path: stateCookiePath });
+  cookies.delete(cognitoSessionCookieName, { path: '/' });
+
+  if (!code || !state) throw new Error('Missing required authorization parameters.');
+  if (!stateCookie) throw new Error('Login page has expired, please try again.');
+
+  const { state: expectedState, codeVerifier, exp } = await fromSecureProps(stateCookie);
+
+  if (!exp || Date.now() > exp) throw new Error('Login page has expired, please try again.');
+  if (!expectedState || !verifyState(state, expectedState)) throw new Error('Login page has expired, please try again.');
+
+  return await verifyAuthorizationCode({ code, codeVerifier });
+}
+
+export function getSessionCookie({ cookies }) {
+  return cookies.get(cognitoSessionCookieName)?.value;
+}
+
+export function setSessionCookie({ cookies }, sessionID, { path = '/', maxAge = (60 * 60 * 12) } = {}) {
+  cookies.set(cognitoSessionCookieName, sessionID, generateSessionCookieOptions({ path, maxAge }));
+}
+
+export async function verifyIdToken(idToken) {
+  return await cognitoJwtVerifier.verify(idToken);
+}
+
+export function generateLogoutUrl({ cookies }) {
+  cookies.delete(cognitoSessionCookieName, { path: '/' });
+
   const logoutParams = new URLSearchParams();
   logoutParams.append('client_id', AWS_COGNITO_CLIENT_ID);
   logoutParams.append('logout_uri', AWS_COGNITO_LOGOUT_URI);
@@ -41,14 +84,14 @@ export function generateLogoutUri() {
   return `https://${AWS_COGNITO_DOMAIN}/logout?${logoutParams}`;
 }
 
-export async function generateCodeVerifier() {
+function generateCodeVerifier() {
   const codeVerifier = crypto.randomBytes(64).toString('base64url');
   const codeChallenge = crypto.createHash('sha256').update(codeVerifier).digest().toString('base64url');
 
   return { codeVerifier, codeChallenge };
 }
 
-export function generateSessionCookieOptions({ path = '/', maxAge = (60 * 60 * 12) } = {}) {
+function generateSessionCookieOptions({ path = '/', maxAge = (60 * 60 * 12) } = {}) {
   return {
     sameSite: 'lax',
     httpOnly: true,
@@ -58,7 +101,18 @@ export function generateSessionCookieOptions({ path = '/', maxAge = (60 * 60 * 1
   };
 }
 
-export async function verifyAuthorizationCode({ code, codeVerifier }) {
+function generateStateCookieOptions({ path = stateCookiePath, maxAge = (60 * 5) } = {}) {
+  return generateSessionCookieOptions({ path, maxAge });
+}
+
+function verifyState(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const bufA = Buffer.from(a);
+  const bufB = Buffer.from(b);
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
+async function verifyAuthorizationCode({ code, codeVerifier }) {
   if (!code) throw new Error('No authentication code provided');
 
   const method = 'POST';
@@ -83,7 +137,7 @@ export async function verifyAuthorizationCode({ code, codeVerifier }) {
 
   if (error) throw new Error('Invalid authentication response.');
 
-  const claims = await cognitoJwtVerifier.verify(idToken);
+  const claims = await verifyIdToken(idToken);
 
   return { claims, idToken, accessToken, refreshToken, expiresIn };
 }

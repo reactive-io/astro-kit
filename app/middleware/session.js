@@ -1,19 +1,16 @@
 import { APP_DEFAULT_TIMEZONE } from 'astro:env/server';
 
-import { ddbCookieName, getSession } from '@kit/aws/dynamodb-session';
+import { getSession } from '@kit/astro/session';
 
-export default async function sessionHandler({ isPrerendered, locals, cookies, redirect }, next) {
+export default async function sessionHandler(context, next) {
+  const { isPrerendered, locals, redirect } = context;
+
   if (isPrerendered) return next();
 
   if (locals.module?.authenticated ?? true) {
     try {
-      const sessionID = cookies.get(ddbCookieName)?.value;
-      // Browser session not found
-      if (!sessionID) throw new Error();
-
-      const session = await getSession(sessionID);
-      // Server session not found
-      if (!session.user) throw new Error();
+      const session = await getSession(context);
+      if (!session) throw new Error();
 
       locals.session = session;
       locals.timezone = session.timezone ?? APP_DEFAULT_TIMEZONE;

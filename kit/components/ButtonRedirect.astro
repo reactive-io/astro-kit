@@ -11,12 +11,16 @@ const {
   icon = 'circle-fill',
   text,
   tooltip,
+  expires,
+  'expired-tooltip': expiredTooltip = 'Link expired, refresh the page.',
   color = 'primary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
 } = Astro.props;
 ---
-<kit-button-redirect>
+<kit-button-redirect
+  class="d-inline-block"
+  data-config={JSON.stringify({ expires, expiredTooltip })}>
   <a
     id={id}
     href={href}
@@ -32,6 +36,8 @@ const {
 </kit-button-redirect>
 
 <script>
+  import { Tooltip } from 'bootstrap';
+
   customElements.define('kit-button-redirect', class KitButtonRedirect extends HTMLElement {
     get href() {
       return this.link.href;
@@ -41,18 +47,59 @@ const {
       this.link.href = href;
     }
 
+    expire() {
+      Tooltip.getInstance(this.link)?.dispose();
+
+      this.link.classList.add('disabled');
+      this.link.setAttribute('aria-disabled', 'true');
+      this.link.setAttribute('tabindex', '-1');
+      this.link.removeAttribute('href');
+
+      this.setAttribute('tabindex', '0');
+      this.expiredTooltip = new Tooltip(this, {
+        title: this.config.expiredTooltip,
+      });
+    }
+
     connectedCallback() {
+      this.config = JSON.parse(this.dataset.config);
       this.loader = this.querySelector('kit-loader');
       this.link = this.querySelector('a');
       this.icon = this.querySelector('i');
 
-      this.link.addEventListener('click', () => {
+      this.link.addEventListener('click', (event) => {
+        if (this.link.classList.contains('disabled')) {
+          event.preventDefault();
+          return;
+        }
         this.loader.show();
         this.link.classList.add('disabled');
         if (this.icon) {
           this.icon.classList.add('d-none');
         }
       });
+
+      const expiresSec = Number(this.config.expires);
+      if (expiresSec > 0) {
+        const deadline = Date.now() + expiresSec * 1000;
+
+        this.expireTimer = setTimeout(() => this.expire(), expiresSec * 1000);
+        this.onVisibilityChange = () => {
+          if (Date.now() >= deadline && !this.expiredTooltip) {
+            clearTimeout(this.expireTimer);
+            this.expire();
+          }
+        };
+        document.addEventListener('visibilitychange', this.onVisibilityChange);
+      }
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this.expireTimer);
+      if (this.onVisibilityChange) {
+        document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      }
+      this.expiredTooltip?.dispose();
     }
   });
 </script>

@@ -1,4 +1,3 @@
-// kit/utils/path.js
 import {
   joinPaths,
   prependForwardSlash,

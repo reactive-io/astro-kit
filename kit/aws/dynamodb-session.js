@@ -1,11 +1,8 @@
 import * as dynamodb from './dynamodb';
 
-import {
-  AWS_DYNAMODB_SESSION_TABLE_NAME,
-  AWS_DYNAMODB_SESSION_COOKIE_NAME } from 'astro:env/server';
+import { AWS_DYNAMODB_SESSION_TABLE_NAME } from 'astro:env/server';
 
-export const ddbTableName = AWS_DYNAMODB_SESSION_TABLE_NAME;
-export const ddbCookieName = AWS_DYNAMODB_SESSION_COOKIE_NAME;
+const ddbTableName = AWS_DYNAMODB_SESSION_TABLE_NAME;
 
 export async function getSession(id) {
   const { item, error } = await dynamodb.getItem(ddbTableName, { id }, { consistent: true });
@@ -19,8 +16,8 @@ export async function getSession(id) {
     : { error };
 }
 
-export async function createSession(id, user, { claims, csrfToken, idToken, accessToken, refreshToken, expiresAt } = {}) {
-  const { error } = await dynamodb.putItem(ddbTableName, { id, user, claims, csrfToken, idToken, accessToken, refreshToken, expiresAt });
+export async function createSession(id, { csrfToken, idToken, accessToken, expiresAt } = {}) {
+  const { error } = await dynamodb.putItem(ddbTableName, { id, csrfToken, idToken, accessToken, expiresAt });
   if (error) throw error;
 }
 

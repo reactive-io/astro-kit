@@ -39,7 +39,6 @@ export default defineConfig({
       AWS_COGNITO_LOGOUT_URI: envField.string({ context: 'server', access: 'public' }),
 
       AWS_DYNAMODB_SESSION_TABLE_NAME: envField.string({ context: 'server', access: 'public' }),
-      AWS_DYNAMODB_SESSION_COOKIE_NAME: envField.string({ context: 'server', access: 'public' }),
 
       AWS_S3_DEFAULT_BUCKET_NAME: envField.string({ context: 'server', access: 'public' }),
     },
