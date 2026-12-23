@@ -49,6 +49,7 @@ const endpointCallbackArgs = endpointCallback
   && stringify(Astro.props['endpoint-callback-args']);
 ---
 <kit-button-remote
+  class="kit-button"
   data-config={JSON.stringify({
     icon,
     text,
@@ -86,7 +87,7 @@ const endpointCallbackArgs = endpointCallback
     <Icon name={icon} hidden={loading || heartbeat} />
     <span>{heartbeatText || text}</span>
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-button-remote>
 
 <script>

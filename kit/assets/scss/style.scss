@@ -57,8 +57,17 @@
   )
 );
 
+// Fixes Boostrap 6 spacing issue for buttons in card-body with align-items-center
 .card-body.align-items-center > [class*="btn-"] {
   align-self: center;
+}
+
+// Fixes Astro/Bootstrap whitespace issue for buttons
+:not(.btn-group, .btn-group-vertical, .input-group) {
+  > .kit-button:not(.d-none) + .kit-button,
+  > .kit-button:not(.d-none) + script + .kit-button {
+    margin-inline-start: var(--spacer-1);
+  }
 }
 
 div[role="application"].tox.tox-tinymce {

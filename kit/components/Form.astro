@@ -72,6 +72,7 @@ for (const [key, value] of Object.entries(params)) {
 const inputClass = htmlKey('kit-form-input', pathname);
 ---
 <kit-form
+  class:list={[{ 'kit-button': button }]}
   data-config={JSON.stringify({
     inputClass,
     button, menu, dialog, confirm,

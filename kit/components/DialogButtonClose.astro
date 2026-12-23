@@ -12,9 +12,9 @@ const {
 ---
 <button
   type="button"
-  class:list={['btn-subtle', `theme-${color}`]}
+  class:list={['kit-button', 'btn-subtle', `theme-${color}`]}
   data-bs-dismiss="dialog">
   {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-</button>{' '}
+</button>

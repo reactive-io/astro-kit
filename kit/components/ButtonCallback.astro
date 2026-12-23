@@ -24,6 +24,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
 
 ---
 <kit-button-callback
+  class="kit-button"
   data-config={JSON.stringify({ icon, text, callback, callbackProps, removeParent })}>
   <button
     id={id}
@@ -34,7 +35,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
     <Icon name={icon} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-button-callback>
 
 <script>

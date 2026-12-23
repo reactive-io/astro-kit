@@ -15,7 +15,7 @@ const {
   disabled,
 } = Astro.props;
 ---
-<kit-form-button-submit>
+<kit-form-button-submit class="kit-button">
   <button
     id={id}
     type="submit"
@@ -26,7 +26,7 @@ const {
     {icon && <Icon name={icon} />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-form-button-submit>
 
 <script>

@@ -19,7 +19,7 @@ const {
 } = Astro.props;
 ---
 <kit-button-redirect
-  class="d-inline-block"
+  class="kit-button d-inline-block"
   data-config={JSON.stringify({ expires, expiredTooltip })}>
   <a
     id={id}
@@ -33,7 +33,7 @@ const {
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
   </a>
-</kit-button-redirect>{' '}
+</kit-button-redirect>
 
 <script>
   import { Tooltip } from 'bootstrap';

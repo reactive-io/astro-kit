@@ -21,7 +21,7 @@ const {
   id={id}
   href={!disabled ? href : undefined}
   target={popup && '_blank'}
-  class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, disabled }]}
+  class:list={['kit-button', 'btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, disabled }]}
   aria-disabled={disabled && 'true'}
   tabindex={disabled && '-1'}
   data-bs-tooltip={tooltip}
@@ -30,4 +30,4 @@ const {
   {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-</a>{' '}
+</a>
