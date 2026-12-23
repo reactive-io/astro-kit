@@ -1,10 +1,10 @@
 export const authenticated = false;
 
-import { generateSession } from '@kit/astro/session';
+import { authorizeSession } from '@kit/astro/session';
 
 export async function GET(context) {
   try {
-    await generateSession(context);
+    await authorizeSession(context);
 
     return context.redirect('/');
   }

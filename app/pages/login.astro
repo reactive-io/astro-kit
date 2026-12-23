@@ -1,7 +1,7 @@
 ---
 export const authenticated = false;
 
-import { generateAuthorizeUrl } from '@kit/astro/session';
+import { generateAuthorization } from '@kit/astro/session';
 
 import Grid from '@kit/components/Grid.astro';
 import Card from '@kit/components/Card.astro';
@@ -9,8 +9,7 @@ import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
 
 import Unauthenticated from '@app/layouts/Unauthenticated.astro';
 
-const expiresIn = 5; // 10 seconds for testing (change to 60 * 5 for 5 minutes)
-const authorizeUrl = await generateAuthorizeUrl(Astro, { expiresIn });
+const { authorizeUrl, expiresIn } = await generateAuthorization(Astro);
 ---
 <Unauthenticated title="Login">
   <Grid row justify-content-center>
