@@ -73,15 +73,6 @@ AWS_DYNAMODB_SESSION_TABLE_NAME=""
 AWS_S3_DEFAULT_BUCKET_NAME=""
 ```
 
-## Setting Primary Color
-You can open `kit/assets/scss/light.scss` and set the Primary Color for the template by updating the following SASS variables:
-
-```scss
-$primary-item-color: $orange-400;
-$primary-link-color: $orange-500;
-$primary-link-hover-color: $orange-300;
-```
-
 ## VS Code Debugger Setup
 
 To get this application running in Development Mode in VS Code, setup the following debugger configuration:

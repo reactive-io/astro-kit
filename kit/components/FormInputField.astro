@@ -150,22 +150,29 @@ const inputId = htmlKey(inputKey, htmlId());
       if (redirectHref) {
         const redirectIcon = redirectLink.querySelector('i');
         const redirectLoader = redirectLink.querySelector('kit-loader');
+        const disableRedirect = () => {
+          redirectLoader.show();
+          redirectLink.classList.add('disabled');
+          redirectLink.setAttribute('aria-disabled', 'true');
+          redirectLink.setAttribute('tabindex', '-1');
+          redirectIcon.classList.add('d-none');
+        };
 
-        redirectLink.addEventListener('click', () => {
+        redirectLink.addEventListener('click', (event) => {
+          if (redirectLink.classList.contains('disabled')) {
+            event.preventDefault();
+            return;
+          }
           redirectLink.blur();
 
           if (!redirectPopup) {
-            redirectLoader.show();
-            redirectLink.classList.add('disabled');
-            redirectIcon.classList.add('d-none');
+            disableRedirect();
           }
         });
 
         input.addEventListener('keydown', (event) => {
           if (event.key === 'Enter') {
-            redirectLoader.show();
-            redirectLink.classList.add('disabled');
-            redirectIcon.classList.add('d-none');
+            disableRedirect();
 
             input.blur();
             navigate(redirectLink.href);

@@ -29,21 +29,32 @@ const inputId = htmlKey(inputKey, htmlId());
 <div class="py-2" />
 
 <script>
-  customElements.define('kit-form-input-textarea', class KitFormInputSelect extends HTMLElement {
+  customElements.define('kit-form-input-textarea', class KitFormInputTextarea extends HTMLElement {
     connectedCallback() {
       const config = JSON.parse(this.dataset.config);
+      this.inputId = config.inputId;
 
       if (config.richtext) {
+        const isDark = document.documentElement.dataset.bsTheme === 'dark';
+
         /* eslint-disable no-undef */
         tinymce.init({
           selector: `textarea#${config.inputId}`,
           plugins: 'link lists wordcount fullscreen',
           toolbar: 'bold italic underline strikethrough blockquote | forecolor backcolor | hr | link unlink | bullist numlist | outdent indent | fullscreen',
+          skin: isDark ? 'oxide-dark' : 'oxide',
+          content_css: isDark ? 'dark' : 'default',
           license_key: 'gpl',
           menubar: false,
           promotion: false,
           branding: false,
         });
+      }
+    }
+
+    disconnectedCallback() {
+      if (this.inputId && typeof tinymce !== 'undefined') {
+        tinymce.get(this.inputId)?.remove();
       }
     }
   });

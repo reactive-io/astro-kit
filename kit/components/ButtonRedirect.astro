@@ -32,8 +32,8 @@ const {
     {icon && <Icon name={icon} />}
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </a>{' '}
-</kit-button-redirect>
+  </a>
+</kit-button-redirect>{' '}
 
 <script>
   import { Tooltip } from 'bootstrap';
@@ -47,13 +47,27 @@ const {
       this.link.href = href;
     }
 
-    expire() {
-      Tooltip.getInstance(this.link)?.dispose();
+    get disabled() {
+      return this.link.classList.contains('disabled');
+    }
 
+    disable({ removeHref = false } = {}) {
       this.link.classList.add('disabled');
       this.link.setAttribute('aria-disabled', 'true');
       this.link.setAttribute('tabindex', '-1');
-      this.link.removeAttribute('href');
+      if (removeHref) this.link.removeAttribute('href');
+    }
+
+    loading() {
+      this.loader.show();
+      this.disable();
+      this.icon?.classList.add('d-none');
+    }
+
+    expire() {
+      Tooltip.getInstance(this.link)?.dispose();
+
+      this.disable({ removeHref: true });
 
       this.setAttribute('tabindex', '0');
       this.expiredTooltip = new Tooltip(this, {
@@ -68,15 +82,11 @@ const {
       this.icon = this.querySelector('i');
 
       this.link.addEventListener('click', (event) => {
-        if (this.link.classList.contains('disabled')) {
+        if (this.disabled) {
           event.preventDefault();
           return;
         }
-        this.loader.show();
-        this.link.classList.add('disabled');
-        if (this.icon) {
-          this.icon.classList.add('d-none');
-        }
+        this.loading();
       });
 
       const expiresSec = Number(this.config.expires);

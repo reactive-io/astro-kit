@@ -11,6 +11,7 @@ const {
   icon,
   text,
   tooltip,
+  disabled,
   color = 'secondary',
   'badge-text': badgeText,
   'badge-color': badgeColor,
@@ -18,9 +19,11 @@ const {
 ---
 <a
   id={id}
-  href={href}
+  href={!disabled ? href : undefined}
   target={popup && '_blank'}
-  class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
+  class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, disabled }]}
+  aria-disabled={disabled && 'true'}
+  tabindex={disabled && '-1'}
   data-bs-tooltip={tooltip}
   data-astro-prefetch={reload && 'false'}
   data-astro-reload={reload}>
