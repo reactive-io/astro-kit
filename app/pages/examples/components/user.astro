@@ -1,12 +1,10 @@
 ---
-import { actions, getActionResult } from '@kit/astro/actions';
+import { actions } from '@kit/astro/actions';
 import TimeZones from '@kit/constants/TimeZones';
 import * as time from '@kit/time';
 
-import AlertBox from '@kit/components/AlertBox.astro';
 import Avatar from '@kit/components/Avatar.astro';
 import Badge from '@kit/components/Badge.astro';
-import ButtonLink from '@kit/components/ButtonLink.astro';
 import Form from '@kit/components/Form.astro';
 import FormButtonReset from '@kit/components/FormButtonReset.astro';
 import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
@@ -24,19 +22,6 @@ import sidenav from '../_sidenav';
 const { claims = {} } = Astro.locals.session;
 const timezone = Astro.locals.timezone;
 
-const { result: updated } = getActionResult(Astro, actions.examples.updateUserAttributes);
-
-const fullName = [claims.given_name, claims.family_name].filter(Boolean).join(' ')
-  || claims.name
-  || claims.email
-  || 'Unknown User';
-
-const initials = (
-  [claims.given_name?.[0], claims.family_name?.[0]].filter(Boolean).join('')
-  || claims.email?.slice(0, 2)
-  || '??'
-).toUpperCase();
-
 const groups = Array.isArray(claims['cognito:groups']) ? claims['cognito:groups'] : [];
 
 function formatUnix(seconds) {
@@ -52,22 +37,15 @@ const head = [
 ];
 ---
 <Authenticated title="Examples - Components - User" sidenav={sidenav}>
-  {updated && (
-    <AlertBox type="success" text="User Attributes Updated">
-      <p class="mb-2">Your attributes were saved to Cognito. You must log out and sign back in for the updated claims to appear in your session.</p>
-      <ButtonLink href="/logout" color="success" icon="box-arrow-left" text="Logout" reload />
-    </AlertBox>
-  )}
-
   <Heading icon="person-circle" title="User Profile" description="Current authenticated user from Cognito ID token claims." />
 
   <Grid row mb-4 align-items-center>
     <Grid col-auto>
-      <Avatar picture={claims.picture} text={initials} size="xl" color="primary" status="online" />
+      <Avatar picture={claims.picture} size="xl" color="primary" status="online" />
     </Grid>
     <Grid col>
-      <h5 class="mb-1">{fullName}</h5>
-      <div class="d-flex flex-wrap align-items-center gap-1">
+      <h5 class="mb-1">{claims.name}</h5>
+      <Grid d-flex flex-wrap align-items-center gap-1>
         {typeof claims.email_verified === 'boolean' && (
           <Badge
             color={claims.email_verified ? 'success' : 'warning'}
@@ -78,7 +56,7 @@ const head = [
         {groups.map(group => (
           <Badge color="info" icon="people-fill" text={group} />
         ))}
-      </div>
+      </Grid>
     </Grid>
   </Grid>
 
@@ -126,8 +104,7 @@ const head = [
 </Authenticated>
 
 <script>
-  astro.callbacks.add('update_callback', async function ({ args, input, data }) {
-    console.log(args, input, data);
+  astro.callbacks.add('update_callback', async function () {
     alert('You must log out and log back in for the updated claims to appear in your session.');
     document.location.href = '/logout';
   });

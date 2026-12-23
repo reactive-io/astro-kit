@@ -135,8 +135,6 @@ export default {
       birthdate: zx.dateonly({ error: 'Valid birthdate (YYYY-MM-DD) is required' }).optional(),
     }),
     handler: async function ({ input }, context) {
-      console.log(input);
-
       try {
         await updateSessionUserAttributes(context, input);
       }

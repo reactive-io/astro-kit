@@ -121,11 +121,14 @@ export async function authorizeSession({ url, cookies }) {
 }
 
 export async function deleteSession({ cookies, locals: { session } }) {
-  if (session) {
-    await session.delete();
+  try {
+    if (session) {
+      await session.delete();
+    }
   }
-
-  cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
+  finally {
+    cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
+  }
 
   const logoutUrl = generateLogoutUrl();
 
