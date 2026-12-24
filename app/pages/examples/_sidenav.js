@@ -17,7 +17,6 @@ export default {
         ['Buttons', 'buttons'],
         ['Inputs', 'inputs'],
         ['Load More', 'load_more'],
-        ['User', 'user'],
         ['Other', 'other'],
       ]],
       ['Tables', 'tables', [

@@ -15,6 +15,7 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   </Fragment>
   <MenuHeading text={`${user.given_name} ${user.family_name}`} />
   <MenuDivider />
+  <MenuLink href="/profile" icon="person" text="Profile" />
   <MenuLink href={`javascript:document.cookie='bs-theme=${nextTheme}; path=/; max-age=31536000; SameSite=Lax';location.reload();`} icon="brightness-low" text="Toggle Theme" />
   <MenuLink href="/logout" icon="box-arrow-left" text="Logout" reload />
 </MenuToggle>

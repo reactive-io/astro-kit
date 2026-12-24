@@ -62,6 +62,11 @@
   align-self: center;
 }
 
+// Fixes Bootstrap 6 setting overflow-y: clip on .collapse even when open, clipping focus rings
+.collapse.collapse-instant.show {
+  overflow-y: visible;
+}
+
 // Fixes Astro/Bootstrap whitespace issue for buttons
 :not(.btn-group, .btn-group-vertical, .input-group) {
   > .kit-button:not(.d-none) + .kit-button,

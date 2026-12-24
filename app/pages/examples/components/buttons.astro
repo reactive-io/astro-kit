@@ -226,11 +226,27 @@ import sidenav from '../_sidenav';
         </DialogButtonOpen>
 
         <DialogButtonOpen
+          icon="window"
+          text="Form Replace"
+          tooltip="Dialog with a form that replaces success">
+          <Form dialog
+            action={actions.examples.testFormAction}
+            success-partial="/examples/forms/form_partial"
+            props={{ method: 'toast', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </DialogButtonOpen>
+
+        <DialogButtonOpen
           group-end
           icon="card-text"
           text="Form Toast"
           tooltip="Dialog with a form that pops up a toast on success">
-          <Form dialog
+          <Form dialog success-retain-dialog
             action={actions.examples.testFormAction}
             success-toast="/examples/test_form_toast"
             props={{ method: 'toast', type: 'success' }}>

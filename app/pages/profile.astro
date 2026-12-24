@@ -17,8 +17,6 @@ import TableData from '@kit/components/TableData.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
-import sidenav from '../_sidenav';
-
 const { claims = {} } = Astro.locals.session;
 const timezone = Astro.locals.timezone;
 
@@ -36,10 +34,10 @@ const head = [
   { width: '75%', text: 'Value' },
 ];
 ---
-<Authenticated title="Examples - Components - User" sidenav={sidenav}>
-  <Heading icon="person-circle" title="User Profile" description="Current authenticated user from Cognito ID token claims." />
+<Authenticated title="Profile">
+  <Heading title="Profile" description="Current authenticated user from Cognito." />
 
-  <Grid row mb-4 align-items-center>
+  <Grid row my-4 align-items-center>
     <Grid col-auto>
       <Avatar picture={claims.picture} size="xl" color="primary" status="online" />
     </Grid>
@@ -60,17 +58,28 @@ const head = [
     </Grid>
   </Grid>
 
-  <Heading icon="pencil-square" title="Update User Attributes" description="Update writable Cognito attributes for your account.">
-    <Form action={actions.examples.updateUserAttributes} success-callback="update_callback">
+  <Heading title="Update User Attributes" description="Update writable attributes for your account.">
+    <Form action={actions.profile.updateUserAttributes} success-callback="update_callback" success-retain-inputs>
       <Grid row>
-        <Grid md:col-4>
+        <Grid col-4>
           <FormInputSelect label="Time Zone" name="zoneinfo" options={TimeZones} value={claims.zoneinfo || timezone} required />
         </Grid>
-        <Grid md:col-4>
-          <FormInputField label="Nickname" name="nickname" value={claims.nickname} clearable resetable />
+        <Grid col-4>
+          <FormInputField label="Nickname" name="nickname" value={claims.nickname} clearable />
         </Grid>
-        <Grid md:col-4>
-          <FormInputField type="date" label="Birthdate" name="birthdate" value={claims.birthdate} clearable resetable />
+        <Grid col-4>
+          <FormInputField label="Preferred Username" name="preferred_username" value={claims.preferred_username} clearable />
+        </Grid>
+      </Grid>
+      <Grid row>
+        <Grid col-4>
+          <FormInputField type="date" label="Birthdate" name="birthdate" value={claims.birthdate} clearable />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Website" name="website" value={claims.website} clearable />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Address" name="address" value={claims.address?.formatted} clearable />
         </Grid>
       </Grid>
       <FormButtonSubmit text="Save Attributes" />
@@ -78,22 +87,22 @@ const head = [
     </Form>
   </Heading>
 
-  <Heading icon="key" title="Claims" description="Complete list of decoded JWT claims from the current session.">
-    <Table head={head} small responsive align-middle>
+  <Heading title="Claims" description="Complete list of decoded JWT claims from the current session.">
+    <Table head={head}>
       <TableData data={claimEntries}>
         {([key, value]) => (
           <tr>
             <td><code>{key}</code></td>
             <td>
               {typeof value === 'boolean'
-                ? <Badge color={value ? 'success' : 'secondary'} text={String(value)} />
+                ? <Badge color={value ? 'success' : 'danger'} text={String(value)} />
                 : Array.isArray(value) && value.every(item => typeof item !== 'object' || item === null)
-                  ? <div class="d-flex flex-wrap gap-1">{value.map(item => <Badge color="secondary" text={String(item)} />)}</div>
+                  ? value.map(item => <Badge color="info" text={String(item)} />)
                   : typeof value === 'object' && value !== null
-                    ? <pre class="mb-0 text-break">{JSON.stringify(value, null, 2)}</pre>
+                    ? <pre>{JSON.stringify(value, null, 2)}</pre>
                     : timestampClaims.has(key) && typeof value === 'number'
-                      ? <span class="text-break">{formatUnix(value)} <code class="ms-1">({value})</code></span>
-                      : <span class="text-break">{String(value)}</span>
+                      ? <Fragment>{formatUnix(value)}<code class="ms-1">({value})</code></Fragment>
+                      : <Fragment>{String(value)}</Fragment>
               }
             </td>
           </tr>

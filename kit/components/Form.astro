@@ -35,6 +35,7 @@ const {
   'success-toast-body': successToastBody,
   'success-callback': successCallback,
   'success-remove-parent': successRemoveParent,
+  'success-retain-inputs': successRetainInputs,
   'error-toast-icon': errorToastIcon,
   'error-toast-head': errorToastHead,
   'error-toast-body': errorToastBody,
@@ -81,7 +82,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
     successDialog, successDialogIcon, successDialogHead, successDialogSize, successDialogRedirect,
     successToast, successToastIcon, successToastHead, successToastBody,
     successCallback, successCallbackArgs,
-    successRemoveParent,
+    successRemoveParent, successRetainInputs,
     errorToast, errorToastIcon, errorToastHead, errorToastBody,
     errorScroll,
   })}>
@@ -300,10 +301,10 @@ const inputClass = htmlKey('kit-form-input', pathname);
           if (document.contains(this)) {
             document.activeElement.blur();
 
+            if (!this.config.successRetainInputs) this.resetForm();
             if (this.config.dialog) this.hideDialog();
             if (this.config.menu) this.hideMenu();
 
-            this.resetForm();
             this.formButtonSubmit.enable();
             this.highlightIssues();
           }
