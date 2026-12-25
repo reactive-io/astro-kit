@@ -7,6 +7,9 @@ const { color = 'primary', icon = 'cloud-arrow-up-fill', text = 'Upload', title,
 <DialogButtonOpen color={color} icon={icon} text={text} title={title || text}>
   <FileUploadForm dialog
     success-redirect={Astro.props['success-redirect']}
+    upload-button-icon={Astro.props['upload-button-icon']}
+    upload-button-text={Astro.props['upload-button-text']}
+    reset-button-text={Astro.props['reset-button-text']}
     label={label}
     description={description}
     bucket={bucket}
