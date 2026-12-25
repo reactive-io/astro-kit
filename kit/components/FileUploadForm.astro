@@ -15,7 +15,7 @@ import FormButtonSubmit from './FormButtonSubmit.astro';
 const {
   'upload-button-icon': uploadButtonIcon = 'cloud-arrow-up-fill',
   'upload-button-text': uploadButtonText = 'Upload',
-  'reset-button-text': resetButtonText = 'Reset',
+  'reset-button-text': resetButtonText = 'Close',
   'success-redirect': successRedirect,
   label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME,
   prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, dialog } = Astro.props;
@@ -53,7 +53,7 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
     <div class="row mt-3">
       <div class="col">
         <FormButtonSubmit icon={uploadButtonIcon} text={uploadButtonText} disabled />
-        <Button type="reset" icon="x-square" text={resetButtonText} />
+        <Button type="reset" color="secondary" icon="x-square" text={resetButtonText} />
       </div>
       <div class="col d-flex align-items-center justify-content-end form-text">
         <span data-filesize></span><span class="ms-1" data-max-size-bytes>{maxSize} MB Limit</span>
