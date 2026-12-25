@@ -1,10 +1,10 @@
-import uuid from '../uuid';
+import { uuid } from '../crypto';
 import { nowString } from '../time';
 import { z } from 'astro/zod';
 
 const zx = {
-  uuid(size = 16, params = {}) {
-    return z.string(params).regex(new RegExp(`^[A-Za-z0-9+/]{${size}}$`), { error: `Must be a valid ${size} character UUID` }).default(() => uuid(size));
+  uuid(params = { error: 'Valid UUID is required' }) {
+    return z.uuid(params).default(uuid);
   },
   timestamp({ precision, error = 'Valid datetime is required' } = {}) {
     return z.iso.datetime({ precision, error }).default(() => nowString());

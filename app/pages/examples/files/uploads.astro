@@ -10,7 +10,7 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
 
-const { claims: { sub: user_id } } = Astro.locals.session;
+const { claims: { sub: user_id } } = Astro.locals.cognito;
 
 const s3Prefix = `examples/${user_id}`;
 ---

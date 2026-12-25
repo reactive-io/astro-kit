@@ -14,22 +14,21 @@ import { ClientRouter } from 'astro:transitions';
   <slot />
   <ClientRouter />
   <title>{Astro.props.title}</title>
+  <script define:vars={{ config: Astro.props.config }}>
+    window.astro = { config };
+    window.astro.callbacks = { all: {} };
+    window.astro.callbacks.add = function (name, callback) {
+      const path = window.location.pathname;
+      window.astro.callbacks.all[path] ||= {};
+      window.astro.callbacks.all[path][name] = callback;
+    };
+    window.astro.callbacks.get = function (name) {
+      const path = window.location.pathname;
+      return (window.astro.callbacks.all[path] ?? {})[name];
+    };
+    window.astro.callbacks.use = function (name, args = {}) {
+      const callback = window.astro.callbacks.get(name);
+      if (callback) return callback(args);
+    };
+  </script>
 </head>
-
-<script define:vars= {{ config: Astro.props.config }}>
-  window.astro = { config };
-  window.astro.callbacks = { all: {} };
-  window.astro.callbacks.add = function (name, callback) {
-    const path = window.location.pathname;
-    window.astro.callbacks.all[path] ||= {};
-    window.astro.callbacks.all[path][name] = callback;
-  };
-  window.astro.callbacks.get = function (name) {
-    const path = window.location.pathname;
-    return (window.astro.callbacks.all[path] ?? {})[name];
-  };
-  window.astro.callbacks.use = function (name, args = {}) {
-    const callback = window.astro.callbacks.get(name);
-    if (callback) return callback(args);
-  };
-</script>

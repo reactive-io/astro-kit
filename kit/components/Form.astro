@@ -122,7 +122,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {
       super();
-      this.actionConfig = window.astro.config.action;
+      this.astroConfig = window.astro.config;
       this.config = JSON.parse(this.dataset.config);
 
       this.form = this.querySelector('form');
@@ -190,7 +190,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
-      const formCSRFToken = this.actionConfig?.csrf.token;
+      const formCSRFToken = this.astroConfig?.csrfToken;
 
       const formData = new FormData(this.form);
       const formAction = this.form.getAttribute('action');

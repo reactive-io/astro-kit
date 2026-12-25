@@ -1,5 +1,7 @@
 import { getActionContext, ActionError } from 'astro:actions';
 
+import { safeEqual } from '../crypto';
+
 const rpcError = new ActionError({
   code: 'FORBIDDEN',
   message: 'RPC Action Error',
@@ -11,7 +13,7 @@ const csrfError = new ActionError({
 });
 
 export default async function actionHandler(context, next) {
-  if (context.isPrerendered || !context.locals.session) return next();
+  if (context.isPrerendered || !context.session) return next();
 
   const { request: { headers } } = context;
   const { action, setActionResult, serializeActionResult, deserializeActionResult } = getActionContext(context);
@@ -27,9 +29,11 @@ export default async function actionHandler(context, next) {
     });
   }
 
-  // If session has a CSRF token, ensure it matches with the Action request.
+  // Require a matching CSRF token in constant time for all form Action requests.
   if (action?.calledFrom === 'form') {
-    if (context.locals.session.csrfToken && (context.locals.session.csrfToken !== headers.get('x-action-csrf-token'))) {
+    const astroConfig = await context.session.get('astro.config');
+    const csrfToken = astroConfig?.csrfToken;
+    if (!csrfToken || !safeEqual(csrfToken, headers.get('x-action-csrf-token'))) {
       const serializedError = serializeActionResult({ error: csrfError });
       return new Response(serializedError.body, {
         status: serializedError.status,
@@ -53,7 +57,10 @@ export default async function actionHandler(context, next) {
       });
     }
     else {
-      await context.locals.session.actionUpdate(actionName, actionResultSerialized);
+      context.session.set('astro.action', {
+        name: actionName,
+        result: actionResultSerialized,
+      });
 
       if (context.locals.actionRedirect) actionResultHeaders['X-Action-Redirect'] = context.locals.actionRedirect;
 
@@ -64,13 +71,15 @@ export default async function actionHandler(context, next) {
     }
   }
   else {
-    if (context.locals.session.actionName) {
-      const { actionName, actionResultSerialized } = context.locals.session;
+    const pendingAction = await context.session.get('astro.action');
+    if (pendingAction) {
+      const { name: actionName, result: actionResultSerialized } = pendingAction;
       const actionResult = deserializeActionResult(actionResultSerialized);
 
-      context.locals.session.actionResult = actionResult;
+      context.locals.actionName = actionName;
+      context.locals.actionResult = actionResult;
 
-      await context.locals.session.actionUpdate();
+      context.session.delete('astro.action');
 
       setActionResult(actionName, actionResultSerialized);
     }

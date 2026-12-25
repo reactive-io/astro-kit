@@ -3,7 +3,7 @@
 // Documentation: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-UsingHTTPPOST.html
 import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
 
-import { long as uuid } from '../uuid';
+import { uuid } from '../crypto';
 import { htmlId, htmlKey } from './utilities';
 
 import { S3Client } from '@aws-sdk/client-s3';
@@ -12,7 +12,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import Button from './Button.astro';
 import FormButtonSubmit from './FormButtonSubmit.astro';
 
-// Defaults: `maxSize` is 10 megabytes, `expires` is 10 minutes.
+// Defaults: `maxSize` is 1 megabytes, `expires` is 1 hour.
 // NOTE: A `redirect` parameter is required if loading as a server island.
 // You can learn more why at: https://docs.astro.build/en/guides/server-islands/#accessing-the-page-url-in-a-server-island
 const {
@@ -20,13 +20,14 @@ const {
   'upload-button-text': uploadButtonText = 'Upload',
   'reset-button-text': resetButtonText = 'Reset',
   'success-redirect': successRedirect,
-  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, dialog } = Astro.props;
+  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME,
+  prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, dialog } = Astro.props;
 
 const metauuid = uuid();
 const inputId = htmlKey('kit-file-input', htmlId(), 'file');
 const maxSizeBytes = parseInt(maxSize, 10) * 1024 * 1024;
 
-// NOTE: Set options using envrionmental variables: https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html
+// NOTE: Set options using environmental variables: https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html
 const client = new S3Client();
 
 // NOTE: The `'${filename}'` token is a reserved keyword where S3 maintains the original filename

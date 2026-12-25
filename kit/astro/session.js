@@ -1,5 +1,3 @@
-import crypto from 'node:crypto';
-
 import {
   cognitoClientId,
   cognitoRedirectPath,
@@ -11,17 +9,12 @@ import {
   updateUserAttributes,
 } from '../aws/cognito';
 
-import {
-  getSession as ddbGetSession,
-  createSession as ddbCreateSession,
-} from '../aws/dynamodb-session';
-
+import pkg from '../../package.json' with { type: 'json' };
+import { uuid, safeEqual } from '../crypto';
 import { toSecureProps, fromSecureProps } from './secureProps';
-import { long as token } from '../uuid';
 
-const DEFAULT_AUTHORIZE_EXPIRES_IN = 60 * 5;
 const STATE_COOKIE_NAME = `cognito-state-${cognitoClientId}`;
-const SESSION_COOKIE_NAME = `cognito-session-${cognitoClientId}`;
+const SESSION_COOKIE_NAME = `${pkg.name}-session`;
 
 function cookieOptions({ path = '/', maxAge } = {}) {
   return {
@@ -33,17 +26,10 @@ function cookieOptions({ path = '/', maxAge } = {}) {
   };
 }
 
-function safeEqual(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string') return false;
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
-}
-
-export async function generateAuthorization({ cookies }, { expiresIn = DEFAULT_AUTHORIZE_EXPIRES_IN } = {}) {
+export async function generateAuthorization({ cookies }, { expiresIn = (60 * 5) } = {}) {
   const { codeVerifier, codeChallenge } = generateCodeVerifier();
-  const state = token();
-  const nonce = token();
+  const state = uuid();
+  const nonce = uuid();
   const exp = Date.now() + expiresIn * 1000;
 
   const stateCookie = await toSecureProps({ state, nonce, codeVerifier, exp });
@@ -58,30 +44,26 @@ export function hasSession({ cookies }) {
   return Boolean(cookies.get(SESSION_COOKIE_NAME)?.value);
 }
 
-export async function getSession({ cookies }) {
-  const sessionID = cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!sessionID) return null;
-
-  const session = await ddbGetSession(sessionID);
-  if (!session.idToken) return null;
-  if (session.expiresAt && session.expiresAt <= Math.floor(Date.now() / 1000)) return null;
+export async function getSession({ session }) {
+  const cognito = await session.get('cognito');
+  if (!cognito?.idToken) return null;
 
   try {
-    const claims = await verifyIdToken(session.idToken);
-    return { ...session, claims };
+    const claims = await verifyIdToken(cognito.idToken);
+    return { ...cognito, claims };
   }
   catch {
+    session.destroy();
     return null;
   }
 }
 
-export async function authorizeSession({ url, cookies }) {
+export async function authorizeSession({ url, cookies, session }) {
   const code = url.searchParams.get('code');
   const state = url.searchParams.get('state');
   const stateCookie = cookies.get(STATE_COOKIE_NAME)?.value;
 
   cookies.delete(STATE_COOKIE_NAME, { path: cognitoRedirectPath });
-  cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
 
   if (!code || !state) throw new Error('Missing required authorization parameters.');
   if (!stateCookie) throw new Error('Login page has expired, please try again.');
@@ -107,38 +89,28 @@ export async function authorizeSession({ url, cookies }) {
   }
   if (!claims.email) throw new Error('Identity token is missing the email claim.');
 
-  const sessionID = token();
-  const csrfToken = token();
-  const expiresAt = claims.exp;
+  const csrfToken = uuid();
 
-  // Store only the necessary fields to keep the session below 4KB for lower DynamoDB costs.
-  // Storing idToken (decoded into claims on read) and skipping refreshToken (we don't use it).
-  await ddbCreateSession(sessionID, { csrfToken, idToken, accessToken, expiresAt });
+  session.destroy();
+  session.set('cognito', { idToken, accessToken }, { ttl: expiresIn });
+  session.set('astro.config', { csrfToken }, { ttl: expiresIn });
 
-  cookies.set(SESSION_COOKIE_NAME, sessionID, cookieOptions({ maxAge: expiresIn }));
-
-  return { sessionID, claims, idToken, accessToken, expiresAt };
+  return { claims, idToken, accessToken };
 }
 
-export async function deleteSession({ cookies, locals: { session } }) {
-  try {
-    if (session) {
-      await session.delete();
-    }
-  }
-  finally {
-    cookies.delete(SESSION_COOKIE_NAME, { path: '/' });
-  }
+export async function deleteSession({ session }) {
+  session.destroy();
 
   const logoutUrl = generateLogoutUrl();
 
   return { logoutUrl };
 }
 
-export async function updateSessionUserAttributes({ locals: { session } }, attributes) {
-  if (!session?.accessToken) {
+export async function updateSessionUserAttributes({ session }, attributes) {
+  const cognito = await session.get('cognito');
+  if (!cognito?.accessToken) {
     throw new Error('An active session is required to update user attributes.');
   }
 
-  return await updateUserAttributes({ accessToken: session.accessToken, attributes });
+  return await updateUserAttributes({ accessToken: cognito.accessToken, attributes });
 }

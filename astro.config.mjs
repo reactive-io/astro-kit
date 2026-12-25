@@ -1,5 +1,6 @@
 import { defineConfig, envField } from 'astro/config';
 import node from '@astrojs/node';
+import pkg from './package.json' with { type: 'json' };
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,9 +20,17 @@ export default defineConfig({
   // For dynamic applications with private data, this is both complicated and unneccessary.
   // Learn more by reading: https://docs.astro.build/en/guides/prefetch/#recommendations
   prefetch: false,
-  // Use persistent storage for data that needs to be shared between requests.
-  // This makes it so user data is not lost in between authenticated sessions.
-  session: false,
+  session: {
+    driver: {
+      entrypoint: new URL('./kit/aws/dynamodb-session-driver.js', import.meta.url),
+      config: { ttl: 60 * 60 * 12 }, // 12 hours
+    },
+    cookie: {
+      name: `${pkg.name}-session`,
+      sameSite: 'lax',
+      secure: true,
+    },
+  },
   adapter: node({
     mode: 'standalone',
   }),

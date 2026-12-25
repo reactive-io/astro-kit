@@ -16,6 +16,7 @@ import FooterLogo from '@app/components/layout/FooterLogo.astro';
 import FooterLinks from '@app/components/layout/FooterLinks.astro';
 
 const { title, sidenav, tabnav } = Astro.props;
+const config = await Astro.session.get('astro.config');
 
 const topnav = [
   ['Home', '/home', 'house'],
@@ -23,17 +24,13 @@ const topnav = [
 ];
 ---
 <Html theme={Astro.locals.theme}>
-  <Head title={title} config={{
-    action: {
-      csrf: { token: Astro.locals.session.csrfToken },
-    },
-  }}>
+  <Head title={title} config={config}>
     <script src="/vendor/tinymce-8.4.0/tinymce.min.js" referrerpolicy="origin" />
   </Head>
   <Body>
     <Header topnav={topnav}>
       <HeaderLogo slot="start" />
-      <UserMenu slot="end" user={Astro.locals.session.claims} />
+      <UserMenu slot="end" user={Astro.locals.cognito.claims} />
     </Header>
 
     <Main sidenav={sidenav} tabnav={tabnav}>

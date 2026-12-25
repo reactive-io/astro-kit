@@ -1,28 +1,33 @@
-import { encode } from './b64url.js';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 
-export async function sha256(text) {
-  // Converts the text into a Uint8Array Buffer.
-  const textBuffer = new TextEncoder().encode(text);
-  // Hash the Uint8Array Buffer using SHA-256 into a new 256-bit Uint8Array Buffer.
-  const hashBuffer = await crypto.subtle.digest('SHA-256', textBuffer);
-  // Convert the 256-bit Uint8Array Buffer into an Array of 32 Bytes.
-  return Array.from(new Uint8Array(hashBuffer));
+export function uuid() {
+  return randomUUID();
 }
 
-export async function sha256Hex(text) {
-  const hashBytes = await sha256(text);
-  // Convert each Byte into a hexadecimal value and build them into a 64 character String.
-  return hashBytes.reduce((m, b) => m + b.toString(16).padStart(2, '0'), '');
+export function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const hashA = createHash('sha256').update(a, 'utf8').digest();
+  const hashB = createHash('sha256').update(b, 'utf8').digest();
+  return timingSafeEqual(hashA, hashB);
 }
 
-export async function sha256B64(text) {
-  const hashBytes = await sha256(text);
-  // Convert all Bytes into a Base64 String.
-  return btoa(String.fromCharCode(...hashBytes));
+function hash(text) {
+  if (typeof text !== 'string') throw new TypeError('Expected a string to hash.');
+  return createHash('sha256').update(text, 'utf8');
 }
 
-export async function sha256B64url(text) {
-  const hashB64 = await sha256B64(text);
-  // Convert the Base64 String into a Base64url String.
-  return encode(hashB64);
+export function sha256(text) {
+  return Array.from(hash(text).digest());
+}
+
+export function sha256Hex(text) {
+  return hash(text).digest('hex');
+}
+
+export function sha256B64(text) {
+  return hash(text).digest('base64');
+}
+
+export function sha256B64url(text) {
+  return hash(text).digest('base64url');
 }

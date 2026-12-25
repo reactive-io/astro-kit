@@ -7,7 +7,7 @@ const { sidenav, tabnav } = Astro.props;
 ---
 <main class="mb-4">
   <div class="lg:container">
-    {Astro.locals.session?.actionResult?.data?.alert?.text && <Alert action-result={Astro.locals.session.actionResult} />}
+    {Astro.locals.actionResult?.data?.alert?.text && <Alert action-result={Astro.locals.actionResult} />}
     {sidenav
       ? <div class="row">
           <div class:list={['lg:col-2', 'sm:col-3']}><Sidenav sidenav={sidenav} /></div>

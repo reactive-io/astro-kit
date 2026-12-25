@@ -9,11 +9,11 @@ export default async function sessionHandler(context, next) {
 
   if (locals.module?.authenticated ?? true) {
     try {
-      const session = await getSession(context);
-      if (!session) throw new Error();
+      const cognito = await getSession(context);
+      if (!cognito) throw new Error();
 
-      locals.session = session;
-      locals.timezone = session.claims?.zoneinfo ?? APP_DEFAULT_TIMEZONE;
+      locals.cognito = cognito;
+      locals.timezone = cognito.claims?.zoneinfo ?? APP_DEFAULT_TIMEZONE;
 
       return next();
     }

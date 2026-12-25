@@ -18,7 +18,7 @@ export function defineAction({ input = z.object(), handler }) {
 };
 
 export function getActionName(context) {
-  return context.locals.session.actionName;
+  return context.locals.actionName;
 }
 
 export function getActionData(context, handler) {
@@ -29,17 +29,17 @@ export function getActionResult(context, handler) {
   if (handler) {
     const resp = typeof handler === 'function'
       ? context.getActionResult(handler)
-      : context.locals.session.actionName === handler && context.locals.session.actionResult;
+      : context.locals.actionName === handler && context.locals.actionResult;
     if (resp) {
       const { data = {} } = resp;
-      return { result: true, name: context.locals.session.actionName, data };
+      return { result: true, name: context.locals.actionName, data };
     }
     else {
       return { result: false, data: {} };
     }
   }
   else {
-    const { actionName: name, actionResult: { data = {} } = {} } = context.locals.session;
+    const { actionName: name, actionResult: { data = {} } = {} } = context.locals;
     const result = !!name;
     return { result, name, data };
   }

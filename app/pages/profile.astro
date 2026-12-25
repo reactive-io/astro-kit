@@ -17,7 +17,7 @@ import TableData from '@kit/components/TableData.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
-const { claims = {} } = Astro.locals.session;
+const { claims = {} } = Astro.locals.cognito;
 const timezone = Astro.locals.timezone;
 
 const groups = Array.isArray(claims['cognito:groups']) ? claims['cognito:groups'] : [];
