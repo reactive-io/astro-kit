@@ -1,8 +1,8 @@
-import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { AWS_DYNAMODB_SESSION_TABLE_NAME } from 'astro:env/server';
 
-const docClient = DynamoDBDocumentClient.from(new DynamoDBClient());
+import { docClient } from './dynamodb';
+
 const DEFAULT_TTL = 60 * 60 * 24;
 
 export default function dynamodbSessionDriver({ ttl = DEFAULT_TTL } = {}) {
