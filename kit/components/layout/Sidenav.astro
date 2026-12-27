@@ -1,6 +1,5 @@
 ---
-import { htmlKey } from '../utilities';
-import { createBuildPath, isPathActive } from '../../astro/buildPath';
+import { htmlKey, createBuildPath, isPathActive } from '../utilities';
 
 import Heading from '../Heading.astro';
 
@@ -45,7 +44,7 @@ const sidenavClass = htmlKey('kit-layout-sidenav', currentPath[0]);
 </kit-layout-sidenav>
 
 <script>
-  import { isPathActive } from '../../astro/buildPath';
+  import { isPathActive } from '../utilities';
 
   document.addEventListener('astro:page-load', () => {
     const sidenav = document.querySelector('kit-layout-sidenav');

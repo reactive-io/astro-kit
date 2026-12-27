@@ -21,11 +21,11 @@ const zx = {
   timeonly({ precision, error = 'Valid time is required' } = {}) {
     return z.iso.time({ precision, error });
   },
-  zipcode({ error = 'Valid ##### zipcode is required' } = {}) {
+  zipcode({ error = 'Valid zipcode (e.g. 12345) is required' } = {}) {
     return z.string({ error }).regex(/^[0-9]{5}$/, { error });
   },
-  phone_number({ error = 'Valid ###-###-#### phone number is required' } = {}) {
-    return z.string({ error }).regex(/^[0-9]{3}-[0-9]{3}-[0-9]{4}$/, { error });
+  phone({ error = 'Valid phone number with country code (e.g. +1234567890) is required' } = {}) {
+    return z.e164({ error });
   },
   checkbox({ error } = {}) {
     let checkbox = z.union([

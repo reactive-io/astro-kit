@@ -1,13 +1,13 @@
 import { getEnvironmentKey, encryptString, decryptString } from '@astrojs/runtime/_internal/core/encryption.js';
 import { stringify, parse } from 'devalue';
 
-import { SESSION_COOKIE_NAME } from './session-config';
+import { SESSION_COOKIE_NAME } from './session-config.js';
 
 const EnvironmentKey = await getEnvironmentKey();
 
 function sessionScope(context) {
   const sessionId = context?.cookies?.get(SESSION_COOKIE_NAME)?.value;
-  if (!sessionId) throw new Error('An active session is required for secure props.');
+  if (!sessionId) throw new Error('An active session is required for secureProps.');
   return sessionId;
 }
 

@@ -35,14 +35,18 @@ test('zx date/time helpers validate formats and default timestamp', () => {
   assert.strictEqual(zx.timeonly().safeParse('25:00:00').success, false);
 });
 
-test('zx.zipcode and zx.phone_number preserve custom error messages', () => {
+test('zx.zipcode and zx.phone preserve custom error messages', () => {
   const zip = zx.zipcode({ error: 'Valid Zip Code is required' });
   assert.strictEqual(zip.parse('78701'), '78701');
   assert.strictEqual(zip.safeParse('123').error.issues[0].message, 'Valid Zip Code is required');
   assert.strictEqual(zip.safeParse(undefined).error.issues[0].message, 'Valid Zip Code is required');
 
-  const phone = zx.phone_number({ error: 'Bad phone' });
-  assert.strictEqual(phone.parse('512-555-1234'), '512-555-1234');
+  const defaultPhone = zx.phone();
+  assert.strictEqual(defaultPhone.parse('+1234567890'), '+1234567890');
+  assert.strictEqual(defaultPhone.safeParse('512-555-1234').error.issues[0].message, 'Valid phone number with country code (e.g. +1234567890) is required');
+
+  const phone = zx.phone({ error: 'Bad phone' });
+  assert.strictEqual(phone.parse('+442071838750'), '+442071838750');
   assert.strictEqual(phone.safeParse('5125551234').error.issues[0].message, 'Bad phone');
   assert.strictEqual(phone.safeParse(undefined).error.issues[0].message, 'Bad phone');
 });

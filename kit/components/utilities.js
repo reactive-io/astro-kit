@@ -51,3 +51,35 @@ export function partial(text, targetElement, targetPosition = 'innerHTML') {
     targetElement.insertAdjacentHTML(targetPosition, text);
   }
 }
+
+export function createBuildPath(base = '', params = {}) {
+  let resolvedBase = base;
+
+  for (const [key, val = ''] of Object.entries(params)) {
+    resolvedBase = resolvedBase
+      .replaceAll(`[[...${key}]]`, val)
+      .replaceAll(`[...${key}]`, val)
+      .replaceAll(`[${key}]`, val);
+  }
+
+  return function buildPath(...segments) {
+    const normalized = [resolvedBase, ...segments]
+      .filter(s => s !== undefined && s !== null && s !== false && s !== '')
+      // Trim leading and trailing slashes from each segment.
+      .map(s => String(s).replace(/^\/+|\/+$/g, ''))
+      .filter(Boolean)
+      .join('/')
+      // Collapse any duplicate internal slashes.
+      .replace(/\/+/g, '/');
+
+    return `/${normalized}`;
+  };
+}
+
+export function isPathActive(current, target) {
+  // Strip trailing slashes (preserving root '/') before comparing segments.
+  const norm = p => p.replace(/\/+$/, '') || '/';
+  const curr = norm(current);
+  const href = norm(target);
+  return curr === href || curr.startsWith(`${href}/`);
+}
