@@ -1,7 +1,7 @@
 ---
 import { stringify } from 'devalue';
 import { htmlKey } from './utilities';
-import { toSecureProps } from '../astro/secureProps';
+import { toActionProps } from '../astro/secureProps';
 
 import AlertBox from './AlertBox.astro';
 
@@ -62,12 +62,14 @@ const successCallbackArgs = successCallback
   && Astro.props['success-callback-args']
   && stringify(Astro.props['success-callback-args']);
 
-const action_params = new URLSearchParams(action.queryString);
-
-input.p = await toSecureProps(props);
+const actionParams = new URLSearchParams(action.queryString);
+const hiddenInputs = {
+  ...input,
+  _p: await toActionProps(Astro, actionParams.get('_action'), props),
+};
 
 for (const [key, value] of Object.entries(params)) {
-  action_params.set(key, value);
+  actionParams.set(key, value);
 }
 
 const inputClass = htmlKey('kit-form-input', pathname);
@@ -89,7 +91,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
   <form
     id={id}
     method={method}
-    action={`?${action_params}`}
+    action={`?${actionParams}`}
     enctype="multipart/form-data"
     class:list={[{ 'px-3': menu, 'd-inline-block': button }]}
     novalidate>
@@ -101,7 +103,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
         <AlertBox dismissible={false} type="danger" text="Your Form Has A Problem" />
       </div>
     )}
-    {Object.entries(input).map(([name, value]) => (
+    {Object.entries(hiddenInputs).map(([name, value]) => (
       Array.isArray(value)
         ? value.map(item => <input type="hidden" name={name} value={item} />)
         : <input type="hidden" name={name} value={value} />

@@ -21,7 +21,7 @@ export async function generateAuthorization({ cookies }, { expiresIn = (60 * 5) 
   const nonce = uuid();
   const exp = Date.now() + expiresIn * 1000;
 
-  const stateCookie = await toSecureProps({ state, nonce, codeVerifier, exp });
+  const stateCookie = await toSecureProps({ state, nonce, codeVerifier, exp }, 'cookie:cognito-state');
   cookies.set(STATE_COOKIE_NAME, stateCookie, cookieOptions({ path: cognitoRedirectPath, maxAge: expiresIn }));
 
   const authorizeUrl = generateAuthorizeUrl({ state, nonce, codeChallenge });
@@ -59,7 +59,7 @@ export async function authorizeSession({ url, cookies, session }) {
 
   let statePayload;
   try {
-    statePayload = await fromSecureProps(stateCookie);
+    statePayload = await fromSecureProps(stateCookie, 'cookie:cognito-state');
   }
   catch {
     throw new Error('Login page has expired, please try again.');

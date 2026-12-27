@@ -34,7 +34,7 @@ import sidenav from '../_sidenav';
     <Grid col-12>
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-partial="/examples/components/button_dialog"
+        success-partial="/examples/components/button_action"
         success-partial-target="#examples-components-remote-button-insert"
         success-partial-position="afterbegin"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
@@ -45,7 +45,7 @@ import sidenav from '../_sidenav';
 
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-dialog="/examples/components/button_dialog"
+        success-dialog="/examples/components/button_action"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         icon="window"
         text="Dialog"
@@ -112,7 +112,7 @@ import sidenav from '../_sidenav';
         icon="textarea"
         text="Partial"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
-        partial="/examples/components/button_partial"
+        partial="/examples/components/button_remote"
         partial-target="#examples-components-remote-button-insert"
         partial-position="afterbegin"
         tooltip="Appends the partial content into the page"
@@ -121,7 +121,7 @@ import sidenav from '../_sidenav';
       <ButtonRemote
         icon="window"
         text="Dialog"
-        dialog="/examples/components/button_partial"
+        dialog="/examples/components/button_remote"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         tooltip="Opens a dialog with the partial content"
       />

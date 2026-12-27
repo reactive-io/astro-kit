@@ -1,6 +1,6 @@
 ---
 import { stringify } from 'devalue';
-import { toSecureProps } from '../astro/secureProps';
+import { toSecureUrl } from '../astro/secureProps';
 
 import Icon from './Icon.astro';
 import Badge from './Badge.astro';
@@ -47,36 +47,42 @@ const partialPosition = Astro.props['partial-position'] || (partial && (partialP
 const endpointCallbackArgs = endpointCallback
   && Astro.props['endpoint-callback-args']
   && stringify(Astro.props['endpoint-callback-args']);
+
+const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promise.all([
+  toSecureUrl(Astro, partial, { props, params }),
+  toSecureUrl(Astro, dialog, { props, params }),
+  toSecureUrl(Astro, toast, { props, params }),
+  toSecureUrl(Astro, endpoint, { props, params }),
+  toSecureUrl(Astro, heartbeat, { props, params }),
+]);
 ---
 <kit-button-remote
   class="kit-button"
   data-config={JSON.stringify({
     icon,
     text,
-    params,
-    heartbeat,
+    heartbeat: heartbeatUrl,
     heartbeatTime,
     heartbeatText,
     redirect,
     reload,
-    dialog,
+    dialog: dialogUrl,
     dialogIcon,
     dialogHead,
     dialogSize,
     dialogRedirect,
-    toast,
+    toast: toastUrl,
     toastIcon,
     toastHead,
-    endpoint,
+    endpoint: endpointUrl,
     endpointCallback,
     endpointCallbackArgs,
-    partial,
+    partial: partialUrl,
     partialTarget,
     partialParent,
     partialPosition,
     removeParent,
-  })}
-  data-props={props && await toSecureProps(props)}>
+  })}>
   <button
     id={id}
     type={type}
@@ -112,33 +118,21 @@ const endpointCallbackArgs = endpointCallback
       let response;
       let responseBody;
 
-      const requestParams = new URLSearchParams();
-
-      if (this.dataset.props) {
-        requestParams.set('p', this.dataset.props);
-      }
-
-      if (config.params) {
-        for (const [key, value] of Object.entries(config.params)) {
-          requestParams.set(key, value);
-        }
-      }
-
-      const heartbeatPath = config.heartbeat;
+      const heartbeatUrl = config.heartbeat;
       const heartbeatTime = config.heartbeatTime;
 
-      const endpointPath = config.endpoint;
-      const partialPath = config.partial;
-      const dialogPath = config.dialog;
-      const toastPath = config.toast;
+      const endpointUrl = config.endpoint;
+      const partialUrl = config.partial;
+      const dialogUrl = config.dialog;
+      const toastUrl = config.toast;
 
-      const requestPath = endpointPath || dialogPath || toastPath || partialPath;
+      const requestUrl = endpointUrl || dialogUrl || toastUrl || partialUrl;
 
       const removeParent = config.removeParent;
 
-      if (heartbeatPath) {
+      if (heartbeatUrl) {
         const heartbeatPing = async () => {
-          const heartbeatResp = await fetch(`${heartbeatPath}?${requestParams}`, {
+          const heartbeatResp = await fetch(heartbeatUrl, {
             method: 'HEAD',
           });
           if (heartbeatResp.ok) {
@@ -162,8 +156,8 @@ const endpointCallbackArgs = endpointCallback
       this.button.addEventListener('click', async () => {
         this.loading();
 
-        if (requestPath) {
-          response = await fetch(`${requestPath}?${requestParams}`);
+        if (requestUrl) {
+          response = await fetch(requestUrl);
         }
         else {
           if (config.reload) {
@@ -177,7 +171,7 @@ const endpointCallbackArgs = endpointCallback
         if (response.ok) {
           responseBody = await response.text();
 
-          if (endpointPath) {
+          if (endpointUrl) {
             const responseData = parse(responseBody);
             const endpointCallback = config.endpointCallback;
 
@@ -197,7 +191,7 @@ const endpointCallbackArgs = endpointCallback
             });
           }
 
-          if (toastPath) {
+          if (toastUrl) {
             const responseData = parse(responseBody);
 
             const toastIcon = responseData.icon;
@@ -210,7 +204,7 @@ const endpointCallbackArgs = endpointCallback
             });
           }
 
-          if (partialPath) {
+          if (partialUrl) {
             const partialParent = config.partialParent;
             const partialTarget = config.partialTarget;
             const partialPosition = config.partialPosition;
@@ -224,7 +218,7 @@ const endpointCallbackArgs = endpointCallback
             partial(responseBody, (targetElement || this), (partialPosition || 'outerHTML'));
           }
 
-          if (dialogPath) {
+          if (dialogUrl) {
             const dialogSize = response.headers.get('x-dialog-size');
             const dialogIcon = response.headers.get('x-dialog-icon');
             const dialogHead = response.headers.get('x-dialog-head');

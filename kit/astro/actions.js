@@ -1,21 +1,32 @@
 export { actions, ActionError, isActionError, isInputError } from 'astro:actions';
 
+import { ActionError, defineAction as astroDefineAction } from 'astro:actions';
 import { z } from 'astro/zod';
 
-import { fromSecureProps } from './secureProps';
-import { defineAction as astroDefineAction } from 'astro:actions';
+import { fromActionProps } from './secureProps';
 
 export function defineAction({ input = z.object(), handler }) {
   return astroDefineAction({
     accept: 'form',
     input: input.extend({
-      p: z.optional(z.string().base64().transform(fromSecureProps)),
+      _p: z.string({ error: 'Your request has failed! Reload the page and try again.' }),
     }),
-    handler: function ({ p: props, ...input }, context) {
+    handler: async function ({ _p, ...input }, context) {
+      let props;
+      try {
+        props = await fromActionProps(context, context.url.searchParams.get('_action'), _p);
+      }
+      catch (error) {
+        throw new ActionError({
+          code: 'BAD_REQUEST',
+          message: error.message,
+        });
+      }
+
       return handler({ props, input }, context);
     },
   });
-};
+}
 
 export function getActionName(context) {
   return context.locals.actionName;
