@@ -3,7 +3,7 @@ import { AWS_DYNAMODB_SESSION_TABLE_NAME } from 'astro:env/server';
 
 import { docClient } from './dynamodb';
 
-const DEFAULT_TTL = 60 * 60 * 24;
+const DEFAULT_TTL = 60 * 60 * 12; // 12 hours
 
 export default function dynamodbSessionDriver({ ttl = DEFAULT_TTL } = {}) {
   return {

@@ -9,22 +9,11 @@ import {
   updateUserAttributes,
 } from '../aws/cognito';
 
-import pkg from '../../package.json' with { type: 'json' };
+import { SESSION_COOKIE_NAME, cookieOptions } from './session-config';
 import { uuid, safeEqual } from '../crypto';
 import { toSecureProps, fromSecureProps } from './secureProps';
 
 const STATE_COOKIE_NAME = `cognito-state-${cognitoClientId}`;
-const SESSION_COOKIE_NAME = `${pkg.name}-session`;
-
-function cookieOptions({ path = '/', maxAge } = {}) {
-  return {
-    sameSite: 'lax',
-    httpOnly: true,
-    secure: true,
-    path,
-    maxAge,
-  };
-}
 
 export async function generateAuthorization({ cookies }, { expiresIn = (60 * 5) } = {}) {
   const { codeVerifier, codeChallenge } = generateCodeVerifier();
@@ -82,7 +71,7 @@ export async function authorizeSession({ url, cookies, session }) {
   if (!expectedState || !safeEqual(state, expectedState)) throw new Error('Login page has expired, please try again.');
   if (!expectedNonce || !codeVerifier) throw new Error('Login page has expired, please try again.');
 
-  const { claims, idToken, accessToken, expiresIn } = await verifyAuthorizationCode({ code, codeVerifier });
+  const { claims, idToken, accessToken } = await verifyAuthorizationCode({ code, codeVerifier });
 
   if (!claims.nonce || !safeEqual(claims.nonce, expectedNonce)) {
     throw new Error('Invalid authentication response.');
@@ -92,8 +81,8 @@ export async function authorizeSession({ url, cookies, session }) {
   const csrfToken = uuid();
 
   session.destroy();
-  session.set('cognito', { idToken, accessToken }, { ttl: expiresIn });
-  session.set('astro.config', { csrfToken }, { ttl: expiresIn });
+  session.set('cognito', { idToken, accessToken });
+  session.set('astro.config', { csrfToken });
 
   return { claims, idToken, accessToken };
 }

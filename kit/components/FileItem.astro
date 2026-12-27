@@ -1,7 +1,7 @@
 ---
 import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
 
-import { headObject } from '../aws/s3';
+import { getObject } from '../aws/s3';
 
 import Icon from './Icon.astro';
 import Loader from './Loader.astro';
@@ -19,7 +19,7 @@ const {
 
 const objectKey = key || [prefix, filename].join('/');
 
-if (!item) var { item: s3item } = await headObject(bucket, objectKey, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
+if (!item) var { item: s3item } = await getObject(bucket, objectKey, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
 
 const fileItem = item || s3item;
 

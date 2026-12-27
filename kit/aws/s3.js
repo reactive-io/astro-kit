@@ -6,6 +6,8 @@ import { S3Client, ListObjectsV2Command, HeadObjectCommand, GetObjectCommand, De
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 
+const CREDENTIAL_ERROR_NAMES = new Set(['TokenProviderError', 'CredentialsProviderError', 'ExpiredTokenException', 'ExpiredToken']);
+
 export const s3Client = new S3Client();
 
 async function resolveUrls(Bucket, Key, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl } = {}) {
@@ -17,7 +19,7 @@ async function resolveUrls(Bucket, Key, { includePreviewUrl, includeDownloadUrl,
   return { previewUrl, downloadUrl, deleteUrl };
 }
 
-export async function headObject(Bucket = AWS_S3_DEFAULT_BUCKET_NAME, Key, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl } = {}) {
+export async function getObject(Bucket = AWS_S3_DEFAULT_BUCKET_NAME, Key, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl } = {}) {
   const request = formatRequest({ Bucket, Key });
   try {
     const [response, urls] = await Promise.all([
@@ -42,6 +44,7 @@ export async function headObject(Bucket = AWS_S3_DEFAULT_BUCKET_NAME, Key, { inc
     };
   }
   catch (error) {
+    if (CREDENTIAL_ERROR_NAMES.has(error?.name)) throw error;
     return { request, error };
   }
 }
@@ -83,6 +86,7 @@ export async function listObjects(Bucket = AWS_S3_DEFAULT_BUCKET_NAME, { prefix,
     };
   }
   catch (error) {
+    if (CREDENTIAL_ERROR_NAMES.has(error?.name)) throw error;
     return { request, error };
   }
 }
