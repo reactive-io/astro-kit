@@ -1,4 +1,4 @@
-import { GetCommand, PutCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, UpdateCommand, DeleteCommand } from '@aws-sdk/lib-dynamodb';
 import { AWS_DYNAMODB_SESSION_TABLE_NAME } from 'astro:env/server';
 
 import { docClient } from './dynamodb';
@@ -21,9 +21,12 @@ export default function dynamodbSessionDriver({ ttl = DEFAULT_TTL } = {}) {
     },
     async setItem(key, value) {
       const expiresAt = Math.floor(Date.now() / 1000) + ttl;
-      await docClient.send(new PutCommand({
+      await docClient.send(new UpdateCommand({
         TableName: AWS_DYNAMODB_SESSION_TABLE_NAME,
-        Item: { id: key, data: value, expiresAt },
+        Key: { id: key },
+        UpdateExpression: 'SET #data = :data, expiresAt = if_not_exists(expiresAt, :expiresAt)',
+        ExpressionAttributeNames: { '#data': 'data' },
+        ExpressionAttributeValues: { ':data': value, ':expiresAt': expiresAt },
       }));
     },
     async removeItem(key) {

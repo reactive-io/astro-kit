@@ -19,7 +19,6 @@ export function cookieOptions({ path = '/', maxAge } = {}) {
 
 export function sessionConfig({ ttl = SESSION_DEFAULT_TTL, cookieName = SESSION_COOKIE_NAME } = {}) {
   return {
-    ttl,
     driver: {
       entrypoint: new URL('../aws/dynamodb-session-driver.js', import.meta.url),
       config: { ttl },
