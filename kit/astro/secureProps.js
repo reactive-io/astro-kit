@@ -6,24 +6,25 @@ import { SESSION_COOKIE_NAME } from './session-config';
 const EnvironmentKey = await getEnvironmentKey();
 
 function sessionScope(context) {
-  return context?.cookies?.get(SESSION_COOKIE_NAME)?.value || 'anon';
+  const sessionId = context?.cookies?.get(SESSION_COOKIE_NAME)?.value;
+  if (!sessionId) throw new Error('An active session is required for secure props.');
+  return sessionId;
 }
 
-export default async function secureProps(input, { required = false } = {}) {
-  const query = input?.url.searchParams.get('_p');
-  const props = input?.props;
+export default async function secureProps(context, { required = false } = {}) {
+  const query = context.url.searchParams.get('_p');
 
-  // If a SecureProps query param is given, decrypt and verify it against this route and session.
+  // If a SecureProps query param is given, decrypt and verify it against this URL and session.
   // Else, fall back to Astro.props unless the caller requires an encrypted payload.
   if (query) {
-    return await fromSecureProps(query, `url:${input.url.pathname}:${sessionScope(input)}`);
+    return await fromSecureProps(query, `url:${context.url.pathname}:${sessionScope(context)}`);
   }
 
   if (required) {
     throw new Error('Your request has failed! Reload the page and try again.');
   }
 
-  return props;
+  return context.props ?? {};
 }
 
 export function toActionProps(context, actionName, props) {
@@ -52,13 +53,13 @@ export async function toSecureUrl(context, path, { props, params } = {}) {
   return `${url.pathname}${url.search}`;
 }
 
-export async function toSecureProps(props, context) {
-  return await encryptString(EnvironmentKey, stringify(props), context);
+export async function toSecureProps(props, additionalData) {
+  return await encryptString(EnvironmentKey, stringify(props), additionalData);
 }
 
-export async function fromSecureProps(cipherText, context) {
+export async function fromSecureProps(cipherText, additionalData) {
   try {
-    const plainText = await decryptString(EnvironmentKey, cipherText, context);
+    const plainText = await decryptString(EnvironmentKey, cipherText, additionalData);
     return parse(plainText);
   }
   catch {
