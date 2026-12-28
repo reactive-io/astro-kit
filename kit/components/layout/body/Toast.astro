@@ -26,8 +26,8 @@
       const toastElem = this.templateElem.content.firstElementChild.cloneNode(true);
 
       toastElem.querySelector('i.toast-icon').classList.add(`bi-${icon}`);
-      toastElem.querySelector('span.toast-head').innerHTML = head;
-      toastElem.querySelector('div.toast-body').innerHTML = body;
+      toastElem.querySelector('span.toast-head').textContent = head;
+      toastElem.querySelector('div.toast-body').textContent = body;
 
       this.templateCont.prepend(toastElem);
 
