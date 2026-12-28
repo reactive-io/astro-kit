@@ -7,9 +7,7 @@ import {
   AWS_COGNITO_LOGOUT_URI,
 } from 'astro:env/server';
 
-import { randomBytes } from 'node:crypto';
-
-import { sha256B64url } from '../crypto';
+import { token, sha256B64url } from '../crypto';
 
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
 
@@ -25,7 +23,7 @@ export const cognitoRedirectPath = new URL(AWS_COGNITO_REDIRECT_URI).pathname;
 const cognitoRegion = AWS_COGNITO_USER_POOL_ID.split('_')[0];
 
 export function generateCodeVerifier() {
-  const codeVerifier = randomBytes(64).toString('base64url');
+  const codeVerifier = token(64);
   const codeChallenge = sha256B64url(codeVerifier);
 
   return { codeVerifier, codeChallenge };

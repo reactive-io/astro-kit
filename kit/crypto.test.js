@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { uuid, safeEqual, sha256, sha256Hex, sha256B64, sha256B64url } from './crypto.js';
+import { uuid, token, safeEqual, sha256, sha256Hex, sha256B64, sha256B64url } from './crypto.js';
 
 test('sha256', () => {
   const actual = sha256('hello');
@@ -41,6 +41,17 @@ test('uuid', () => {
   const second = uuid();
   assert.match(first, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   assert.notStrictEqual(first, second);
+});
+
+test('token', () => {
+  const first = token();
+  const second = token();
+  assert.match(first, /^[A-Za-z0-9_-]{43}$/);
+  assert.notStrictEqual(first, second);
+  assert.match(token(64), /^[A-Za-z0-9_-]{86}$/);
+  for (const invalid of [0, -1, 1.5, '32', null, NaN]) {
+    assert.throws(() => token(invalid), RangeError);
+  }
 });
 
 test('safeEqual', () => {

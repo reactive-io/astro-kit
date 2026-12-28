@@ -1,7 +1,14 @@
-import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 
 export function uuid() {
   return randomUUID();
+}
+
+export function token(bytes = 32) {
+  if (!Number.isInteger(bytes) || bytes < 1) {
+    throw new RangeError('Expected a positive integer number of bytes.');
+  }
+  return randomBytes(bytes).toString('base64url');
 }
 
 export function safeEqual(a, b) {

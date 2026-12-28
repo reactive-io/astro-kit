@@ -10,30 +10,16 @@ import {
 } from '../aws/cognito';
 
 import { SESSION_COOKIE_NAME, cookieOptions } from './session-config';
-import { uuid, safeEqual } from '../crypto';
+import { token, safeEqual } from '../crypto';
 import { toSecureProps, fromSecureProps } from './secureProps';
 
 const STATE_COOKIE_NAME = `cognito-state-${cognitoClientId}`;
-
-export async function generateAuthorization({ cookies }, { expiresIn = (60 * 5) } = {}) {
-  const { codeVerifier, codeChallenge } = generateCodeVerifier();
-  const state = uuid();
-  const nonce = uuid();
-  const exp = Date.now() + expiresIn * 1000;
-
-  const stateCookie = await toSecureProps({ state, nonce, codeVerifier, exp }, 'cookie:cognito-state');
-  cookies.set(STATE_COOKIE_NAME, stateCookie, cookieOptions({ path: cognitoRedirectPath, maxAge: expiresIn }));
-
-  const authorizeUrl = generateAuthorizeUrl({ state, nonce, codeChallenge });
-
-  return { authorizeUrl, expiresIn };
-}
 
 export function hasSession({ cookies }) {
   return Boolean(cookies.get(SESSION_COOKIE_NAME)?.value);
 }
 
-export async function getSession({ session }) {
+export async function getCognitoSession({ session }) {
   const cognito = await session.get('cognito');
   if (!cognito?.idToken) return null;
 
@@ -45,6 +31,20 @@ export async function getSession({ session }) {
     session.destroy();
     return null;
   }
+}
+
+export async function generateAuthorization({ cookies }, { expiresIn = (60 * 5) } = {}) {
+  const { codeVerifier, codeChallenge } = generateCodeVerifier();
+  const state = token();
+  const nonce = token();
+  const exp = Date.now() + expiresIn * 1000;
+
+  const stateCookie = await toSecureProps({ state, nonce, codeVerifier, exp }, 'cookie:cognito-state');
+  cookies.set(STATE_COOKIE_NAME, stateCookie, cookieOptions({ path: cognitoRedirectPath, maxAge: expiresIn }));
+
+  const authorizeUrl = generateAuthorizeUrl({ state, nonce, codeChallenge });
+
+  return { authorizeUrl, expiresIn };
 }
 
 export async function authorizeSession({ url, cookies, session }) {
@@ -78,7 +78,7 @@ export async function authorizeSession({ url, cookies, session }) {
   }
   if (!claims.email) throw new Error('Identity token is missing the email claim.');
 
-  const csrfToken = uuid();
+  const csrfToken = token();
 
   session.destroy();
   session.set('cognito', { idToken, accessToken });
