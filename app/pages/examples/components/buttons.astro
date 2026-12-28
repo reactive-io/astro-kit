@@ -1,6 +1,8 @@
 ---
 import { actions } from 'astro:actions';
 
+import { setMessage } from '@kit/astro/message';
+
 import Grid from '@kit/components/Grid.astro';
 import Heading from '@kit/components/Heading.astro';
 
@@ -27,6 +29,16 @@ import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
 import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
+
+await setMessage(Astro, {
+  title: 'Test Message',
+  body: 'This message is coming from the Example Buttons page.',
+  link: {
+    href: '/examples/components/buttons',
+    icon: 'arrow-left-circle-fill',
+    text: 'Back to Buttons',
+  },
+});
 ---
 <Authenticated title="Examples - Components - Buttons" sidenav={sidenav}>
   <Heading title="Action Buttons" description="Buttons that call an Action via a POST with FormData." />
@@ -180,8 +192,15 @@ import sidenav from '../_sidenav';
       <ButtonLink
         href="/examples/forms/form_large"
         icon="link-45deg"
-        text="Link"
-        tooltip="Redirects the user"
+        text="Link to Page"
+        tooltip="Redirects to a page"
+      />
+
+      <ButtonLink
+        href="/message"
+        icon="link-45deg"
+        text="Link to Message"
+        tooltip="Redirects the a message"
       />
 
       <Button
