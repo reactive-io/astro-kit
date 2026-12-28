@@ -2,50 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert';
 
 import { createKey, encodeKey } from '@astrojs/runtime/_internal/core/encryption.js';
-import pkg from '../../package.json' with { type: 'json' };
 
 if (!process.env.ASTRO_KEY) {
   process.env.ASTRO_KEY = await encodeKey(await createKey());
 }
 
+const { toSecureProps } = await import('./secureProps.js');
 const {
-  setMessage,
+  toMessageUrl,
   redirectMessage,
   getMessage,
-  deleteMessage,
 } = await import('./message.js');
 
-function mockContext() {
-  const store = new Map();
-  const setCalls = [];
-  const deleteCalls = [];
-
+function mockContext(target = '/message') {
   return {
-    setCalls,
-    deleteCalls,
-    cookies: {
-      get(name) {
-        return store.has(name) ? { value: store.get(name) } : undefined;
-      },
-      set(name, value, options) {
-        store.set(name, value);
-        setCalls.push({ name, value, options });
-      },
-      delete(name, options) {
-        store.delete(name);
-        deleteCalls.push({ name, options });
-      },
-    },
-    redirect(target) {
-      return { redirect: target };
+    url: new URL(target, 'https://example.com'),
+    redirect(location) {
+      return { redirect: location };
     },
   };
 }
 
-test('setMessage and getMessage round-trip custom values and cookie options', async () => {
-  const ctx = mockContext();
-
-  await setMessage(ctx, {
+test('toMessageUrl and getMessage round-trip custom values via _p query param', async () => {
+  const messageUrl = await toMessageUrl({
     title: 'Authentication Error',
     body: 'Login page has expired.',
     link: {
@@ -55,17 +34,11 @@ test('setMessage and getMessage round-trip custom values and cookie options', as
     },
   });
 
-  assert.strictEqual(ctx.setCalls.length, 1);
-  assert.strictEqual(ctx.setCalls[0].name, `${pkg.name}-message`);
-  assert.deepStrictEqual(ctx.setCalls[0].options, {
-    sameSite: 'lax',
-    secure: true,
-    httpOnly: true,
-    path: '/message',
-    maxAge: 600,
-  });
+  const parsed = new URL(messageUrl, 'https://example.com');
+  assert.strictEqual(parsed.pathname, '/message');
+  assert.ok(parsed.searchParams.get('_p'));
 
-  const message = await getMessage(ctx);
+  const message = await getMessage(mockContext(messageUrl));
   assert.deepStrictEqual(message, {
     title: 'Authentication Error',
     body: 'Login page has expired.',
@@ -77,11 +50,9 @@ test('setMessage and getMessage round-trip custom values and cookie options', as
   });
 });
 
-test('setMessage applies defaults and preserves explicit icon: null', async () => {
-  const ctx = mockContext();
-
-  await setMessage(ctx, {});
-  assert.deepStrictEqual(await getMessage(ctx), {
+test('toMessageUrl applies defaults and preserves explicit icon: null', async () => {
+  const defaultUrl = await toMessageUrl({});
+  assert.deepStrictEqual(await getMessage(mockContext(defaultUrl)), {
     title: 'No Message',
     body: 'There is no message to display.',
     link: {
@@ -91,7 +62,7 @@ test('setMessage applies defaults and preserves explicit icon: null', async () =
     },
   });
 
-  await setMessage(ctx, {
+  const partialUrl = await toMessageUrl({
     title: 'Notice',
     body: 'Partial link test.',
     link: {
@@ -99,7 +70,7 @@ test('setMessage applies defaults and preserves explicit icon: null', async () =
       icon: null,
     },
   });
-  assert.deepStrictEqual(await getMessage(ctx), {
+  assert.deepStrictEqual(await getMessage(mockContext(partialUrl)), {
     title: 'Notice',
     body: 'Partial link test.',
     link: {
@@ -110,7 +81,7 @@ test('setMessage applies defaults and preserves explicit icon: null', async () =
   });
 });
 
-test('redirectMessage sets the cookie and redirects to /message', async () => {
+test('redirectMessage redirects to /message?_p=... and decodes back', async () => {
   const ctx = mockContext();
 
   const res = await redirectMessage(ctx, {
@@ -118,9 +89,8 @@ test('redirectMessage sets the cookie and redirects to /message', async () => {
     body: 'Your changes were saved.',
   });
 
-  assert.deepStrictEqual(res, { redirect: '/message' });
-  assert.strictEqual(ctx.setCalls.length, 1);
-  assert.deepStrictEqual(await getMessage(ctx), {
+  assert.match(res.redirect, /^\/message\?_p=.+/);
+  assert.deepStrictEqual(await getMessage(mockContext(res.redirect)), {
     title: 'Saved',
     body: 'Your changes were saved.',
     link: {
@@ -131,7 +101,7 @@ test('redirectMessage sets the cookie and redirects to /message', async () => {
   });
 });
 
-test('getMessage returns default empty message when missing, expired, or tampered', async () => {
+test('getMessage returns default empty message when _p is missing, expired, tampered, or wrong AAD', async () => {
   const expectedEmpty = {
     title: 'No Message',
     body: 'There is no message to display.',
@@ -142,36 +112,22 @@ test('getMessage returns default empty message when missing, expired, or tampere
     },
   };
 
-  // Missing cookie
-  const missingCtx = mockContext();
-  assert.deepStrictEqual(await getMessage(missingCtx), expectedEmpty);
-  assert.strictEqual(missingCtx.deleteCalls.length, 0);
+  // Missing _p
+  assert.deepStrictEqual(await getMessage(mockContext('/message')), expectedEmpty);
 
-  // Expired cookie
-  const expiredCtx = mockContext();
-  await setMessage(expiredCtx, { title: 'Old', body: 'Expired', expiresIn: -1 });
-  assert.deepStrictEqual(await getMessage(expiredCtx), expectedEmpty);
-  assert.deepStrictEqual(expiredCtx.deleteCalls, [
-    { name: `${pkg.name}-message`, options: { path: '/message' } },
-  ]);
+  // Expired _p
+  const expiredUrl = await toMessageUrl({ title: 'Old', body: 'Expired', expiresIn: -1 });
+  assert.deepStrictEqual(await getMessage(mockContext(expiredUrl)), expectedEmpty);
 
-  // Tampered cookie
-  const tamperedCtx = mockContext();
-  tamperedCtx.cookies.set(`${pkg.name}-message`, 'not-a-valid-ciphertext');
-  assert.deepStrictEqual(await getMessage(tamperedCtx), expectedEmpty);
-  assert.deepStrictEqual(tamperedCtx.deleteCalls, [
-    { name: `${pkg.name}-message`, options: { path: '/message' } },
-  ]);
-});
+  // Tampered _p
+  assert.deepStrictEqual(await getMessage(mockContext('/message?_p=not-a-valid-ciphertext')), expectedEmpty);
 
-test('deleteMessage deletes the message cookie scoped to /message', () => {
-  const ctx = mockContext();
-  ctx.cookies.set(`${pkg.name}-message`, 'value');
+  // Wrong AAD
+  const wrongAadCipher = await toSecureProps({ ...expectedEmpty, exp: Date.now() + 60_000 }, 'url:/message:other-app');
+  const wrongAadParams = new URLSearchParams({ _p: wrongAadCipher });
+  assert.deepStrictEqual(await getMessage(mockContext(`/message?${wrongAadParams}`)), expectedEmpty);
 
-  deleteMessage(ctx);
-
-  assert.strictEqual(ctx.cookies.get(`${pkg.name}-message`), undefined);
-  assert.deepStrictEqual(ctx.deleteCalls, [
-    { name: `${pkg.name}-message`, options: { path: '/message' } },
-  ]);
+  // Wrong pathname
+  const validUrl = new URL(await toMessageUrl({ title: 'Hi', body: 'Hello' }), 'https://example.com');
+  assert.deepStrictEqual(await getMessage(mockContext(`/other${validUrl.search}`)), expectedEmpty);
 });

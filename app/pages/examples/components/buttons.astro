@@ -1,7 +1,7 @@
 ---
 import { actions } from 'astro:actions';
 
-import { setMessage } from '@kit/astro/message';
+import { toMessageUrl } from '@kit/astro/message';
 
 import Grid from '@kit/components/Grid.astro';
 import Heading from '@kit/components/Heading.astro';
@@ -30,7 +30,7 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
 
-await setMessage(Astro, {
+const messageUrl = await toMessageUrl({
   title: 'Test Message',
   body: 'This message is coming from the Example Buttons page.',
   link: {
@@ -197,7 +197,7 @@ await setMessage(Astro, {
       />
 
       <ButtonLink
-        href="/message"
+        href={messageUrl}
         icon="link-45deg"
         text="Link to Message"
         tooltip="Redirects the a message"
