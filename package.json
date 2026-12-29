@@ -22,7 +22,9 @@
     "aws-jwt-verify": "^5.2.1",
     "bootstrap": "^6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
-    "date-fns": "^4.4.0"
+    "date-fns": "^4.4.0",
+    "easymde": "^2.21.0",
+    "markdown-it": "^15.2.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

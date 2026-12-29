@@ -24,9 +24,7 @@ const topnav = [
 ];
 ---
 <Html theme={Astro.locals.theme}>
-  <Head title={title} config={config}>
-    <script src="/vendor/tinymce-8.4.0/tinymce.min.js" referrerpolicy="origin" />
-  </Head>
+  <Head title={title} config={config} />
   <Body>
     <Header topnav={topnav}>
       <HeaderLogo slot="start" />

@@ -1,13 +1,39 @@
 ---
+import { actions, getActionData } from '@kit/astro/actions';
+
 import Heading from '@kit/components/Heading.astro';
+import Grid from '@kit/components/Grid.astro';
+import Card from '@kit/components/Card.astro';
+import Markdown from '@kit/components/Markdown.astro';
+import Form from '@kit/components/Form.astro';
+import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
+import FormButtonReset from '@kit/components/FormButtonReset.astro';
 import FormInputTextarea from '@kit/components/FormInputTextarea.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
+
+const imageDomains = ['lh3.googleusercontent.com'];
+
+const { additional_notes = '' } = getActionData(Astro);
+
 ---
 <Authenticated title="Examples - Forms - Richtext Form" sidenav={sidenav}>
   <Heading title="Richtext Form" description="Let users input rich text." />
 
-  <FormInputTextarea richtext name="additional_notes" description="Any notes that are important" rows="3" />
+  <Form action={actions.examples.testRichtext}>
+    <FormInputTextarea richtext label="Additional Notes" name="additional_notes" description="Any notes that are important" rows="10" value={additional_notes} image-domains={imageDomains} />
+
+    <FormButtonSubmit />
+    <FormButtonReset />
+  </Form>
+
+  {additional_notes && (
+    <Grid mt-4>
+      <Card title="Submitted Notes">
+        <Markdown text={additional_notes} image-domains={imageDomains} />
+      </Card>
+    </Grid>
+  )}
 </Authenticated>

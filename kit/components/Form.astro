@@ -394,9 +394,9 @@ const inputClass = htmlKey('kit-form-input', pathname);
             headingElem.expand();
           }
 
-          // Add issue highlight to TinyMCE Editor
+          // Add issue highlight to rich-text editor
           if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
-            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '#dc3545';
+            parentElem.querySelector('.kit-richtext')?.classList.add('is-invalid');
           }
         }
         else {
@@ -406,9 +406,9 @@ const inputClass = htmlKey('kit-form-input', pathname);
             issueField.textContent = '';
           }
 
-          // Remove issue highlight to TinyMCE Editor
+          // Remove issue highlight from rich-text editor
           if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
-            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '';
+            parentElem.querySelector('.kit-richtext')?.classList.remove('is-invalid');
           }
         }
       }

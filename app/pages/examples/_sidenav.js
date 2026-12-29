@@ -6,7 +6,7 @@ export default {
         ['Large Form', 'form_large'],
         ['Small Form', 'form_small'],
         ['Time Form', 'form_times'],
-        ['Richtext Form', 'form_richtext', { reload: true }],
+        ['Richtext Form', 'form_richtext'],
       ]],
       ['Files', 'files', [
         ['Uploads', 'uploads'],

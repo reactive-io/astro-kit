@@ -35,6 +35,18 @@ export default {
     },
   }),
 
+  testRichtext: defineAction({
+    input: z.object({
+      additional_notes: z.string({ error: 'Notes are required' }),
+    }),
+    handler: async function ({ input: { additional_notes } }) {
+      return { additional_notes, alert: {
+        type: 'success',
+        text: 'Additional Notes Submitted',
+      } };
+    },
+  }),
+
   testFormAction: defineAction({
     input: z.object({
       first_name: z.string({ error: 'First Name is required!' }),
