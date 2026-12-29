@@ -113,7 +113,9 @@ const head = [
 </Authenticated>
 
 <script>
-  astro.callbacks.add('update_callback', async function () {
+  import { callbacks } from '@kit/components/utilities';
+
+  callbacks.add('update_callback', async function () {
     alert('You must log out and log back in for the updated claims to appear in your session.');
     document.location.href = '/logout';
   });

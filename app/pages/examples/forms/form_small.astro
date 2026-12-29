@@ -147,7 +147,9 @@ import sidenav from '../_sidenav';
 </Authenticated>
 
 <script>
-  astro.callbacks.add('action_callback', async function ({ args, input, data }) {
+  import { callbacks } from '@kit/components/utilities';
+
+  callbacks.add('action_callback', async function ({ args, input, data }) {
     console.log(args, input, data);
     alert(JSON.stringify(data));
   });

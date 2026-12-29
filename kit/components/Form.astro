@@ -119,12 +119,11 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
   import { Dialog, Menu } from 'bootstrap';
 
-  import { htmlKey, partial } from './utilities';
+  import { htmlKey, partial, getAstroConfig, callbacks } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {
       super();
-      this.astroConfig = window.astro.config;
       this.config = JSON.parse(this.dataset.config);
 
       this.form = this.querySelector('form');
@@ -192,7 +191,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
-      const formCSRFToken = this.astroConfig?.csrfToken;
+      const formCSRFToken = getAstroConfig().csrfToken;
 
       const formData = new FormData(this.form);
       const formAction = this.form.getAttribute('action');
@@ -270,10 +269,11 @@ const inputClass = htmlKey('kit-form-input', pathname);
             });
           }
 
-          if (successToast) {
-            const resultText = await response.text();
-            const resultData = parse(resultText);
+          const resultData = (successToast || successCallback)
+            ? parse(await response.text())
+            : undefined;
 
+          if (successToast) {
             toast.show({
               icon: (resultData.toast?.icon || this.config.successToastIcon || 'check-circle-fill'),
               head: (resultData.toast?.head || this.config.successToastHead || 'Success: Request Complete'),
@@ -284,12 +284,16 @@ const inputClass = htmlKey('kit-form-input', pathname);
           if (successCallback) {
             const callbackArgs = this.config.successCallbackArgs && parse(this.config.successCallbackArgs);
 
-            const resultText = await response.text();
-            const resultData = parse(resultText);
-            await window.astro.callbacks.use(successCallback, {
-              partial, dialog, toast,
-              args: callbackArgs, input: formData, data: resultData,
-            });
+            try {
+              await callbacks.use(successCallback, {
+                partial, dialog, toast,
+                args: callbackArgs, input: formData, data: resultData,
+              });
+            }
+            catch (error) {
+              if (document.contains(this)) this.formButtonSubmit.enable();
+              throw error;
+            }
           }
 
           if (successRemoveParent) {

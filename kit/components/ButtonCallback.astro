@@ -40,7 +40,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
 
 <script>
   import { parse } from 'devalue';
-  import { partial } from './utilities';
+  import { partial, callbacks } from './utilities';
 
   customElements.define('kit-button-callback', class KitButtonCallback extends HTMLElement {
     enable() {
@@ -86,9 +86,15 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         const icon = config.icon;
         const text = config.text;
 
-        await window.astro.callbacks.use(config.callback, {
-          icon, text, partial, dialog, toast, props,
-        });
+        try {
+          await callbacks.use(config.callback, {
+            icon, text, partial, dialog, toast, props,
+          });
+        }
+        catch (error) {
+          if (document.contains(this)) this.enable();
+          throw error;
+        }
 
         if (removeParent) {
           removeParentElement.remove();

@@ -370,17 +370,19 @@ const messageUrl = await toMessageUrl({
 </Authenticated>
 
 <script>
-  astro.callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
+  import { callbacks } from '@kit/components/utilities';
+
+  callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
     console.log(input, data, toast, dialog);
     alert(JSON.stringify(data));
   });
 
-  astro.callbacks.add('endpoint_callback', async function ({ args, data }) {
+  callbacks.add('endpoint_callback', async function ({ args, data }) {
     console.log(args, data);
     alert(JSON.stringify(data));
   });
 
-  astro.callbacks.add('button_callback', async function ({ toast, icon, props }) {
+  callbacks.add('button_callback', async function ({ toast, icon, props }) {
     await new Promise(r => setTimeout(r, 1000));
 
     toast.show({

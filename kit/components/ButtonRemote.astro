@@ -100,7 +100,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
   import { navigate } from 'astro:transitions/client';
 
   import { parse } from 'devalue';
-  import { partial } from './utilities';
+  import { partial, callbacks } from './utilities';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
     constructor() {
@@ -180,15 +180,21 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
             const icon = config.icon;
             const text = config.text;
 
-            await window.astro.callbacks.use(endpointCallback, {
-              icon,
-              text,
-              partial,
-              dialog,
-              toast,
-              args: callbackArgs,
-              data: responseData,
-            });
+            try {
+              await callbacks.use(endpointCallback, {
+                icon,
+                text,
+                partial,
+                dialog,
+                toast,
+                args: callbackArgs,
+                data: responseData,
+              });
+            }
+            catch (error) {
+              if (document.contains(this)) this.enable();
+              throw error;
+            }
           }
 
           if (toastUrl) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { htmlKey, byteSize, createBuildPath, isPathActive } from './utilities.js';
+import { htmlKey, byteSize, createBuildPath, isPathActive, callbacks } from './utilities.js';
 
 test('htmlKey converts paths, camelCase, digits, and acronyms to kebab-case', () => {
   assert.strictEqual(htmlKey('kit-form-input', '/examples/forms/form_large'), 'kit-form-input-examples-forms-form-large');
@@ -53,4 +53,21 @@ test('isPathActive matches exact and nested paths without false prefixes', () =>
   assert.strictEqual(isPathActive('/examples/forms-extra', '/examples/forms'), false);
   assert.strictEqual(isPathActive('/', '/'), true);
   assert.strictEqual(isPathActive('/home', '/'), false);
+});
+
+test('callbacks registers, isolates by path, and invokes handlers', () => {
+  const fnA = args => `A:${args.value}`;
+  const fnB = args => `B:${args.value}`;
+
+  callbacks.add('save', fnA, '/page-a');
+  callbacks.add('save', fnB, '/page-b');
+
+  assert.strictEqual(callbacks.get('save', '/page-a'), fnA);
+  assert.strictEqual(callbacks.get('save', '/page-b'), fnB);
+  assert.strictEqual(callbacks.get('save', '/page-c'), undefined);
+
+  assert.strictEqual(callbacks.use('save', { value: 1 }, '/page-a'), 'A:1');
+  assert.strictEqual(callbacks.use('save', { value: 2 }, '/page-b'), 'B:2');
+  assert.strictEqual(callbacks.use('missing', {}, '/page-a'), undefined);
+  assert.throws(() => callbacks.add('invalid', 'not-a-function', '/page-a'), TypeError);
 });

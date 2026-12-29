@@ -83,3 +83,39 @@ export function isPathActive(current, target) {
   const href = norm(target);
   return curr === href || curr.startsWith(`${href}/`);
 }
+
+export function getAstroConfig() {
+  const content = document.querySelector('meta[name="astro-config"]')?.content;
+  return content ? JSON.parse(content) : {};
+}
+
+function getRoutePattern() {
+  return document.querySelector('meta[name="astro-route"]')?.content || window.location.pathname;
+}
+
+const callbackRegistry = new Map();
+
+export const callbacks = {
+  add(name, callback, route = getRoutePattern()) {
+    if (typeof callback !== 'function') {
+      throw new TypeError(`Expected callback "${name}" to be a function.`);
+    }
+    let routeCallbacks = callbackRegistry.get(route);
+    if (!routeCallbacks) {
+      routeCallbacks = new Map();
+      callbackRegistry.set(route, routeCallbacks);
+    }
+    routeCallbacks.set(name, callback);
+  },
+  get(name, route = getRoutePattern()) {
+    return callbackRegistry.get(route)?.get(name);
+  },
+  use(name, args = {}, route = getRoutePattern()) {
+    const callback = this.get(name, route);
+    if (!callback) {
+      console.warn(`Callback "${name}" not found for route "${route}".`);
+      return undefined;
+    }
+    return callback(args);
+  },
+};
