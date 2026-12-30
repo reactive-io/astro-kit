@@ -37,8 +37,8 @@ const downloadUrl = await fileItem.downloadUrl;
       <Loader hidden />
       <Icon color="inverse" name="trash3-fill" />
     </button>}
-    {previewUrl && <a href={previewUrl} target="_blank" class:list={['btn-outline', 'theme-secondary', 'input-group-btn']} data-bs-tooltip="Preview" onclick="this.blur()"><Icon color="inverse" name="eye-fill" /></a>}
-    {downloadUrl && <a href={downloadUrl} class:list={['btn-outline', 'theme-secondary', 'input-group-btn']} data-bs-tooltip="Download" onclick="this.blur()"><Icon color="inverse" name="cloud-arrow-down-fill" /></a>}
+    {previewUrl && <a href={previewUrl} target="_blank" class:list={['btn-outline', 'theme-secondary', 'input-group-btn']} data-bs-tooltip="Preview"><Icon color="inverse" name="eye-fill" /></a>}
+    {downloadUrl && <a href={downloadUrl} class:list={['btn-outline', 'theme-secondary', 'input-group-btn']} data-bs-tooltip="Download"><Icon color="inverse" name="cloud-arrow-down-fill" /></a>}
     <input
       readonly
       type="text"

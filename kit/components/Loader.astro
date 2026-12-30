@@ -2,7 +2,7 @@
 const { hidden, size } = Astro.props;
 
 ---
-<kit-loader class:list={{ 'd-none': hidden }} style={{ lineHeight: '0' }}>
+<kit-loader class:list={{ 'd-none': hidden }}>
   <div class:list={['spinner-border', {
     [`spinner-${size}`]: size,
     'd-none': hidden,
@@ -28,3 +28,9 @@ const { hidden, size } = Astro.props;
     }
   });
 </script>
+
+<style>
+  kit-loader {
+    line-height: 0;
+  }
+</style>

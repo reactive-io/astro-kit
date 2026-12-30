@@ -31,3 +31,30 @@ const statusColor = color || statusType.color;
   'ms-1': Astro.props['margin-start'],
   'me-1': Astro.props['margin-end'],
 }]}>{statusIcon ? <Icon name={statusIcon} margin-end /> : <Loader size="sm" margin-end />}{statusText || 'Status'}</span>
+
+<style>
+  .status.status-primary {
+    color: var(--primary-fg);
+  }
+  .status.status-accent {
+    color: var(--accent-fg);
+  }
+  .status.status-info {
+    color: var(--info-fg);
+  }
+  .status.status-success {
+    color: var(--success-fg);
+  }
+  .status.status-warning {
+    color: var(--warning-fg);
+  }
+  .status.status-danger {
+    color: var(--danger-fg);
+  }
+  .status.status-light {
+    color: var(--secondary-fg);
+  }
+  .status.status-dark {
+    color: var(--inverse-fg);
+  }
+</style>

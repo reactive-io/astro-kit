@@ -26,6 +26,6 @@ const inputId = htmlKey(inputField, htmlId());
   type={type}
   class:list={['form-control', 'kit-form-input', inputClass]}
   list={(options || endpoint) && `${inputId}-options`}
-  onfocus={selectall && 'this.select()'}
+  data-selectall={selectall ? '' : undefined}
   placeholder={placeholder}
   inputmode={inputmode} />

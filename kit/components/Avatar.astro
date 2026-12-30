@@ -9,6 +9,6 @@ const { picture, text, size, color, status, alt = 'avatar', 'grayed-out': grayed
   {(picture || !text) && <img src={picture || Placeholder.src}
     class:list={['avatar-img', {'grayed-out': grayedOut }]}
     alt={alt}
-    onerror={`this.src="${Placeholder.src}"`} />}
+    data-fallback-src={Placeholder.src} />}
   {status && <span class:list={['avatar-status', `status-${status}`]} role="img" aria-label={status} />}
 </span>

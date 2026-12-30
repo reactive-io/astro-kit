@@ -20,7 +20,7 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
         <button type="button" class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}><Icon color="inverse" name="dash-circle-fill" /></button>
         <slot />
       </div>
-      <div class="invalid-feedback" style={{ whiteSpace: 'pre' }} />
+      <div class="invalid-feedback" />
     </div>
   </div>
 </kit-form-input-list>
@@ -68,6 +68,10 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
 
         if (inputItem.dataset.endpoint) {
           inputItem.addEventListener('input', event => this.fieldEndpointLookup(event, inputItem));
+        }
+
+        if (inputItem.hasAttribute('data-selectall')) {
+          inputItem.addEventListener('focus', () => inputItem.select());
         }
 
         if (initialValue) {
@@ -134,3 +138,9 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
     }
   });
 </script>
+
+<style>
+  .invalid-feedback {
+    white-space: pre;
+  }
+</style>

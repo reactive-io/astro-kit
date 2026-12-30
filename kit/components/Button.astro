@@ -20,8 +20,7 @@ const {
   type={type}
   class:list={['kit-button', 'btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
   disabled={disabled}
-  data-bs-tooltip={tooltip}
-  onclick={tooltip && 'this.blur()'}>
+  data-bs-tooltip={tooltip}>
   {icon && <Icon name={icon} />}
   {text}
   {badgeText != null && <Badge text={badgeText} color={badgeColor} />}

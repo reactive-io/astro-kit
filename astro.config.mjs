@@ -18,6 +18,9 @@ export default defineConfig({
   srcDir: './app',
   publicDir: './web',
   trailingSlash: 'never',
+  build: {
+    inlineStylesheets: 'never',
+  },
   // For a Server-Side-Rendered application, prefetch requires HTTP Caching to be configured.
   // For dynamic applications with private data, this is both complicated and unneccessary.
   // Learn more by reading: https://docs.astro.build/en/guides/prefetch/#recommendations
@@ -31,6 +34,8 @@ export default defineConfig({
     schema: {
       APP_NAME: envField.string({ context: 'server', access: 'public' }),
       APP_DEFAULT_TIMEZONE: envField.string({ context: 'server', access: 'public' }),
+
+      AWS_REGION: envField.string({ context: 'server', access: 'public' }),
 
       AWS_COGNITO_DOMAIN: envField.string({ context: 'server', access: 'public' }),
       AWS_COGNITO_USER_POOL_ID: envField.string({ context: 'server', access: 'public' }),

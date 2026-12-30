@@ -10,7 +10,7 @@ const headingId = htmlKey(Astro.url.pathname, title);
 const collapse = Astro.slots.has('default') ? true : undefined;
 ---
 <kit-heading>
-  <div class:list={['heading', 'border-bottom', 'd-flex', 'align-items-end', 'pb-1', { 'mb-2': !sidenav, 'mb-1': sidenav }]} style={{ minHeight: '2.75rem' }}>
+  <div class:list={['heading', 'border-bottom', 'd-flex', 'align-items-end', 'pb-1', { 'mb-2': !sidenav, 'mb-1': sidenav }]}>
     <div>
       <a
         class:list={['fg-body', 'text-decoration-none']}
@@ -20,8 +20,7 @@ const collapse = Astro.slots.has('default') ? true : undefined;
         href={collapse && `#heading-content-${headingId}`}>
         <h4
           id={`heading-title-${headingId}`}
-          class:list={['heading-title', 'me-1']}
-          style={{ display: 'inline' }}>{icon && <Icon name={icon} margin-end />}{title}</h4></a>
+          class:list={['heading-title', 'd-inline', 'me-1']}>{icon && <Icon name={icon} margin-end />}{title}</h4></a>
       {Astro.slots.has('description')
         ? <span class="form-text"><slot name="description" /></span>
         : <span class="form-text">{description}</span>
@@ -53,3 +52,30 @@ const collapse = Astro.slots.has('default') ? true : undefined;
     }
   });
 </script>
+
+<style>
+  div.heading {
+    min-height: 2.75rem;
+  }
+
+  div.heading a[data-bs-toggle]:hover h4 {
+    color: color-mix(in srgb, currentColor 70%, transparent);
+  }
+
+  div.heading a[data-bs-toggle]::before {
+    padding-right: 0.3rem;
+    display: inline-block;
+    position: relative;
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
+    transition: transform .35s ease;
+    transform-origin: .5em 50%;
+  }
+
+  :global([data-bs-theme="dark"]) div.heading a[data-bs-toggle]::before {
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%28255,255,255,.5%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
+  }
+
+  div.heading a[data-bs-toggle][aria-expanded="true"]::before {
+    transform: rotate(90deg);
+  }
+</style>

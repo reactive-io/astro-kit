@@ -9,3 +9,26 @@ import Toast from './body/Toast.astro';
   <Toast />
   <Dialog />
 </body>
+
+<script>
+  function applyFallback(img) {
+    const fallback = img.dataset.fallbackSrc;
+    if (!fallback || img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = 'true';
+    img.src = fallback;
+  }
+
+  // Capture phase catches non-bubbling image error events.
+  document.addEventListener('error', (event) => {
+    if (event.target instanceof HTMLImageElement && event.target.dataset.fallbackSrc) {
+      applyFallback(event.target);
+    }
+  }, true);
+
+  // Catch images that already failed before this module ran or after View Transition swaps.
+  document.addEventListener('astro:page-load', () => {
+    for (const img of document.querySelectorAll('img[data-fallback-src]')) {
+      if (img.complete && img.naturalWidth === 0) applyFallback(img);
+    }
+  });
+</script>

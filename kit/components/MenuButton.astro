@@ -30,9 +30,14 @@ const {
   </button>
   {Astro.slots.has('default') && (
     <div
-      class:list={['menu', { 'py-3': form }]}
-      style={form && { width: '22rem' }}>
+      class:list={['menu', { 'py-3': form, 'menu-form': form }]}>
       <slot />
     </div>
   )}
 </ButtonGroup>
+
+<style>
+  .menu-form {
+    width: 22rem;
+  }
+</style>

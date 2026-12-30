@@ -31,4 +31,11 @@ const targetId = id ?? htmlId();
   <slot />
   <slot name="footer" slot="footer" />
 </Dialog>
-{groupEnd && <div class=`btn-subtle theme-${color}` style={{ cursor: 'default', padding: '0px', paddingRight: '5px' }} />}
+{groupEnd && <div class:list={['btn-subtle', `theme-${color}`, 'group-end']} />}
+
+<style>
+  .group-end {
+    cursor: default;
+    padding: 0 5px 0 0;
+  }
+</style>

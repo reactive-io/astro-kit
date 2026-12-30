@@ -4,7 +4,7 @@ import Loader from './Loader.astro';
 
 const { color = 'secondary', icon, text, loading } = Astro.props;
 ---
-<span style={{ verticalAlign: 'middle' }} class:list={['badge', 'badge-subtle', `theme-${color}`, {
+<span class:list={['badge', 'badge-subtle', 'align-middle', `theme-${color}`, {
   'ms-1': Astro.props['margin-start'],
   'me-1': Astro.props['margin-end'],
 }]}>{icon && !loading && <Icon name={icon} />}{loading && <Loader />}{text}</span>

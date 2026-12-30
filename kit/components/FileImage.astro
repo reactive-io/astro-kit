@@ -17,8 +17,13 @@ const imgWidth = (width || size) && `${width || size}px`;
 ---
 <img
   src={objectSrc}
-  class:list={[{ 'rounded-circle': circle, 'grayed-out': grayedOut }]}
-  style={{ border: border }}
+  class:list={[{ 'rounded-circle': circle, 'grayed-out': grayedOut, 'file-image-border': border }]}
   height={imgHeight}
   width={imgWidth}
-  onerror={`this.src="${Placeholder.src}"`}/>
+  data-fallback-src={Placeholder.src} />
+
+<style>
+  .file-image-border {
+    border: 2px solid var(--border-color);
+  }
+</style>

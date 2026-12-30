@@ -131,3 +131,110 @@ const inputId = htmlKey(inputKey, htmlId());
     }
   });
 </script>
+
+<style lang="scss" is:global>
+  .kit-richtext {
+    .EasyMDEContainer {
+      .editor-toolbar {
+        border-color: var(--border-color);
+        background-color: var(--bg-1);
+
+        button {
+          margin: 0 2px;
+          color: var(--fg-1);
+          border-color: transparent;
+
+          &:hover,
+          &.active {
+            border-color: transparent;
+          }
+
+          &:hover {
+            background-color: var(--bg-2);
+          }
+
+          &.active {
+            background-color: var(--primary-bg-subtle);
+            color: var(--primary-fg);
+          }
+        }
+
+        i.separator {
+          border-left-color: var(--border-color);
+          border-right-color: transparent;
+        }
+
+        &.fullscreen {
+          background-color: var(--bg-1);
+          border-bottom: 1px solid var(--border-color);
+          z-index: 1051;
+
+          &::before,
+          &::after {
+            display: none;
+          }
+        }
+      }
+
+      .CodeMirror {
+        border-color: var(--border-color);
+        background-color: var(--btn-input-bg);
+        color: var(--btn-input-fg);
+
+        .CodeMirror-cursor {
+          border-left-color: var(--btn-input-fg);
+        }
+
+        .CodeMirror-selected {
+          background: var(--primary-bg-subtle);
+        }
+
+        &.CodeMirror-fullscreen {
+          background-color: var(--btn-input-bg);
+          z-index: 1050;
+        }
+      }
+
+      .editor-preview,
+      .editor-preview-side {
+        background-color: var(--btn-input-bg);
+        color: var(--btn-input-fg);
+        border-color: var(--border-color);
+
+        img {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+
+      .editor-preview-side {
+        z-index: 1051;
+      }
+
+      &.sided--no-fullscreen {
+        .CodeMirror-sided,
+        .editor-preview-active-side {
+          flex: 0 0 50%;
+          min-width: 0;
+        }
+      }
+    }
+
+    &.is-invalid {
+      .editor-toolbar,
+      .CodeMirror,
+      .editor-preview-side {
+        border-color: var(--danger-base);
+      }
+
+      ~ .invalid-feedback {
+        display: block;
+      }
+    }
+
+    &.kit-richtext-disabled .CodeMirror {
+      background-color: var(--bg-2);
+      opacity: 0.75;
+    }
+  }
+</style>

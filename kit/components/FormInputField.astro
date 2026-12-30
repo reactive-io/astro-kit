@@ -77,7 +77,7 @@ const inputId = htmlKey(inputKey, htmlId());
       value={value}
       placeholder={placeholder}
       inputmode={inputmode}
-      onfocus={selectall && 'this.select()'}
+      data-selectall={selectall ? '' : undefined}
       list={(options || endpoint) && `${inputId}-options`} />
     {append && (<span class="input-group-text">{append}</span>)}
     {redirect && (
@@ -125,6 +125,10 @@ const inputId = htmlKey(inputKey, htmlId());
       const redirectPopup = config.redirectPopup;
       const redirectHref = config.redirect;
       const endpointHref = config.endpoint;
+
+      if (input.hasAttribute('data-selectall')) {
+        input.addEventListener('focus', () => input.select());
+      }
 
       if (clipboardButton) {
         clipboardButton.addEventListener('click', () => {

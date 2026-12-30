@@ -1,6 +1,6 @@
 <kit-layout-header-progress transition:persist>
-  <div class="progress" role="progressbar" style={{ height: '4px', borderRadius: '0px' }}>
-    <div class="progress-bar theme-primary" style={{ width: '100%' }} />
+  <div class="progress" role="progressbar">
+    <div class="progress-bar theme-primary" />
   </div>
 </kit-layout-header-progress>
 
@@ -50,3 +50,14 @@
     kitLayoutBodyProgress.progress = 100;
   });
 </script>
+
+<style>
+  .progress {
+    height: 4px;
+    border-radius: 0;
+  }
+
+  .progress-bar {
+    width: 100%;
+  }
+</style>

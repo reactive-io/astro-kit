@@ -5,10 +5,10 @@ const { tabnav: { base, paths } } = Astro.props;
 
 const buildPath = createBuildPath(base, Astro.params);
 ---
-<ul class:list={['mb-2', 'nav', 'nav-tabs', 'd-flex', 'align-items-end']} style={{ minHeight: '2.75rem' }}>
+<ul class:list={['kit-tabnav', 'mb-2', 'nav', 'nav-tabs', 'd-flex', 'align-items-end']}>
   {paths.map(([name, href = '', { reload } = {}]) => (
     <li class="nav-item">
-      <a onclick="event.target.classList.remove('fg-secondary'); event.target.classList.add('fg-body');"
+      <a
         href={buildPath(href)}
         data-astro-prefetch={reload && 'false'}
         data-astro-reload={reload}
@@ -20,3 +20,18 @@ const buildPath = createBuildPath(base, Astro.params);
     </li>
   ))}
 </ul>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest?.('ul.kit-tabnav a.nav-link');
+    if (!link) return;
+    link.classList.remove('fg-secondary');
+    link.classList.add('fg-body');
+  });
+</script>
+
+<style>
+  ul.kit-tabnav {
+    min-height: 2.75rem;
+  }
+</style>

@@ -4,6 +4,7 @@ import MenuLink from '@kit/components/MenuLink.astro';
 import MenuHeading from '@kit/components/MenuHeading.astro';
 import MenuDivider from '@kit/components/MenuDivider.astro';
 
+import Icon from '@kit/components/Icon.astro';
 import Avatar from '@kit/components/Avatar.astro';
 
 const { user } = Astro.props;
@@ -16,6 +17,18 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <MenuHeading text={`${user.given_name} ${user.family_name}`} />
   <MenuDivider />
   <MenuLink href="/profile" icon="person" text="Profile" />
-  <MenuLink href={`javascript:document.cookie='bs-theme=${nextTheme}; path=/; max-age=31536000; SameSite=Lax';location.reload();`} icon="brightness-low" text="Toggle Theme" />
+  <button type="button" class="menu-item" data-theme-toggle={nextTheme}>
+    <Icon name="brightness-low" />Toggle Theme
+  </button>
   <MenuLink href="/logout" icon="box-arrow-left" text="Logout" reload />
 </MenuToggle>
+
+<script>
+  document.addEventListener('click', (event) => {
+    const toggle = event.target.closest?.('[data-theme-toggle]');
+    if (!toggle) return;
+    const theme = toggle.dataset.themeToggle === 'dark' ? 'dark' : 'light';
+    document.cookie = `bs-theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+    location.reload();
+  });
+</script>

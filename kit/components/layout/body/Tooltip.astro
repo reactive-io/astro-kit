@@ -21,4 +21,9 @@
     }
     tooltipElems.clear();
   });
+
+  // Blur tooltip triggers on click so tooltips do not stay stuck open.
+  document.addEventListener('click', (event) => {
+    event.target.closest?.('a[data-bs-tooltip], button[data-bs-tooltip]')?.blur();
+  });
 </script>

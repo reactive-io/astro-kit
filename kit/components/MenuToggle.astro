@@ -3,7 +3,13 @@ import Icon from './Icon.astro';
 
 const { text, icon, 'align-end': alignEnd } = Astro.props;
 ---
-<span class:list={['d-inline-block']} style={{ cursor: 'pointer' }} data-bs-toggle="menu" data-bs-placement={alignEnd && 'bottom-end'}>{text}{icon ? <Icon name={icon} size="x-large" /> : <slot name="toggle" />}</span>
+<span class:list={['d-inline-block', 'menu-toggle']} data-bs-toggle="menu" data-bs-placement={alignEnd && 'bottom-end'}>{text}{icon ? <Icon name={icon} size="xl" /> : <slot name="toggle" />}</span>
 <div class:list={['menu']}>
   <slot />
 </div>
+
+<style>
+  .menu-toggle {
+    cursor: pointer;
+  }
+</style>

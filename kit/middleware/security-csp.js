@@ -1,0 +1,59 @@
+export default function createSecurityCspHandler({
+  scriptSrc = [],
+  styleSrc = [],
+  imgSrc = [],
+  fontSrc = [],
+  connectSrc = [],
+  formAction = [],
+  frameSrc = [],
+  reportOnly = false,
+  isDev = import.meta.env?.DEV ?? false,
+} = {}) {
+  const directives = [
+    'default-src \'self\'',
+    'base-uri \'self\'',
+    'object-src \'none\'',
+    'frame-ancestors \'none\'',
+    `frame-src ${frameSrc.length ? frameSrc.join(' ') : '\'none\''}`,
+    `form-action ${['\'self\'', ...formAction].join(' ')}`,
+    `script-src ${['\'self\'', ...(isDev ? ['\'unsafe-inline\''] : []), ...scriptSrc].join(' ')}`,
+    `style-src ${['\'self\'', ...(isDev ? ['\'unsafe-inline\''] : []), ...styleSrc].join(' ')}`,
+    `img-src ${['\'self\'', 'data:', ...imgSrc].join(' ')}`,
+    `font-src ${['\'self\'', 'data:', ...fontSrc].join(' ')}`,
+    `connect-src ${['\'self\'', ...connectSrc, ...(isDev ? ['ws:', 'wss:'] : [])].join(' ')}`,
+  ];
+
+  const cspHeader = reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+  const cspValue = directives.join('; ');
+
+  const securityHeaders = {
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    [cspHeader]: cspValue,
+  };
+
+  return async function securityCspHandler(_context, next) {
+    const response = await next();
+
+    try {
+      for (const [name, value] of Object.entries(securityHeaders)) {
+        response.headers.set(name, value);
+      }
+      return response;
+    }
+    catch {
+      // Response.redirect() returns immutable headers; clone with mutable Headers so redirects are covered too.
+      const headers = new Headers(response.headers);
+      for (const [name, value] of Object.entries(securityHeaders)) {
+        headers.set(name, value);
+      }
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+  };
+}
