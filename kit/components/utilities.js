@@ -99,7 +99,6 @@ const BLOCKED_TAGS = new Set([
   'META',
   'LINK',
   'STYLE',
-  'TEMPLATE',
 ]);
 
 const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
@@ -125,7 +124,7 @@ function scrubElementTree(root) {
     }
     for (const attr of Array.from(el.attributes)) {
       const name = attr.name.toLowerCase();
-      if (name.startsWith('on') || name === 'style') {
+      if (name.startsWith('on') || name === 'style' || name.startsWith('shadowroot')) {
         el.removeAttribute(attr.name);
         continue;
       }
@@ -136,6 +135,9 @@ function scrubElementTree(root) {
           el.removeAttribute(attr.name);
         }
       }
+    }
+    if (el.tagName === 'TEMPLATE' && el.content) {
+      scrubElementTree(el.content);
     }
   }
   return moduleScripts;

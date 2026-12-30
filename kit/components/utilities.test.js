@@ -227,7 +227,33 @@ test('partial handles text modes, validates positions, and scrubs unsafe DOM nod
       action: 'https://example.com/save',
       formaction: 'javascript:void(0)',
     });
-    lastElements = [scriptEl, moduleScriptEl, iframeEl, styleEl, linkEl, safeMailEl, imgEl, badSvgImg, formEl];
+    const innerInputEl = makeElement('INPUT', { 'data-name': 'item' });
+    const innerScriptEl = makeElement('SCRIPT');
+    const innerModuleScriptEl = makeElement('SCRIPT', {
+      type: 'module',
+      src: '/_astro/InsideTemplate.js',
+    });
+    const innerLinkEl = makeElement('A', {
+      href: 'javascript:alert(1)',
+      onclick: 'alert(1)',
+    });
+    const innerElements = [innerInputEl, innerScriptEl, innerModuleScriptEl, innerLinkEl];
+    const nestedTemplateEl = {
+      ...makeElement('TEMPLATE', {
+        class: 'kit-form-input-list-template',
+        shadowrootmode: 'open',
+        onclick: 'alert(1)',
+      }),
+      content: {
+        querySelectorAll() {
+          return innerElements;
+        },
+        contains(el) {
+          return !el.removed;
+        },
+      },
+    };
+    lastElements = [scriptEl, moduleScriptEl, iframeEl, styleEl, linkEl, safeMailEl, imgEl, badSvgImg, formEl, nestedTemplateEl];
 
     const calls = [];
     const target = {
@@ -262,6 +288,16 @@ test('partial handles text modes, validates positions, and scrubs unsafe DOM nod
     assert.strictEqual(badSvgImg.getAttribute('src'), undefined);
     assert.strictEqual(formEl.getAttribute('action'), 'https://example.com/save');
     assert.strictEqual(formEl.getAttribute('formaction'), undefined);
+    assert.strictEqual(nestedTemplateEl.removed, false);
+    assert.strictEqual(nestedTemplateEl.getAttribute('class'), 'kit-form-input-list-template');
+    assert.strictEqual(nestedTemplateEl.getAttribute('shadowrootmode'), undefined);
+    assert.strictEqual(nestedTemplateEl.getAttribute('onclick'), undefined);
+    assert.strictEqual(innerInputEl.removed, false);
+    assert.strictEqual(innerInputEl.getAttribute('data-name'), 'item');
+    assert.strictEqual(innerScriptEl.removed, true);
+    assert.strictEqual(innerModuleScriptEl.removed, true);
+    assert.strictEqual(innerLinkEl.getAttribute('href'), undefined);
+    assert.strictEqual(innerLinkEl.getAttribute('onclick'), undefined);
 
     lastElements = [];
     partial('<p>1</p>', target, 'replace');
