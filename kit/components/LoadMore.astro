@@ -40,7 +40,7 @@ else {
           icon={buttonLoadIcon}
           partial={partial}
           partial-parent="div.load-more-wrapper"
-          partial-position={partialReplace ? 'innerHTML' : 'beforeend'}
+          partial-position={partialReplace ? 'insert' : 'append'}
           remove-parent={!partialReplace && 'div.load-more-footer'}
           props={more}
         />

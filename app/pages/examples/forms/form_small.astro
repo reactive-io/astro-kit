@@ -92,8 +92,8 @@ import sidenav from '../_sidenav';
         action={actions.examples.testFormAction}
         success-partial="/examples/forms/form_partial"
         success-partial-target="#examples-form-small-append-result"
-        success-partial-position="afterbegin"
-        props={{ method: 'position', type: 'info' }}
+        success-partial-position="append"
+        props={{ method: 'append', type: 'info' }}
         error-toast>
         <FormInputField label="First Name" name="first_name" required />
         <FormInputField label="Last Name" name="last_name" required />

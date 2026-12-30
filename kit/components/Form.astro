@@ -47,15 +47,15 @@ const errorToast = button || menu || Astro.props['error-toast'];
 
 // If partial is given then:
 //   If success-partial-target and success-partial-position are both given then use the position value.
-//   If success-partial-target is given but success-partial-position is `undefined` position = 'innerHTML'
-//   If success-partial-target and success-partial-position are both `undefined` position = 'outerHTML'
-// If position is provided, see insertAdjacentHTML Documentation: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
+//   If success-partial-target is given but success-partial-position is `undefined` position = 'insert'
+//   If success-partial-target and success-partial-position are both `undefined` position = 'replace'
+// Position values: 'insert', 'replace', 'before', 'prepend', 'append', 'after', 'text' (see utilities.js partial()).
 const successPartialPosition = successPartial
   ? successPartialTarget || Astro.props['success-partial-position']
     ? Astro.props['success-partial-position']
     : successPartialParent || successPartialTarget
-      ? 'innerHTML' // Insert the partial into the target element.
-      : 'outerHTML' // Replace the Form with the partial response.
+      ? 'insert' // Insert the partial into the target element.
+      : 'replace' // Replace the Form with the partial response.
   : undefined;
 
 const successCallbackArgs = successCallback
@@ -119,7 +119,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
   import { Dialog, Menu } from 'bootstrap';
 
-  import { htmlKey, partial, getAstroConfig, callbacks } from './utilities';
+  import { htmlKey, isSafeUrl, partial, getAstroConfig, callbacks } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {
@@ -227,7 +227,10 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
       if (response.ok) {
         if (successReload || responseRedirect || successRedirect || successRefresh) {
-          const redirect = responseRedirect || successRedirect || location;
+          const rawRedirect = responseRedirect || successRedirect;
+          const redirect = (rawRedirect && isSafeUrl(rawRedirect))
+            ? rawRedirect
+            : location.href;
           if (successReload) {
             return document.location = redirect;
           }
@@ -247,26 +250,29 @@ const inputClass = htmlKey('kit-form-input', pathname);
               : this;
 
             const partialResponse = await fetch(successPartial);
-            const partialResponseBody = await partialResponse.text();
-
-            await partial(partialResponseBody, targetElement, successPartialPosition);
+            if (partialResponse.ok) {
+              const partialResponseBody = await partialResponse.text();
+              partial(partialResponseBody, targetElement, successPartialPosition);
+            }
           }
 
           if (successDialog) {
             const dialogResponse = await fetch(successDialog);
-            const dialogResponseBody = await dialogResponse.text();
-            const dialogResponseIcon = dialogResponse.headers.get('x-dialog-icon');
-            const dialogResponseSize = dialogResponse.headers.get('x-dialog-size');
-            const dialogResponseHead = dialogResponse.headers.get('x-dialog-head');
-            const dialogResponseRedirect = dialogResponse.headers.get('x-dialog-redirect');
+            if (dialogResponse.ok) {
+              const dialogResponseBody = await dialogResponse.text();
+              const dialogResponseIcon = dialogResponse.headers.get('x-dialog-icon');
+              const dialogResponseSize = dialogResponse.headers.get('x-dialog-size');
+              const dialogResponseHead = dialogResponse.headers.get('x-dialog-head');
+              const dialogResponseRedirect = dialogResponse.headers.get('x-dialog-redirect');
 
-            dialog.show({
-              body: dialogResponseBody,
-              size: (dialogResponseSize || this.config.successDialogSize),
-              icon: (dialogResponseIcon || this.config.successDialogIcon || 'check-circle-fill'),
-              head: (dialogResponseHead || this.config.successDialogHead || 'Success: Request Complete'),
-              redirect: (dialogResponseRedirect || this.config.successDialogRedirect),
-            });
+              dialog.show({
+                body: dialogResponseBody,
+                size: (dialogResponseSize || this.config.successDialogSize),
+                icon: (dialogResponseIcon || this.config.successDialogIcon || 'check-circle-fill'),
+                head: (dialogResponseHead || this.config.successDialogHead || 'Success: Request Complete'),
+                redirect: (dialogResponseRedirect || this.config.successDialogRedirect),
+              });
+            }
           }
 
           const resultData = (successToast || successCallback)

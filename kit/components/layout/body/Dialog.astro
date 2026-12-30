@@ -18,13 +18,14 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
 
 <script>
   import { Dialog } from 'bootstrap';
+  import { isSafeUrl, partial } from '../../utilities';
 
   customElements.define('kit-layout-dialog', class KitLayoutDialog extends HTMLElement {
     show({ size = 'md', icon = 'window', head, body, redirect } = {}) {
       if (size) {
         this.dialogDialog.classList.add(`dialog-${size}`);
       }
-      if (redirect) {
+      if (redirect && isSafeUrl(redirect)) {
         this.redirectSpan.classList.remove('d-none');
         this.redirectLink.href = redirect;
       }
@@ -35,10 +36,9 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
       const iconelem = document.createElement('i');
       iconelem.classList.add('bi', `bi-${icon}`);
 
-      this.dialogHead.innerHTML = '';
-      this.dialogHead.append(iconelem, ' ', head);
+      this.dialogHead.replaceChildren(iconelem, ' ', head ?? '');
 
-      this.dialogBody.innerHTML = body;
+      partial(body, this.dialogBody);
 
       return this.dialog.show();
     }

@@ -19,12 +19,12 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
   return defaultLinkOpen(tokens, idx, options, env, self);
 };
 
-function isAllowedImageUrl(src, { origin, imageDomains = [] } = {}) {
+function isAllowedImageUrl(src) {
   if (typeof src !== 'string') return false;
   const trimmed = src.trim();
   if (!trimmed) return false;
 
-  // Allow same-origin root-relative paths, blocking protocol-relative (//) and backslash (/\, /%5C) bypasses.
+  // Allow root-relative paths, blocking protocol-relative (//) and backslash (/\, /%5C) bypasses.
   if (trimmed.startsWith('/')) {
     return !trimmed.startsWith('//') && !/^\/(\\|%5c)/i.test(trimmed);
   }
@@ -37,20 +37,8 @@ function isAllowedImageUrl(src, { origin, imageDomains = [] } = {}) {
     return false;
   }
 
-  if (origin && parsed.origin === origin) return true;
-  if (parsed.protocol !== 'https:') return false;
-
-  const host = parsed.hostname.toLowerCase();
-  return imageDomains.some((entry) => {
-    if (typeof entry !== 'string') return false;
-    const domain = entry.trim().toLowerCase();
-    if (!domain) return false;
-    if (domain.startsWith('*.')) {
-      const suffix = domain.slice(1); // Includes leading '.' so lookalikes like evil-s3.amazonaws.com fail.
-      return suffix.length > 1 && host.endsWith(suffix) && host.length > suffix.length;
-    }
-    return host === domain;
-  });
+  // Domain allowlisting is enforced by CSP img-src; only restrict to safe HTTP(S) protocols here.
+  return parsed.protocol === 'https:' || parsed.protocol === 'http:';
 }
 
 const defaultImage = md.renderer.rules.image
@@ -58,11 +46,11 @@ const defaultImage = md.renderer.rules.image
 
 md.renderer.rules.image = (tokens, idx, options, env, self) => {
   const src = tokens[idx].attrGet('src');
-  if (!isAllowedImageUrl(src, env)) return '';
+  if (!isAllowedImageUrl(src)) return '';
   return defaultImage(tokens, idx, options, env, self);
 };
 
-export function renderMarkdown(text, { origin, imageDomains = [] } = {}) {
+export function renderMarkdown(text) {
   if (typeof text !== 'string' || !text) return '';
-  return md.render(text, { origin, imageDomains });
+  return md.render(text);
 }

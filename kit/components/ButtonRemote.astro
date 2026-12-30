@@ -42,7 +42,7 @@ const {
   'remove-parent': removeParent,
 } = Astro.props;
 
-const partialPosition = Astro.props['partial-position'] || (partial && (partialParent || partialTarget) && 'innerHTML');
+const partialPosition = Astro.props['partial-position'] || (partial && (partialParent || partialTarget) && 'insert');
 
 const endpointCallbackArgs = endpointCallback
   && Astro.props['endpoint-callback-args']
@@ -100,7 +100,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
   import { navigate } from 'astro:transitions/client';
 
   import { parse } from 'devalue';
-  import { partial, callbacks } from './utilities';
+  import { isSafeUrl, partial, callbacks } from './utilities';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
     constructor() {
@@ -160,11 +160,14 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
           response = await fetch(requestUrl);
         }
         else {
+          const redirect = (config.redirect && isSafeUrl(config.redirect))
+            ? config.redirect
+            : location.href;
           if (config.reload) {
-            return document.location = (config.redirect || location);
+            return document.location = redirect;
           }
           else {
-            return navigate(config.redirect || location);
+            return navigate(redirect);
           }
         }
 
@@ -221,7 +224,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
                 : this.closest(partialParent)
               : document.querySelector(partialTarget);
 
-            partial(responseBody, (targetElement || this), (partialPosition || 'outerHTML'));
+            partial(responseBody, (targetElement || this), (partialPosition || 'replace'));
           }
 
           if (dialogUrl) {

@@ -14,8 +14,6 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
 
-const imageDomains = ['lh3.googleusercontent.com'];
-
 const { additional_notes = '' } = getActionData(Astro);
 
 ---
@@ -23,7 +21,7 @@ const { additional_notes = '' } = getActionData(Astro);
   <Heading title="Richtext Form" description="Let users input rich text." />
 
   <Form action={actions.examples.testRichtext}>
-    <FormInputTextarea richtext label="Additional Notes" name="additional_notes" description="Any notes that are important" rows="10" value={additional_notes} image-domains={imageDomains} />
+    <FormInputTextarea richtext label="Additional Notes" name="additional_notes" description="Any notes that are important" rows="10" value={additional_notes} />
 
     <FormButtonSubmit />
     <FormButtonReset />
@@ -32,7 +30,7 @@ const { additional_notes = '' } = getActionData(Astro);
   {additional_notes && (
     <Grid mt-4>
       <Card title="Submitted Notes">
-        <Markdown text={additional_notes} image-domains={imageDomains} />
+        <Markdown text={additional_notes} />
       </Card>
     </Grid>
   )}

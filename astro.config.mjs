@@ -12,6 +12,9 @@ export default defineConfig({
         '@kit': '/kit',
       },
     },
+    build: {
+      assetsInlineLimit: 0,
+    },
   },
   site: 'https://example.com',
   output: 'server',

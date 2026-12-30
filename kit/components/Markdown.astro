@@ -1,8 +1,8 @@
 ---
 import { renderMarkdown } from '../markdown';
 
-const { text, class: className, 'image-domains': imageDomains = [] } = Astro.props;
-const html = renderMarkdown(text, { origin: Astro.url.origin, imageDomains });
+const { text, class: className } = Astro.props;
+const html = renderMarkdown(text);
 ---
 {html && <div class:list={['kit-markdown', className]} set:html={html} />}
 

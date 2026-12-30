@@ -6,13 +6,13 @@ import { htmlId, htmlKey } from './utilities';
 
 import Asterisk from './Asterisk.astro';
 
-const { idx = 0, label, required, name, value, rows, description, placeholder, richtext, readonly, disabled, 'image-domains': imageDomains = [] } = Astro.props;
+const { idx = 0, label, required, name, value, rows, description, placeholder, richtext, readonly, disabled } = Astro.props;
 
 const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputKey = htmlKey(inputClass, name, idx);
 const inputId = htmlKey(inputKey, htmlId());
 ---
-<kit-form-input-textarea class="form-field" data-config={JSON.stringify({ richtext, inputId, rows, readonly, disabled, imageDomains })}>
+<kit-form-input-textarea class="form-field" data-config={JSON.stringify({ richtext, inputId, rows, readonly, disabled })}>
   {label && <label for={inputId} class="form-label">{label} {required && <Asterisk />}</label>}
   {richtext
     ? (
@@ -101,7 +101,7 @@ const inputId = htmlKey(inputKey, htmlId());
         sideBySideFullscreen: false,
         minHeight: config.rows ? `${config.rows * 1.75}rem` : '8rem',
         toolbar: (config.readonly || config.disabled) ? false : buildToolbar(EasyMDE),
-        previewRender: plainText => renderMarkdown(plainText, { origin: window.location.origin, imageDomains: config.imageDomains }),
+        previewRender: plainText => renderMarkdown(plainText),
       });
 
       if (config.readonly || config.disabled) {

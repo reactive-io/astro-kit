@@ -48,48 +48,20 @@ test('renderMarkdown blocks unsafe link protocols', () => {
   assert.doesNotMatch(dataLink, /<script>/i);
 });
 
-test('renderMarkdown allows same-origin images by default and blocks external or bypass URLs', () => {
+test('renderMarkdown allows safe HTTP(S) and root-relative images and blocks unsafe protocols or bypasses', () => {
   assert.match(renderMarkdown('![logo](/favicon.svg)'), /<img src="\/favicon\.svg" alt="logo">/);
-  assert.doesNotMatch(renderMarkdown('![bad](//evil.com/x.png)'), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![bad](/\\evil.com/x.png)'), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![bad](https://evil.com/x.png)'), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![bad](data:image/svg+xml,<svg onload=alert(1)>)'), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![bad](javascript:alert(1))'), /<img/i);
-
   assert.match(
-    renderMarkdown('![ok](https://app.example.com/a.png)', { origin: 'https://app.example.com' }),
-    /<img src="https:\/\/app\.example\.com\/a\.png" alt="ok">/,
-  );
-  assert.match(
-    renderMarkdown('![ok](http://localhost:4321/a.png)', { origin: 'http://localhost:4321' }),
-    /<img src="http:\/\/localhost:4321\/a\.png" alt="ok">/,
-  );
-  assert.doesNotMatch(
-    renderMarkdown('![bad](https://other.example.com/a.png)', { origin: 'https://app.example.com' }),
-    /<img/i,
-  );
-  assert.doesNotMatch(
-    renderMarkdown('![bad](https://app.example.com/a.png)'),
-    /<img/i,
-  );
-});
-
-test('renderMarkdown enforces HTTPS allowlist for external imageDomains', () => {
-  const opts = { origin: 'https://app.example.com', imageDomains: ['CDN.example.com', '*.s3.amazonaws.com'] };
-
-  assert.match(
-    renderMarkdown('![cdn](https://cdn.example.com/pic.png)', opts),
+    renderMarkdown('![cdn](https://cdn.example.com/pic.png)'),
     /<img src="https:\/\/cdn\.example\.com\/pic\.png" alt="cdn">/,
   );
   assert.match(
-    renderMarkdown('![s3](https://my-bucket.s3.amazonaws.com/pic.png)', opts),
-    /<img src="https:\/\/my-bucket\.s3\.amazonaws\.com\/pic\.png" alt="s3">/,
+    renderMarkdown('![local](http://localhost:4321/a.png)'),
+    /<img src="http:\/\/localhost:4321\/a\.png" alt="local">/,
   );
 
-  // Reject non-HTTPS, lookalike suffixes, bare wildcard root, and userinfo bypasses.
-  assert.doesNotMatch(renderMarkdown('![http](http://cdn.example.com/pic.png)', opts), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![lookalike](https://evil-s3.amazonaws.com/pic.png)', opts), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![root](https://s3.amazonaws.com/pic.png)', opts), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![userinfo](https://cdn.example.com@evil.com/pic.png)', opts), /<img/i);
-  assert.doesNotMatch(renderMarkdown('![other](https://tracker.evil.com/pixel.png)', opts), /<img/i);
+  assert.doesNotMatch(renderMarkdown('![bad](//evil.com/x.png)'), /<img/i);
+  assert.doesNotMatch(renderMarkdown('![bad](/\\evil.com/x.png)'), /<img/i);
+  assert.doesNotMatch(renderMarkdown('![bad](data:image/svg+xml,<svg onload=alert(1)>)'), /<img/i);
+  assert.doesNotMatch(renderMarkdown('![bad](data:image/png;base64,iVBORw0KGgo=)'), /<img/i);
+  assert.doesNotMatch(renderMarkdown('![bad](javascript:alert(1))'), /<img/i);
 });

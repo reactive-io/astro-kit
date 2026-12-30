@@ -48,7 +48,7 @@ const messageUrl = await toMessageUrl({
         action={actions.examples.testActionButton}
         success-partial="/examples/components/button_action"
         success-partial-target="#examples-components-remote-button-insert"
-        success-partial-position="afterbegin"
+        success-partial-position="append"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         icon="textarea"
         text="Partial"
@@ -126,7 +126,7 @@ const messageUrl = await toMessageUrl({
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         partial="/examples/components/button_remote"
         partial-target="#examples-components-remote-button-insert"
-        partial-position="afterbegin"
+        partial-position="append"
         tooltip="Appends the partial content into the page"
       />
 
