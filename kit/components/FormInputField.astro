@@ -33,11 +33,13 @@ const {
   clearable,
   resetable,
   selectall,
+  autocomplete = false,
 } = Astro.props;
 
 const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputKey = htmlKey(inputClass, name, idx);
 const inputId = htmlKey(inputKey, htmlId());
+const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 ---
 <kit-form-input-field class="form-field" data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
   <label for={inputId} class="form-label">{timezone && <Icon name='clock-fill' tooltip={`Your timezone is ${timezone}`} margin-end />}{label} {required && <Asterisk />}</label>
@@ -77,6 +79,7 @@ const inputId = htmlKey(inputKey, htmlId());
       value={value}
       placeholder={placeholder}
       inputmode={inputmode}
+      autocomplete={type === 'file' ? undefined : autocompleteAttr}
       data-selectall={selectall ? '' : undefined}
       list={(options || endpoint) && `${inputId}-options`} />
     {append && (<span class="input-group-text">{append}</span>)}

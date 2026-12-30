@@ -1,18 +1,18 @@
 ---
-import { htmlKey, htmlId } from './utilities';
+import { htmlKey } from './utilities';
 
-const { name, options = [], focus } = Astro.props;
+const { name, options = [], focus, autocomplete = false } = Astro.props;
 
 const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputField = htmlKey(inputClass, name);
-const inputId = htmlKey(inputField, htmlId());
+const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 ---
 <select
-  id={inputId}
   data-name={name}
   data-field={inputField}
   data-focus={focus}
-  class:list={['form-control', 'kit-form-input', inputClass]}>
+  class:list={['form-control', 'kit-form-input', inputClass]}
+  autocomplete={autocompleteAttr}>
   {Array.from(options).map(option => (
     Array.isArray(option)
       ? <option value={option[0]}>{option[1]}</option>
