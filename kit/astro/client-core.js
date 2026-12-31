@@ -1,3 +1,7 @@
+export function uuid() {
+  return crypto.randomUUID();
+}
+
 const DATA_IMAGE_RE = /^data:image\/(png|jpe?g|gif|webp|avif|bmp|x-icon);/i;
 
 function stripControlChars(value) {
@@ -116,4 +120,123 @@ export function request(url, { method = 'GET', body, headers, ...init } = {}) {
     headers: requestHeaders,
     ...(requestBody !== undefined ? { body: requestBody } : {}),
   });
+}
+
+const PROD_ASTRO_SCRIPT_RE = /^\/_astro\/[A-Za-z0-9._-]+\.js$/;
+const DEV_ASTRO_SCRIPT_RE = /^\/(kit|app)\/[A-Za-z0-9._/-]+\.astro\?astro&type=script&index=\d+&lang\.(js|ts)$/;
+
+export function isAllowedPartialScriptSrc(src, isDev = import.meta.env?.DEV ?? false) {
+  if (typeof src !== 'string' || src.includes('..')) return false;
+  if (PROD_ASTRO_SCRIPT_RE.test(src)) return true;
+  return Boolean(isDev) && DEV_ASTRO_SCRIPT_RE.test(src);
+}
+
+const BLOCKED_TAGS = new Set([
+  'SCRIPT',
+  'IFRAME',
+  'OBJECT',
+  'EMBED',
+  'BASE',
+  'META',
+  'LINK',
+  'STYLE',
+]);
+
+const URL_ATTRS = new Set(['href', 'src', 'action', 'formaction', 'xlink:href']);
+
+function scrubElementTree(root) {
+  const moduleScripts = [];
+  const elements = Array.from(root.querySelectorAll('*'));
+  for (const el of elements) {
+    if (!el.isConnected && !root.contains(el)) continue;
+    if (el.tagName === 'SCRIPT') {
+      const src = el.getAttribute?.('src');
+      const isModule = el.getAttribute?.('type')?.toLowerCase() === 'module';
+      const isEmpty = !el.textContent?.trim();
+      if (isModule && isEmpty && isAllowedPartialScriptSrc(src)) {
+        moduleScripts.push(src);
+      }
+      el.remove();
+      continue;
+    }
+    if (BLOCKED_TAGS.has(el.tagName)) {
+      el.remove();
+      continue;
+    }
+    for (const attr of Array.from(el.attributes)) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith('on') || name === 'style' || name.startsWith('shadowroot')) {
+        el.removeAttribute(attr.name);
+        continue;
+      }
+      if (URL_ATTRS.has(name)) {
+        const allowMailto = name === 'href' || name === 'xlink:href';
+        const allowDataImage = name === 'src';
+        if (!isSafeUrl(attr.value, { allowExternal: true, allowMailto, allowDataImage })) {
+          el.removeAttribute(attr.name);
+        }
+      }
+    }
+    if (el.tagName === 'TEMPLATE' && el.content) {
+      scrubElementTree(el.content);
+    }
+  }
+  return moduleScripts;
+}
+
+const PARTIAL_HTML_POSITIONS = {
+  insert: (el, fragment) => el.replaceChildren(fragment),
+  replace: (el, fragment) => el.replaceWith(fragment),
+  before: (el, fragment) => el.before(fragment),
+  prepend: (el, fragment) => el.prepend(fragment),
+  append: (el, fragment) => el.append(fragment),
+  after: (el, fragment) => el.after(fragment),
+};
+
+const loadedPartialScripts = new Set();
+
+// Values for `targetPosition`:
+// 'insert': Parses and replaces child nodes of the target (default).
+// 'replace': Parses and replaces the target node itself.
+// 'before': Parses and inserts HTML immediately before the target.
+// 'prepend': Parses and inserts HTML as the first child of the target.
+// 'append': Parses and inserts HTML as the last child of the target.
+// 'after': Parses and inserts HTML immediately after the target.
+// 'text': Inserts escaped plain text into the target (no HTML parsing).
+export function partial(text, targetElement, targetPosition = 'insert') {
+  if (!targetElement) return;
+  const content = text == null ? '' : String(text);
+
+  if (targetPosition === 'text') {
+    targetElement.textContent = content;
+    return;
+  }
+
+  const insert = PARTIAL_HTML_POSITIONS[targetPosition];
+  if (!insert) {
+    throw new RangeError(`Invalid partial targetPosition "${targetPosition}".`);
+  }
+
+  const template = document.createElement('template');
+  template.innerHTML = content;
+  const moduleScripts = scrubElementTree(template.content);
+  insert(targetElement, template.content);
+
+  for (const src of moduleScripts) {
+    if (loadedPartialScripts.has(src)) continue;
+    const alreadyPresent = Array.from(document.scripts || []).some(
+      s => s.type === 'module' && s.getAttribute?.('src') === src,
+    );
+    loadedPartialScripts.add(src);
+    if (alreadyPresent) continue;
+
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = src;
+    script.addEventListener?.('error', () => {
+      loadedPartialScripts.delete(src);
+      script.remove?.();
+    }, { once: true });
+    document.head.append(script);
+  }
 }

@@ -58,9 +58,8 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
       const inputGroup = this.inputGroupTemplate.cloneNode(true);
       inputGroup.querySelector('button').addEventListener('click', () => this.removeField(inputGroup));
 
-      let
-        inputItems = inputGroup.querySelectorAll('input, select'),
-        inputFocus;
+      const inputItems = inputGroup.querySelectorAll('input, select');
+      let inputFocus;
 
       inputItems.forEach((inputItem, idx) => {
         const inputKey = htmlKey(inputItem.dataset.field, this.inputGroupIdx);

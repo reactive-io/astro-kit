@@ -35,8 +35,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
 <script>
   import { Menu } from 'bootstrap';
   import { parse } from 'devalue';
-  import { callbacks } from '../astro/client';
-  import { partial } from './utilities';
+  import { callbacks, partial } from '../astro/client';
 
   customElements.define('kit-menu-item-callback', class KitMenuItemCallback extends HTMLElement {
     enable() {

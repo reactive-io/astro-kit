@@ -19,9 +19,7 @@ const {
 
 const objectKey = key || [prefix, filename].join('/');
 
-if (!item) var { item: s3item } = await getObject(bucket, objectKey, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl });
-
-const fileItem = item || s3item;
+const fileItem = item || (await getObject(bucket, objectKey, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl })).item;
 
 if (!fileItem) return;
 
@@ -30,7 +28,7 @@ const previewUrl = await fileItem.previewUrl;
 const downloadUrl = await fileItem.downloadUrl;
 ---
 <kit-file-item data-config={JSON.stringify({ refreshOnDelete, reloadOnDelete })}>
-  {label && <label class="form-label">{label}</label>}
+  {label && <div class="form-label">{label}</div>}
   {description && <div class="form-text mb-2 mt-0">{description}</div>}
   <div class:list={['input-group', 'mb-2']}>
     {deleteUrl && <button data-delete-url={deleteUrl} type="button" class:list={['btn-outline', 'theme-secondary', 'input-group-btn']} data-bs-tooltip="Delete">

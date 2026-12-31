@@ -17,6 +17,6 @@ const itemList = items
   ?? (bucket && (await listObjects(bucket, { prefix, includePreviewUrl, includeDownloadUrl, includeDeleteUrl })).items)
   ?? [];
 ---
-{label && <div><label class="form-label">{label}</label></div>}
+{label && <div class="form-label">{label}</div>}
 {description && (<div class="form-text mb-2 mt-0">{description}</div>)}
 {itemList.map(item => <FileItem item={item} include-size={Astro.props['include-size']} refresh-on-delete={Astro.props['refresh-on-delete']} reload-on-delete={Astro.props['reload-on-delete']} />)}

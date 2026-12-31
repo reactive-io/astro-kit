@@ -53,7 +53,7 @@ export default {
       last_name: z.string({ error: 'Last Name is required!' }),
     }),
     handler: function ({ props: { method, type = 'info' }, input: { first_name, last_name } }) {
-      if (first_name === 'throw' || last_name == 'error') {
+      if (first_name === 'throw' || last_name === 'error') {
         throw new ActionError({
           code: 'BAD_REQUEST',
           message: 'Something else went wrong, and you have to fix it!',

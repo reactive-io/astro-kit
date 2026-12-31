@@ -10,7 +10,6 @@ export default [
   {
     languageOptions: {
       globals: {
-        astro: 'writable',
         ...globals.browser,
         ...globals.node,
       },
@@ -36,6 +35,10 @@ export default [
     rules: {
       '@stylistic/list-style': 'off',
       'astro/no-exports-from-components': 'off',
+      'no-sequences': 'error',
+      'eqeqeq': ['error', 'smart'],
+      'no-var': 'error',
+      'array-callback-return': 'error',
     },
   },
 ];

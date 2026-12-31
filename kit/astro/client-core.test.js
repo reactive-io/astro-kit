@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { isSafeUrl, getAstroConfig, callbacks, request } from './client-core.js';
+import { uuid, isSafeUrl, getAstroConfig, callbacks, request, isAllowedPartialScriptSrc, partial } from './client-core.js';
+
+test('uuid generates unique v4 UUIDs', () => {
+  const first = uuid();
+  const second = uuid();
+  assert.match(first, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  assert.notStrictEqual(first, second);
+});
 
 test('callbacks registers, isolates by path, and invokes handlers', () => {
   const fnA = args => `A:${args.value}`;
@@ -141,5 +148,223 @@ test('request blocks unsafe/external URLs, attaches CSRF header on mutations, an
   finally {
     globalThis.document = originalDocument;
     globalThis.fetch = originalFetch;
+  }
+});
+
+test('isAllowedPartialScriptSrc strictly allows only Astro module script paths', () => {
+  assert.strictEqual(isAllowedPartialScriptSrc('/_astro/FileUploadForm.astro_astro_type_script_index_0_lang.nCiv47GB.js', false), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/kit/components/FileUploadForm.astro?astro&type=script&index=0&lang.ts', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/_astro/../evil.js', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/_astro/foo.js?x=1', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('https://evil.com/_astro/foo.js', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/api/endpoint', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc(null, false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('', false), false);
+
+  assert.strictEqual(isAllowedPartialScriptSrc('/_astro/foo.js', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/kit/components/FileUploadForm.astro?astro&type=script&index=0&lang.ts', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/app/pages/home.astro?astro&type=script&index=0&lang.js', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('https://evil.com/kit/a.astro?astro&type=script&index=0&lang.ts', true), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('../kit/a.astro?astro&type=script&index=0&lang.ts', true), false);
+});
+
+test('partial handles text modes, validates positions, and scrubs unsafe DOM nodes and attributes', () => {
+  assert.doesNotThrow(() => partial('<b>hi</b>', null));
+  assert.doesNotThrow(() => partial('<b>hi</b>', undefined));
+
+  const textTarget = { textContent: 'old' };
+  partial('<b>hi</b>', textTarget, 'text');
+  assert.strictEqual(textTarget.textContent, '<b>hi</b>');
+  partial(null, textTarget, 'text');
+  assert.strictEqual(textTarget.textContent, '');
+  partial(undefined, textTarget, 'text');
+  assert.strictEqual(textTarget.textContent, '');
+
+  assert.throws(() => partial('<p>x</p>', {}, 'bogusPosition'), RangeError);
+  assert.throws(() => partial('<p>x</p>', {}, 'innerHTML'), RangeError);
+  assert.throws(() => partial('<p>x</p>', {}, 'afterbegin'), RangeError);
+
+  const originalDocument = globalThis.document;
+  try {
+    const makeElement = (tagName, attrs = {}) => {
+      const attrMap = new Map(Object.entries(attrs));
+      return {
+        tagName,
+        isConnected: true,
+        removed: false,
+        get attributes() {
+          return Array.from(attrMap.entries()).map(([name, value]) => ({ name, value }));
+        },
+        remove() {
+          this.removed = true;
+          this.isConnected = false;
+        },
+        removeAttribute(name) {
+          attrMap.delete(name);
+        },
+        getAttribute(name) {
+          return attrMap.get(name);
+        },
+      };
+    };
+
+    let lastElements = [];
+    const templateContent = {
+      querySelectorAll() {
+        return lastElements;
+      },
+      contains(el) {
+        return !el.removed;
+      },
+    };
+
+    const appendedScripts = [];
+    globalThis.document = {
+      scripts: [],
+      head: {
+        append(el) {
+          appendedScripts.push(el);
+          globalThis.document.scripts.push({
+            type: el.type,
+            getAttribute: name => (name === 'src' ? el.src : undefined),
+          });
+        },
+      },
+      createElement(tag) {
+        if (tag === 'script') {
+          return {
+            type: '',
+            src: '',
+            addEventListener() {},
+            remove() {},
+          };
+        }
+        assert.strictEqual(tag, 'template');
+        return {
+          innerHTML: '',
+          content: templateContent,
+        };
+      },
+    };
+
+    const scriptEl = makeElement('SCRIPT');
+    const moduleScriptEl = makeElement('SCRIPT', {
+      type: 'module',
+      src: '/_astro/Widget.abc123.js',
+    });
+    const iframeEl = makeElement('IFRAME');
+    const styleEl = makeElement('STYLE');
+    const linkEl = makeElement('A', {
+      'href': 'javascript:alert(1)',
+      'onclick': 'alert(1)',
+      'style': 'color:red',
+      'data-bs-toggle': 'tooltip',
+    });
+    const safeMailEl = makeElement('A', {
+      'href': 'mailto:user@example.com',
+      'data-bs-tooltip': 'Email',
+    });
+    const imgEl = makeElement('IMG', {
+      src: 'data:image/png;base64,abc',
+      onerror: 'alert(1)',
+    });
+    const badSvgImg = makeElement('IMG', {
+      src: 'data:image/svg+xml,<svg>',
+    });
+    const formEl = makeElement('FORM', {
+      action: 'https://example.com/save',
+      formaction: 'javascript:void(0)',
+    });
+    const innerInputEl = makeElement('INPUT', { 'data-name': 'item' });
+    const innerScriptEl = makeElement('SCRIPT');
+    const innerModuleScriptEl = makeElement('SCRIPT', {
+      type: 'module',
+      src: '/_astro/InsideTemplate.js',
+    });
+    const innerLinkEl = makeElement('A', {
+      href: 'javascript:alert(1)',
+      onclick: 'alert(1)',
+    });
+    const innerElements = [innerInputEl, innerScriptEl, innerModuleScriptEl, innerLinkEl];
+    const nestedTemplateEl = {
+      ...makeElement('TEMPLATE', {
+        class: 'kit-form-input-list-template',
+        shadowrootmode: 'open',
+        onclick: 'alert(1)',
+      }),
+      content: {
+        querySelectorAll() {
+          return innerElements;
+        },
+        contains(el) {
+          return !el.removed;
+        },
+      },
+    };
+    lastElements = [scriptEl, moduleScriptEl, iframeEl, styleEl, linkEl, safeMailEl, imgEl, badSvgImg, formEl, nestedTemplateEl];
+
+    const calls = [];
+    const target = {
+      replaceChildren: frag => calls.push(['replaceChildren', frag]),
+      replaceWith: frag => calls.push(['replaceWith', frag]),
+      before: frag => calls.push(['before', frag]),
+      prepend: frag => calls.push(['prepend', frag]),
+      append: frag => calls.push(['append', frag]),
+      after: frag => calls.push(['after', frag]),
+    };
+
+    partial('<p>test</p>', target, 'insert');
+    assert.strictEqual(scriptEl.removed, true);
+    assert.strictEqual(moduleScriptEl.removed, true);
+    assert.strictEqual(appendedScripts.length, 1);
+    assert.strictEqual(appendedScripts[0].type, 'module');
+    assert.strictEqual(appendedScripts[0].src, '/_astro/Widget.abc123.js');
+    // Calling again with the same module script should be deduplicated.
+    lastElements = [makeElement('SCRIPT', { type: 'module', src: '/_astro/Widget.abc123.js' })];
+    partial('<p>test2</p>', target, 'insert');
+    assert.strictEqual(appendedScripts.length, 1);
+    assert.strictEqual(iframeEl.removed, true);
+    assert.strictEqual(styleEl.removed, true);
+    assert.strictEqual(linkEl.getAttribute('href'), undefined);
+    assert.strictEqual(linkEl.getAttribute('onclick'), undefined);
+    assert.strictEqual(linkEl.getAttribute('style'), undefined);
+    assert.strictEqual(linkEl.getAttribute('data-bs-toggle'), 'tooltip');
+    assert.strictEqual(safeMailEl.getAttribute('href'), 'mailto:user@example.com');
+    assert.strictEqual(safeMailEl.getAttribute('data-bs-tooltip'), 'Email');
+    assert.strictEqual(imgEl.getAttribute('src'), 'data:image/png;base64,abc');
+    assert.strictEqual(imgEl.getAttribute('onerror'), undefined);
+    assert.strictEqual(badSvgImg.getAttribute('src'), undefined);
+    assert.strictEqual(formEl.getAttribute('action'), 'https://example.com/save');
+    assert.strictEqual(formEl.getAttribute('formaction'), undefined);
+    assert.strictEqual(nestedTemplateEl.removed, false);
+    assert.strictEqual(nestedTemplateEl.getAttribute('class'), 'kit-form-input-list-template');
+    assert.strictEqual(nestedTemplateEl.getAttribute('shadowrootmode'), undefined);
+    assert.strictEqual(nestedTemplateEl.getAttribute('onclick'), undefined);
+    assert.strictEqual(innerInputEl.removed, false);
+    assert.strictEqual(innerInputEl.getAttribute('data-name'), 'item');
+    assert.strictEqual(innerScriptEl.removed, true);
+    assert.strictEqual(innerModuleScriptEl.removed, true);
+    assert.strictEqual(innerLinkEl.getAttribute('href'), undefined);
+    assert.strictEqual(innerLinkEl.getAttribute('onclick'), undefined);
+
+    lastElements = [];
+    partial('<p>1</p>', target, 'replace');
+    partial('<p>2</p>', target, 'before');
+    partial('<p>3</p>', target, 'prepend');
+    partial('<p>4</p>', target, 'append');
+    partial('<p>5</p>', target, 'after');
+
+    assert.deepStrictEqual(calls.map(([method]) => method), [
+      'replaceChildren',
+      'replaceChildren',
+      'replaceWith',
+      'before',
+      'prepend',
+      'append',
+      'after',
+    ]);
+  }
+  finally {
+    globalThis.document = originalDocument;
   }
 });

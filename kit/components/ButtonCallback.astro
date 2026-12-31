@@ -40,8 +40,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
 
 <script>
   import { parse } from 'devalue';
-  import { callbacks } from '../astro/client';
-  import { partial } from './utilities';
+  import { callbacks, partial } from '../astro/client';
 
   customElements.define('kit-button-callback', class KitButtonCallback extends HTMLElement {
     enable() {

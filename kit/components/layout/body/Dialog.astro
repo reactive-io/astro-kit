@@ -18,8 +18,7 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
 
 <script>
   import { Dialog } from 'bootstrap';
-  import { isSafeUrl } from '../../../astro/client';
-  import { partial } from '../../utilities';
+  import { isSafeUrl, partial } from '../../../astro/client';
 
   customElements.define('kit-layout-dialog', class KitLayoutDialog extends HTMLElement {
     show({ size = 'md', icon = 'window', head, body, redirect } = {}) {

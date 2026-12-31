@@ -49,7 +49,7 @@ const sidenavClass = htmlKey('kit-layout-sidenav', currentPath[0]);
     const sidenav = document.querySelector('kit-layout-sidenav');
 
     if (sidenav) {
-      Array.from(document.querySelector('kit-layout-sidenav').querySelectorAll('a.sidenav-page-link')).map((a) => {
+      sidenav.querySelectorAll('a.sidenav-page-link').forEach((a) => {
         if (isPathActive(location.pathname, a.pathname)) {
           a.classList.add('selected', 'active');
           const div = a.closest('div.collapse');

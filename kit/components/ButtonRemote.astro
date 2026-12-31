@@ -97,10 +97,9 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
 </kit-button-remote>
 
 <script>
-  import { navigate, callbacks } from '../astro/client';
+  import { navigate, callbacks, partial } from '../astro/client';
 
   import { parse } from 'devalue';
-  import { partial } from './utilities';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
     constructor() {

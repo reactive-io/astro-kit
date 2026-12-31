@@ -49,7 +49,7 @@ const errorToast = button || menu || Astro.props['error-toast'];
 //   If success-partial-target and success-partial-position are both given then use the position value.
 //   If success-partial-target is given but success-partial-position is `undefined` position = 'insert'
 //   If success-partial-target and success-partial-position are both `undefined` position = 'replace'
-// Position values: 'insert', 'replace', 'before', 'prepend', 'append', 'after', 'text' (see utilities.js partial()).
+// Position values: 'insert', 'replace', 'before', 'prepend', 'append', 'after', 'text' (see client-core.js partial()).
 const successPartialPosition = successPartial
   ? successPartialTarget || Astro.props['success-partial-position']
     ? Astro.props['success-partial-position']
@@ -114,12 +114,12 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
 <script>
   import { isInputError } from 'astro:actions';
-  import { navigate, request, callbacks } from '../astro/client';
+  import { navigate, request, callbacks, partial } from '../astro/client';
   import { parse } from 'devalue';
 
   import { Dialog, Menu } from 'bootstrap';
 
-  import { htmlKey, partial } from './utilities';
+  import { htmlKey } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {

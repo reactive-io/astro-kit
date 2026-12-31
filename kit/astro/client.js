@@ -1,8 +1,8 @@
 import { navigate as astroNavigate } from 'astro:transitions/client';
 
-import { isSafeUrl, getAstroConfig, callbacks, request } from './client-core.js';
+import { uuid, isSafeUrl, getAstroConfig, callbacks, request, partial } from './client-core.js';
 
-export { isSafeUrl, getAstroConfig, callbacks, request };
+export { uuid, isSafeUrl, getAstroConfig, callbacks, request, partial };
 
 export function navigate(url = window.location.href, { reload = false, allowExternal = false } = {}) {
   const target = url instanceof Location ? url.href : url;

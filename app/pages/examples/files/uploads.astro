@@ -20,9 +20,7 @@ const s3Prefix = `examples/${user_id}`;
       <Heading title="Single File" />
       <FileItem label="Avatar uploaded to S3" prefix={`${s3Prefix}/single`} filename="avatar.png" include-delete refresh-on-delete />
       <FileUploadButton text="Upload Avatar" prefix={`${s3Prefix}/single`} filename="avatar.png" filetypes={['image/png']} />
-      <div class="mt-4 mb-2">
-        <label>Avatar preview</label>
-      </div>
+      <div class="form-label mt-4 mb-2">Avatar preview</div>
       <FileImage size="100" prefix={`${s3Prefix}/single`} filename="avatar.png" circle border />
     </Grid>
     <Grid col-8>
