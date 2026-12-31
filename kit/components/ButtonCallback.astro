@@ -5,7 +5,7 @@ import Icon from './Icon.astro';
 import Badge from './Badge.astro';
 import Loader from './Loader.astro';
 
-// Colored Button Reference: https://getbootstrap.com/docs/5.3/components/buttons/
+// Colored Button Reference: https://getbootstrap.com/docs/6.0/components/buttons/
 const {
   id,
   type = 'button',
@@ -24,22 +24,23 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
 
 ---
 <kit-button-callback
+  class="kit-button"
   data-config={JSON.stringify({ icon, text, callback, callbackProps, removeParent })}>
   <button
     id={id}
     type={type}
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     data-bs-tooltip={tooltip}>
-    <Loader size={size} hidden margin-end />
-    <Icon name={icon} margin-end={!!text} />
+    <Loader hidden />
+    <Icon name={icon} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-button-callback>
 
 <script>
   import { parse } from 'devalue';
-  import { partial } from './utilities';
+  import { callbacks, partial } from '../astro/client';
 
   customElements.define('kit-button-callback', class KitButtonCallback extends HTMLElement {
     enable() {
@@ -74,7 +75,7 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         ? this
         : this.closest(removeParent);
 
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
       this.button.addEventListener('click', async () => {
@@ -85,9 +86,15 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         const icon = config.icon;
         const text = config.text;
 
-        await window.astro.callbacks.use(config.callback, {
-          icon, text, partial, modal, toast, props,
-        });
+        try {
+          await callbacks.use(config.callback, {
+            icon, text, partial, dialog, toast, props,
+          });
+        }
+        catch (error) {
+          if (document.contains(this)) this.enable();
+          throw error;
+        }
 
         if (removeParent) {
           removeParentElement.remove();

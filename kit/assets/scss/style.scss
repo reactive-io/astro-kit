@@ -1,105 +1,105 @@
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
-@import "./light.scss";
-// @import "./dark.scss";
+@use "bootstrap/scss/bootstrap" with (
+  $theme-colors: (
+    "primary": (
+      "base": var(--orange-500),
+      "fg": light-dark(var(--orange-600), var(--orange-300)),
+      "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
+      "bg": light-dark(var(--orange-400), var(--orange-700)),
+      "bg-subtle": light-dark(var(--orange-100), var(--orange-900)),
+      "bg-muted": light-dark(var(--orange-200), var(--orange-800)),
+      "border": light-dark(var(--orange-300), var(--orange-600)),
+      "focus-ring": light-dark(
+        color-mix(in srgb, var(--orange-500) 40%, transparent),
+        color-mix(in srgb, var(--orange-500) 75%, transparent)
+      ),
+      "contrast": var(--white)
+    ),
+    "info": (
+      "base": var(--blue-500),
+      "fg": light-dark(var(--blue-600), var(--blue-300)),
+      "fg-emphasis": light-dark(var(--blue-800), var(--blue-200)),
+      "bg": var(--blue-500),
+      "bg-subtle": light-dark(var(--blue-100), var(--blue-900)),
+      "bg-muted": light-dark(var(--blue-200), var(--blue-800)),
+      "border": light-dark(var(--blue-300), var(--blue-600)),
+      "focus-ring": light-dark(
+        color-mix(in srgb, var(--blue-500) 40%, transparent),
+        color-mix(in srgb, var(--blue-500) 75%, transparent)
+      ),
+      "contrast": var(--white)
+    ),
+    "danger": (
+      "base": var(--red-500),
+      "fg": light-dark(var(--red-600), var(--red-500)),
+      "fg-emphasis": light-dark(var(--red-800), var(--red-300)),
+      "bg": var(--red-500),
+      "bg-subtle": light-dark(var(--red-100), var(--red-900)),
+      "bg-muted": light-dark(var(--red-200), var(--red-800)),
+      "border": light-dark(var(--red-300), var(--red-600)),
+      "focus-ring": light-dark(
+        color-mix(in srgb, var(--red-500) 50%, transparent),
+        color-mix(in srgb, var(--red-500) 75%, transparent)
+      ),
+      "contrast": var(--white)
+    )
+  ),
+  $tooltip-tokens: (
+    --tooltip-max-width: 500px,
+  ),
+  $toast-tokens: (
+    --toast-max-width: 500px,
+  ),
+  $nav-tokens: (
+    --nav-link-padding-x: 0.8rem,
+    --nav-link-padding-y: 0.4rem,
+  ),
+  $menu-tokens: (
+    --menu-transition-property: "opacity, display",
+  )
+);
 
-body {
-  overflow-y: scroll;
+// Fixes Boostrap 6 spacing issue for buttons in card-body with align-items-center
+.card-body.align-items-center > [class*="btn-"] {
+  align-self: center;
 }
 
-$tooltip-max-width: 500px;
-$toast-max-width: 500px;
-
-$nav-link-padding-x: 0.8rem;
-$nav-link-padding-y: 0.4rem;
-
-div[role="application"].tox.tox-tinymce {
-  border-width: 1px;
+// Fixes Bootstrap 6 setting overflow-y: clip on .collapse even when open, clipping focus rings
+.collapse.collapse-instant.show {
+  overflow-y: visible;
 }
 
-div.input-group .btn {
-  border-right: 0px;
-  padding-right: 13px;
+// Fixes Bootstrap 6 menu icon baseline offset and scale(.95) subpixel snap on open
+.menu {
+  transform: none;
 }
 
-ul.sidenav .btn-toggle {
-  padding: .25rem .5rem;
-  font-weight: 600;
-  color: var(--bs-emphasis-color);
+@starting-style {
+  .menu.show {
+    transform: none;
+  }
 }
 
-ul.sidenav .btn-toggle:hover {
-  color: rgba(var(--bs-emphasis-color-rgb), .70);
+// Reserve 1em width before bootstrap-icons.woff2 loads to prevent horizontal jitter on hard reload
+.bi::before {
+  width: 1em;
 }
 
-ul.sidenav .btn-toggle::before {
-  width: 1.25em;
-  line-height: 0;
-  content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
-  transition: transform .35s ease;
-  transform-origin: .5em 50%;
+.menu-item > .bi {
+  line-height: 1;
+
+  &::before {
+    vertical-align: 0;
+  }
 }
 
-[data-bs-theme="dark"] ul.sidenav .btn-toggle::before {
-  content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%28255,255,255,.5%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
-}
-
-ul.sidenav .btn-toggle[aria-expanded="true"]::before {
-  transform: rotate(90deg);
-}
-
-ul.sidenav .btn-toggle-nav a {
-  margin-left: 1.25rem;
-  padding: .225rem .5rem;
-}
-
-ul.sidenav .btn-toggle-nav a:hover {
-  margin-left: .5rem;
-}
-
-ul.sidenav .btn-toggle-nav a:hover:before {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%280,0,0,.8%29' fill='none' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
-}
-
-[data-bs-theme="dark"] ul.sidenav .btn-toggle-nav a:hover:before {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke'stroke='rgba%28255,255,255,.8%29' fill='none' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
-}
-
-ul.sidenav .btn-toggle-nav a.selected {
-  margin-left: .5rem;
-}
-
-ul.sidenav .btn-toggle-nav a.active {
-  font-weight: 600;
-}
-
-ul.sidenav .btn-toggle-nav a.selected:before {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%280,0,0,.8%29' fill='rgba%280,0,0,.8%29' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
-}
-
-[data-bs-theme="dark"] ul.sidenav .btn-toggle-nav a.selected:before {
-  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%28255,255,255,.8%29' fill='rgba%28255,255,255,.8%29' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
-}
-
-div.heading a[data-bs-toggle]:hover h5 {
-  color: rgba(var(--bs-emphasis-color-rgb), .70);
-}
-
-div.heading a[data-bs-toggle]::before {
-  padding-right: 0.1em;
-  display: inline-block;
-  position: relative;
-  content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
-  transition: transform .35s ease;
-  transform-origin: .5em 50%;
-}
-
-[data-bs-theme="dark"] div.heading a[data-bs-toggle]::before {
-  content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%28255,255,255,.5%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
-}
-
-div.heading a[data-bs-toggle][aria-expanded="true"]::before {
-  transform: rotate(90deg);
+// Fixes Astro/Bootstrap whitespace issue for buttons
+:not(.btn-group, .btn-group-vertical, .input-group) {
+  > .kit-button:not(.d-none) + .kit-button,
+  > .kit-button:not(.d-none) + script + .kit-button {
+    margin-inline-start: var(--spacer-1);
+  }
 }
 
 img.grayed-out {
@@ -109,5 +109,3 @@ img.grayed-out {
   -ms-filter: grayscale(100%);
   -o-filter: grayscale(100%);
 }
-
-@import "bootstrap/scss/bootstrap.scss";

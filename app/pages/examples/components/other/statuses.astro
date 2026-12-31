@@ -1,0 +1,28 @@
+---
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Status from '@kit/components/Status.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../../_sidenav';
+import tabnav from './_tabnav';
+---
+<Authenticated title="Examples - Components - Other" sidenav={sidenav} tabnav={tabnav}>
+  <Heading title="Statuses" />
+  <Grid row mb-3>
+    <Grid col-12>
+      <Status color="primary" icon="circle-fill" text="Custom" margin-end />
+      {['primary', 'accent', 'success', 'danger', 'warning', 'info'].map(type => (
+        <Status type={type} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+  <Grid row>
+    <Grid col-12>
+      {['pending', 'waiting', 'running', 'paused', 'stopped', 'terminated', 'restarting', 'loading'].map(type => (
+        <Status type={type} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+</Authenticated>

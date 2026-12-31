@@ -1,47 +1,67 @@
-import uuid from '../uuid';
-
 export function htmlId() {
-  return uuid().toLowerCase();
+  return crypto.randomUUID();
 }
 
-export function htmlKey() {
-  return Array.from(arguments)
-    // Remove any `undefined` items from arguments.
-    .filter(item => typeof item !== 'undefined').join('-')
-    // Change camelCase to dash-case.
-    .replace(/([a-z])([A-Z])/g, '$1-$2')
-    // Change capital letters to lowercase letters.
-    .replace(/[A-Z]/g, m => m.toLowerCase())
-    // Change non-letter or non-number characters to dashs.
-    .replace(/[^a-z0-9]/g, '-')
-    // Remove any duplicate dashes.
-    .replace(/-+/g, '-')
+export function htmlKey(...parts) {
+  return parts
+    // Remove any `null` or `undefined` items from arguments.
+    .filter(item => item != null).join('-')
+    // Split camelCase and digit-to-uppercase boundaries (e.g. `firstName` -> `first-Name`, `s3Bucket` -> `s3-Bucket`).
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    // Split acronym-to-word boundaries (e.g. `HTMLString` -> `HTML-String`).
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+    // Convert all characters to lowercase.
+    .toLowerCase()
+    // Replace runs of non-alphanumeric characters with a single dash.
+    .replace(/[^a-z0-9]+/g, '-')
     // Remove any leading or trailing dashes.
     .replace(/^-|-$/g, '');
 }
 
 export function byteSize(bytes) {
-  return bytes < 1024
-    ? `${bytes} B`
-    : bytes < 1024 * 1024
-      ? `${Math.ceil(bytes / 1024)} KB`
-      : `${Math.ceil(bytes / 1024 / 1024)} MB`;
+  if (typeof bytes !== 'number' || Number.isNaN(bytes) || bytes < 0) return '0 B';
+
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let value = bytes;
+  let idx = 0;
+
+  while (value >= 1024 && idx < units.length - 1) {
+    value /= 1024;
+    idx += 1;
+  }
+
+  const formatted = idx === 0 ? value : Number(value.toFixed(2));
+  return `${formatted} ${units[idx]}`;
 }
 
-// Values for `targetPosition`:
-// 'innerHTML': Parses and inserts HTML content into the target.
-// 'outerHTML': Parses and overwrites HTML content over the target.
-// 'innerText': Inserts only human-readable content into the target.
-// 'textContent': Inserts all content including tags into the target.
-// 'beforebegin': Parses and inserts HTML above the target.
-// 'afterbegin': Parses and inserts HTML as the first child of the target.
-// 'beforeend': Parses and inserts HTML as the last child of the target.
-// 'afterend': Parses and inserts HTML after the targer.
-export function partial(text, targetElement, targetPosition = 'innerHTML') {
-  if (/^(innerHTML|innerText|outerHTML|textContent)$/.test(targetPosition)) {
-    targetElement[targetPosition] = text;
+export function createBuildPath(base = '', params = {}) {
+  let resolvedBase = base;
+
+  for (const [key, val = ''] of Object.entries(params)) {
+    resolvedBase = resolvedBase
+      .replaceAll(`[[...${key}]]`, val)
+      .replaceAll(`[...${key}]`, val)
+      .replaceAll(`[${key}]`, val);
   }
-  else {
-    targetElement.insertAdjacentHTML(targetPosition, text);
-  }
+
+  return function buildPath(...segments) {
+    const normalized = [resolvedBase, ...segments]
+      .filter(s => s !== undefined && s !== null && s !== false && s !== '')
+      // Trim leading and trailing slashes from each segment.
+      .map(s => String(s).replace(/^\/+|\/+$/g, ''))
+      .filter(Boolean)
+      .join('/')
+      // Collapse any duplicate internal slashes.
+      .replace(/\/+/g, '/');
+
+    return `/${normalized}`;
+  };
+}
+
+export function isPathActive(current, target) {
+  // Strip trailing slashes (preserving root '/') before comparing segments.
+  const norm = p => p.replace(/\/+$/, '') || '/';
+  const curr = norm(current);
+  const href = norm(target);
+  return curr === href || curr.startsWith(`${href}/`);
 }

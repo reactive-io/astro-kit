@@ -1,0 +1,43 @@
+---
+// Documentation for Menu can be found at: https://getbootstrap.com/docs/6.0/components/menu/
+
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import ButtonGroup from './ButtonGroup.astro';
+
+const {
+  text,
+  icon,
+  size,
+  form,
+  color = 'secondary',
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  'align-end': alignEnd,
+} = Astro.props;
+---
+<ButtonGroup>
+  <button
+    type="button"
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
+    data-bs-toggle="menu"
+    data-bs-placement={alignEnd && 'bottom-end'}
+    data-bs-auto-close={form ? 'outside' : 'true'}>
+    {icon && <Icon name={icon} margin-end={!!text} />}
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+    <Icon name="chevron-expand" />
+  </button>
+  {Astro.slots.has('default') && (
+    <div
+      class:list={['menu', { 'py-3': form, 'menu-form': form }]}>
+      <slot />
+    </div>
+  )}
+</ButtonGroup>
+
+<style>
+  .menu-form {
+    width: 22rem;
+  }
+</style>

@@ -9,16 +9,17 @@ const {
   size,
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  confirm = 'Are you sure you want to reset this form? You will lose all of your changes!' } = Astro.props;
+  confirm = 'Are you sure you want to reset this form? You will lose all of your changes!',
+} = Astro.props;
 ---
-<kit-form-button-reset data-confirm={confirm}>
+<kit-form-button-reset class="kit-button" data-confirm={confirm}>
   <button
     type="reset"
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}>
-    <Icon name={icon} margin-end={!!text} />
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}>
+    <Icon name={icon} />
     {text}
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-form-button-reset>
 
 <script>
@@ -26,7 +27,7 @@ const {
     connectedCallback() {
       const button = this.querySelector('button');
 
-      button.addEventListener('click', () => {
+      button.addEventListener('click', (event) => {
         if (!confirm(this.dataset.confirm)) {
           event.preventDefault();
         }

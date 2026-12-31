@@ -1,0 +1,11 @@
+---
+import Icon from './Icon.astro';
+
+const { href, text, popup, reload, icon } = Astro.props;
+---
+  <a
+    href={href}
+    target={popup && '_blank'}
+    class="menu-item"
+    data-astro-prefetch={reload && 'false'}
+    data-astro-reload={reload}>{icon && <Icon name={icon} />}{text}</a>

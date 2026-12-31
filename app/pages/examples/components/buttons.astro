@@ -1,9 +1,12 @@
 ---
 import { actions } from 'astro:actions';
 
+import { toMessageUrl } from '@kit/astro/message';
+
 import Grid from '@kit/components/Grid.astro';
 import Heading from '@kit/components/Heading.astro';
 
+import Button from '@kit/components/Button.astro';
 import ButtonAction from '@kit/components/ButtonAction.astro';
 import ButtonRemote from '@kit/components/ButtonRemote.astro';
 import ButtonCallback from '@kit/components/ButtonCallback.astro';
@@ -16,26 +19,36 @@ import FormInputField from '@kit/components/FormInputField.astro';
 import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
 import FormButtonReset from '@kit/components/FormButtonReset.astro';
 
-import DropdownButton from '@kit/components/DropdownButton.astro';
-import DropdownHeading from '@kit/components/DropdownHeading.astro';
-import DropdownDivider from '@kit/components/DropdownDivider.astro';
-import DropdownLink from '@kit/components/DropdownLink.astro';
+import MenuButton from '@kit/components/MenuButton.astro';
+import MenuItemHeading from '@kit/components/MenuItemHeading.astro';
+import MenuItemDivider from '@kit/components/MenuItemDivider.astro';
+import MenuItemLink from '@kit/components/MenuItemLink.astro';
 
-import ModalButtonOpen from '@kit/components/ModalButtonOpen.astro';
+import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
+
+const messageUrl = await toMessageUrl({
+  title: 'Test Message',
+  body: 'This message is coming from the Example Buttons page.',
+  link: {
+    href: '/examples/components/buttons',
+    icon: 'arrow-left-circle-fill',
+    text: 'Back to Buttons',
+  },
+});
 ---
 <Authenticated title="Examples - Components - Buttons" sidenav={sidenav}>
   <Heading title="Action Buttons" description="Buttons that call an Action via a POST with FormData." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-partial="/examples/components/button_modal"
+        success-partial="/examples/components/button_action"
         success-partial-target="#examples-components-remote-button-insert"
-        success-partial-position="afterbegin"
+        success-partial-position="append"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         icon="textarea"
         text="Partial"
@@ -44,11 +57,11 @@ import sidenav from '../_sidenav';
 
       <ButtonAction
         action={actions.examples.testActionButton}
-        success-modal="/examples/components/button_modal"
+        success-dialog="/examples/components/button_action"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
         icon="window"
-        text="Modal"
-        tooltip="Opens a modal on success"
+        text="Dialog"
+        tooltip="Opens a dialog on success"
       />
 
       <ButtonAction
@@ -106,23 +119,23 @@ import sidenav from '../_sidenav';
 
   <Heading title="Remote Buttons" description="Buttons that load remote content via a GET from a partial page or endpoint." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonRemote
         icon="textarea"
         text="Partial"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
-        partial="/examples/components/button_partial"
+        partial="/examples/components/button_remote"
         partial-target="#examples-components-remote-button-insert"
-        partial-position="afterbegin"
+        partial-position="append"
         tooltip="Appends the partial content into the page"
       />
 
       <ButtonRemote
         icon="window"
-        text="Modal"
-        modal="/examples/components/button_partial"
+        text="Dialog"
+        dialog="/examples/components/button_remote"
         props={{ method: 'button', first_name: 'Billy', last_name: 'Bones' }}
-        tooltip="Opens a modal with the partial content"
+        tooltip="Opens a dialog with the partial content"
       />
 
       <ButtonRemote
@@ -159,7 +172,7 @@ import sidenav from '../_sidenav';
 
   <Heading title="Link Buttons" description="Buttons that link to other locations." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonRedirect
         href="/examples/forms/form_large"
         icon="arrow-left-circle-fill"
@@ -167,37 +180,60 @@ import sidenav from '../_sidenav';
         tooltip="Redirects the user with a loader"
       />
 
+      <ButtonRedirect
+        href="/examples/components/buttons"
+        icon="arrow-left-circle-fill"
+        text="Expiring Button"
+        tooltip="Expires after 5 seconds"
+        expires={5}
+        expired-tooltip="This button has expired, refresh the page to get a new one."
+      />
+
       <ButtonLink
         href="/examples/forms/form_large"
         icon="link-45deg"
-        text="Link"
-        tooltip="Redirects the user"
+        text="Link to Page"
+        tooltip="Redirects to a page"
+      />
+
+      <ButtonLink
+        href={messageUrl}
+        icon="link-45deg"
+        text="Link to Message"
+        tooltip="Redirects the a message"
+      />
+
+      <Button
+        icon="circle"
+        text="Button"
+        tooltip="Does nothing"
+        badge-text="New"
+        badge-color="info"
       />
     </Grid>
   </Grid>
 
-  <Heading title="Modal Buttons" description="Buttons that open a static modal with content." />
+  <Heading title="Dialog Buttons" description="Buttons that open a static dialog with content." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonGroup>
-        <ModalButtonOpen
+        <DialogButtonOpen
           icon="justify-left"
           text="Content"
-          title="Hello World"
-          tooltip="Modal with static content"
-          modal-close>
+          tooltip="Dialog with static content"
+          dialog-close>
           <h1>Hello World</h1>
-          <p>Here is some modal data!</p>
+          <p>Here is some dialog data!</p>
           <Fragment slot="footer">
             <ButtonRedirect color="primary" href="/examples/forms/form_large" text="Go Back" icon="arrow-left-circle-fill" />
           </Fragment>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
 
-        <ModalButtonOpen
+        <DialogButtonOpen
           icon="arrow-clockwise"
           text="Form Refresh"
-          tooltip="Modal with a form that refreshes on success">
-          <Form modal
+          tooltip="Dialog with a form that refreshes on success">
+          <Form dialog
             action={actions.examples.testFormAction}
             props={{ method: 'refresh', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
@@ -206,14 +242,30 @@ import sidenav from '../_sidenav';
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
 
-        <ModalButtonOpen
+        <DialogButtonOpen
+          icon="window"
+          text="Form Replace"
+          tooltip="Dialog with a form that replaces success">
+          <Form dialog
+            action={actions.examples.testFormAction}
+            success-partial="/examples/forms/form_partial"
+            props={{ method: 'toast', type: 'success' }}>
+            <FormInputField label="First Name" name="first_name" required />
+            <FormInputField label="Last Name" name="last_name" required />
+
+            <FormButtonSubmit />
+            <FormButtonReset text="Reset and Close" />
+          </Form>
+        </DialogButtonOpen>
+
+        <DialogButtonOpen
           group-end
           icon="card-text"
           text="Form Toast"
-          tooltip="Modal with a form that pops up a toast on success">
-          <Form modal
+          tooltip="Dialog with a form that pops up a toast on success">
+          <Form dialog success-retain-dialog
             action={actions.examples.testFormAction}
             success-toast="/examples/test_form_toast"
             props={{ method: 'toast', type: 'success' }}>
@@ -223,87 +275,87 @@ import sidenav from '../_sidenav';
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </ModalButtonOpen>
+        </DialogButtonOpen>
       </ButtonGroup>
     </Grid>
   </Grid>
 
-  <Heading title="Dropdown Buttons" description="Buttons that open a static dropdown with content." />
+  <Heading title="Menu Buttons" description="Buttons that open a static menu with content." />
   <Grid row mb-4>
-    <Grid col-lg-12>
+    <Grid col-12>
       <ButtonGroup>
-        <DropdownButton
+        <MenuButton
           group
           icon="link-45deg"
           text="Links">
-          <DropdownHeading text="Heading" />
+          <MenuItemHeading text="Heading" />
           {[1, 2, 3].map(i => (
-            <DropdownLink href={Astro.url.pathname} text={`Link ${i}`} />
+            <MenuItemLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
           ))}
-          <DropdownDivider />
-          <DropdownLink href={Astro.url.pathname} text="Link 4" />
-        </DropdownButton>
+          <MenuItemDivider />
+          <MenuItemLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           group
           form
           icon="arrow-clockwise"
           text="Form Refresh">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
-            props={{ method: 'dropdown', type: 'success' }}>
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           group
           form
           icon="window"
-          text="Form Modal">
+          text="Form Dialog">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
-            success-modal="/examples/forms/form_modal"
-            props={{ method: 'dropdown', type: 'success' }}>
+            success-dialog="/examples/forms/form_dialog"
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
 
-        <DropdownButton
+        <MenuButton
           form
           align-end
           icon="code-square"
           text="Form Callback">
           <Form
-            dropdown
+            menu
             action={actions.examples.testFormAction}
             success-callback="action_callback"
-            props={{ method: 'dropdown', type: 'success' }}>
+            props={{ method: 'menu', type: 'success' }}>
             <FormInputField label="First Name" name="first_name" required />
             <FormInputField label="Last Name" name="last_name" required />
 
             <FormButtonSubmit />
             <FormButtonReset text="Reset and Close" />
           </Form>
-        </DropdownButton>
+        </MenuButton>
       </ButtonGroup>
     </Grid>
   </Grid>
 
   <Heading title="Callback Buttons" description="Buttons that run a callback and can have different sizes, colors, and icons." />
   <Grid row mb-4>
-    <Grid col-lg-12>
-      {['primary', 'secondary', 'info', 'success', 'warning', 'danger', 'light', 'dark'].map((type, idx) => (
+    <Grid col-12>
+      {['primary', 'secondary', 'accent', 'info', 'success', 'warning', 'danger', 'inverse'].map((type, idx) => (
         <ButtonCallback
           size="sm"
           color={type}
@@ -318,17 +370,20 @@ import sidenav from '../_sidenav';
 </Authenticated>
 
 <script>
-  astro.callbacks.add('action_callback', async function ({ input, data, toast, modal }) {
-    console.log(input, data, toast, modal);
+  import { callbacks } from '@kit/astro/client';
+
+  callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
+    console.log(input, data, toast, dialog);
     alert(JSON.stringify(data));
   });
 
-  astro.callbacks.add('endpoint_callback', async function ({ args, data }) {
-    console.log(args, data);
+  callbacks.add('endpoint_callback', async function ({ args, data, toast, dialog }) {
+    console.log(args, data, toast, dialog);
     alert(JSON.stringify(data));
   });
 
-  astro.callbacks.add('button_callback', async function ({ toast, icon, props }) {
+  callbacks.add('button_callback', async function ({ icon, text, partial, dialog, toast, props }) {
+    console.log(icon, text, partial, dialog, toast, props);
     await new Promise(r => setTimeout(r, 1000));
 
     toast.show({

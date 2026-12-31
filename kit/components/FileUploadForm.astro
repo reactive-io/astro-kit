@@ -3,58 +3,32 @@
 // Documentation: https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-UsingHTTPPOST.html
 import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
 
-import { long as uuid } from '../uuid';
+import { uuid } from '../crypto';
 import { htmlId, htmlKey } from './utilities';
 
-import { S3Client } from '@aws-sdk/client-s3';
-import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
+import { createPresignedUploadPost } from '../aws/s3';
 
 import Button from './Button.astro';
 import FormButtonSubmit from './FormButtonSubmit.astro';
 
-// Defaults: `maxSize` is 10 megabytes, `expires` is 10 minutes.
-// NOTE: A `redirect` parameter is required if loading as a server island.
-// You can learn more why at: https://docs.astro.build/en/guides/server-islands/#accessing-the-page-url-in-a-server-island
+// Defaults: `maxSize` is 1 megabyte, `expires` is 1 hour.
 const {
   'upload-button-icon': uploadButtonIcon = 'cloud-arrow-up-fill',
   'upload-button-text': uploadButtonText = 'Upload',
-  'reset-button-text': resetButtonText = 'Reset',
+  'reset-button-text': resetButtonText = 'Close',
   'success-redirect': successRedirect,
-  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME, prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, modal } = Astro.props;
+  label, description, bucket: Bucket = AWS_S3_DEFAULT_BUCKET_NAME,
+  prefix, filetypes, filename, 'max-size': maxSize = 1, expires = 3600, dialog } = Astro.props;
 
 const metauuid = uuid();
 const inputId = htmlKey('kit-file-input', htmlId(), 'file');
 const maxSizeBytes = parseInt(maxSize, 10) * 1024 * 1024;
 
-// NOTE: Set options using envrionmental variables: https://docs.aws.amazon.com/sdkref/latest/guide/environment-variables.html
-const client = new S3Client();
-
-// NOTE: The `'${filename}'` token is a reserved keyword where S3 maintains the original filename
-const Key = [prefix, (filename || '${filename}')].filter(i => i).join('/');
-
-const Fields = {
-  'bucket': Bucket,
-  'x-amz-meta-uuid': metauuid,
-};
-
-const [keycond, keyval] = filename
-  ? ['eq', Key]
-  : ['starts-with', prefix];
-
-const Conditions = [
-  ['eq', '$bucket', Bucket],
-  [keycond, '$key', keyval],
-  ['eq', '$x-amz-meta-uuid', metauuid],
-  ['starts-with', '$x-amz-meta-original-filename', ''],
-  ['starts-with', '$Content-Type', ''],
-  ['content-length-range', 0, maxSizeBytes],
-];
-
-const { url, fields } = await createPresignedPost(client, {
-  Bucket, Key, Fields, Conditions, Expires: expires,
+const { url, fields } = await createPresignedUploadPost(Bucket, {
+  prefix, filename, metauuid, filetypes, maxSizeBytes, expires,
 });
 ---
-<kit-file-upload data-config={JSON.stringify({ modal, filetypes, maxSizeBytes, successRedirect })}>
+<kit-file-upload data-config={JSON.stringify({ dialog, filetypes, maxSizeBytes, successRedirect })}>
   <form method="POST" action={url} enctype="multipart/form-data">
     <input type="hidden" name="bucket" value={fields.bucket} />
     <input type="hidden" name="key" value={fields.key} />
@@ -79,7 +53,7 @@ const { url, fields } = await createPresignedPost(client, {
     <div class="row mt-3">
       <div class="col">
         <FormButtonSubmit icon={uploadButtonIcon} text={uploadButtonText} disabled />
-        <Button type="reset" icon="x-square" text={resetButtonText} />
+        <Button type="reset" color="secondary" icon="x-square" text={resetButtonText} />
       </div>
       <div class="col d-flex align-items-center justify-content-end form-text">
         <span data-filesize></span><span class="ms-1" data-max-size-bytes>{maxSize} MB Limit</span>
@@ -89,10 +63,10 @@ const { url, fields } = await createPresignedPost(client, {
 </kit-file-upload>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
+  import { navigate } from '../astro/client';
   import { byteSize } from './utilities';
 
-  import { Modal } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Dialog } from 'bootstrap';
 
   customElements.define('kit-file-upload', class KitFileUpload extends HTMLElement {
     connectedCallback() {
@@ -113,41 +87,41 @@ const { url, fields } = await createPresignedPost(client, {
         const formAction = form.getAttribute('action');
         const formMethod = form.getAttribute('method');
 
-        const response = await fetch(formAction, {
-          method: formMethod,
-          body: formData,
-        });
+        try {
+          const response = await fetch(formAction, {
+            method: formMethod,
+            body: formData,
+          });
 
-        if (response.ok) {
-          if (config.successRedirect) {
-            navigate(config.successRedirect);
+          if (response.ok) {
+            navigate(config.successRedirect || location.href);
           }
           else {
-            navigate(location);
+            throw new Error();
           }
         }
-        else {
+        catch {
           alert('Error: File not uploaded, click "OK" to reload the page and try again.');
           location.reload();
         }
       });
 
-      function hideModal() {
-        const modalElem = form.closest('div .modal');
-        const modal = Modal.getInstance(modalElem);
-        modal.hide();
+      function hideDialog() {
+        const dialogElem = form.closest('dialog.dialog');
+        const dialog = Dialog.getInstance(dialogElem);
+        dialog?.hide();
       }
 
       form.addEventListener('reset', () => {
-        if (config.modal) hideModal();
+        if (config.dialog) hideDialog();
         spanFileSize.textContent = '';
       });
 
       file.addEventListener('change', () => {
         const fileObject = file.files[0];
-        const fileName = fileObject.name;
-        const fileType = fileObject.type;
-        const fileSize = fileObject.size;
+        const fileName = fileObject?.name;
+        const fileType = fileObject?.type;
+        const fileSize = fileObject?.size;
 
         if (fileObject) {
           const validFiletype = config.filetypes

@@ -1,12 +1,12 @@
 export const authenticated = false;
 
-import { ddbCookieName } from '@kit/aws/dynamodb-session';
+import { hasSession } from '@kit/astro/session';
 
-export async function GET({ cookies, redirect }) {
-  if (cookies.get(ddbCookieName)) {
-    return redirect('/home');
+export async function GET(context) {
+  if (hasSession(context)) {
+    return context.redirect('/home');
   }
   else {
-    return redirect('/login');
+    return context.redirect('/login');
   }
 }

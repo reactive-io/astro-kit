@@ -15,14 +15,14 @@ import FooterLinks from '@app/components/layout/FooterLinks.astro';
 
 const { title } = Astro.props;
 ---
-<Html>
+<Html theme={Astro.locals.theme}>
   <Head title={title} />
   <Body>
     <HeaderProgress />
     <Main>
       <HeaderLogoFull/>
       <div class="row">
-        <div class="col-lg-12">
+        <div class="col-12">
           <slot />
         </div>
       </div>

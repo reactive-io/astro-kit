@@ -2,6 +2,26 @@
 import Button from './Button.astro';
 
 const { head = [], load = true, small, responsive } = Astro.props;
+
+const widthClasses = {
+  'shrink': 'table-w-shrink',
+  'xs': 'table-w-xs',
+  'sm': 'table-w-sm',
+  'md': 'table-w-md',
+  'lg': 'table-w-lg',
+  '5%': 'table-w-5',
+  '10%': 'table-w-10',
+  '15%': 'table-w-15',
+  '20%': 'table-w-20',
+  '25%': 'table-w-25',
+  '30%': 'table-w-30',
+  '33%': 'table-w-33',
+  '40%': 'table-w-40',
+  '50%': 'table-w-50',
+  '60%': 'table-w-60',
+  '75%': 'table-w-75',
+  '100%': 'table-w-100',
+};
 ---
 {load
   ? <div class:list={{ 'table-responsive': responsive }}>
@@ -9,7 +29,8 @@ const { head = [], load = true, small, responsive } = Astro.props;
         class:list={['table', {
           'table-sm': small,
           'align-middle': Astro.props['align-middle'],
-          'align-bottom': Astro.props['align-bottom'] }]
+          'align-bottom': Astro.props['align-bottom'],
+        }]
         }>
         <thead>
           <tr>
@@ -17,7 +38,7 @@ const { head = [], load = true, small, responsive } = Astro.props;
               ? <slot name="head" />
               : head.map(item => (
                   item instanceof Object
-                    ? <th scope="col" width={item.width} colspan={item.colspan} style={{ minWidth: item.width }}>{item.text}</th>
+                    ? <th scope="col" colspan={item.colspan} class:list={[widthClasses[item.width]]}>{item.text}</th>
                     : <th scope="col">{item}</th>
                 ))
             }
@@ -32,3 +53,26 @@ const { head = [], load = true, small, responsive } = Astro.props;
       <Button text={Astro.props['load-text'] || 'Click Query To Begin'} icon={Astro.props['load-icon'] || 'filter-circle'} disabled />
     </div>
 }
+
+<style>
+  .table-w-shrink {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .table-w-xs { width: 3rem; }
+  .table-w-sm { width: 6rem; }
+  .table-w-md { width: 10rem; }
+  .table-w-lg { width: 15rem; }
+  .table-w-5  { width: 5%; }
+  .table-w-10 { width: 10%; }
+  .table-w-15 { width: 15%; }
+  .table-w-20 { width: 20%; }
+  .table-w-25 { width: 25%; }
+  .table-w-30 { width: 30%; }
+  .table-w-33 { width: 33.333%; }
+  .table-w-40 { width: 40%; }
+  .table-w-50 { width: 50%; }
+  .table-w-60 { width: 60%; }
+  .table-w-75 { width: 75%; }
+  .table-w-100 { width: 100%; }
+</style>

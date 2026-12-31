@@ -1,0 +1,21 @@
+---
+import Grid from '@kit/components/Grid.astro';
+import Heading from '@kit/components/Heading.astro';
+import Badge from '@kit/components/Badge.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+import sidenav from '../../_sidenav';
+import tabnav from './_tabnav';
+---
+<Authenticated title="Examples - Components - Other" sidenav={sidenav} tabnav={tabnav}>
+  <Heading title="Badges" />
+  <Grid row>
+    <Grid col-12>
+      <Badge icon="circle" text="Custom" color="primary" loading margin-end />
+      {['primary', 'accent', 'success', 'danger', 'warning', 'info', 'inverse', 'secondary'].map((color, idx) => (
+        <Badge icon={`${idx}-circle`} text={color} color={color} margin-end />
+      ))}
+    </Grid>
+  </Grid>
+</Authenticated>

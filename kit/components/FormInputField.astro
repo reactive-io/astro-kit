@@ -33,37 +33,39 @@ const {
   clearable,
   resetable,
   selectall,
+  autocomplete = false,
 } = Astro.props;
 
 const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputKey = htmlKey(inputClass, name, idx);
 const inputId = htmlKey(inputKey, htmlId());
+const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 ---
-<kit-form-input-field data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
+<kit-form-input-field class="form-field" data-config={JSON.stringify({ endpoint, redirect, redirectPopup })}>
   <label for={inputId} class="form-label">{timezone && <Icon name='clock-fill' tooltip={`Your timezone is ${timezone}`} margin-end />}{label} {required && <Asterisk />}</label>
-  <div class:list={['input-group', 'has-validation']}>
+  <div class="input-group">
     {icon && (<span class="input-group-text"><Icon name={icon} /></span>)}
     {prepend && (<span class="input-group-text">{prepend}</span>)}
     {clearable && <button data-clearable
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Clear">
-      <Icon name="eraser-fill" />
+      <Icon color="inverse" name="eraser-fill" />
     </button>}
     {resetable && <button data-resetable
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Reset">
-      <Icon name="arrow-counterclockwise" />
+      <Icon color="inverse" name="arrow-counterclockwise" />
     </button>}
     {clipboard && <button data-clipboard
       type="button"
-      class:list={['btn', 'btn-outline-dark']}
+      class:list={['btn-outline', 'theme-secondary', 'input-group-btn']}
       data-bs-tooltip="Copy to clipboard"
       data-bs-toast-icon="clipboard-fill"
       data-bs-toast-head={`${Astro.props['clipboard-label'] || label} Copied`}
       data-bs-toast-body={`${Astro.props['clipboard-label'] || label} has been copied to your clipboard.`}>
-      <Icon name="clipboard-fill" />
+      <Icon color="inverse" name="clipboard-fill" />
     </button>}
     <input
       id={inputId}
@@ -77,22 +79,23 @@ const inputId = htmlKey(inputKey, htmlId());
       value={value}
       placeholder={placeholder}
       inputmode={inputmode}
-      onfocus={selectall && 'this.select()'}
+      autocomplete={type === 'file' ? undefined : autocompleteAttr}
+      data-selectall={selectall ? '' : undefined}
       list={(options || endpoint) && `${inputId}-options`} />
     {append && (<span class="input-group-text">{append}</span>)}
     {redirect && (
       <a data-redirect-link
-        class:list={['btn', 'btn-primary']}
-        href={value ? `${redirect}/${value}` : redirect}
+        class:list={['btn-subtle', 'theme-primary']}
+        href={value ? `${redirect}/${encodeURIComponent(value)}` : redirect}
         data-astro-prefetch="false"
         target={redirectPopup && '_blank'}
         data-bs-tooltip={redirectPopup && 'Open New Window'}>
         <Fragment>{redirectPopup ? 'Open' : 'Go'}</Fragment>
-        <Loader hidden margin-start />
-        <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} margin-start />
+        <Loader hidden />
+        <Icon name={redirectPopup ? 'arrow-up-right-circle-fill' : 'arrow-right-circle-fill'} />
       </a>)}
-    <div class="invalid-feedback" />
   </div>
+  <div class="invalid-feedback" />
   {description && <div class="form-text">{description}</div>}
   {endpoint && <datalist id={`${inputId}-options`} />}
   {options && (
@@ -109,7 +112,7 @@ const inputId = htmlKey(inputKey, htmlId());
 
 <script>
   import { parse } from 'devalue';
-  import { navigate } from 'astro:transitions/client';
+  import { navigate, request } from '../astro/client';
 
   customElements.define('kit-form-input-field', class KitFormInputField extends HTMLElement {
     connectedCallback() {
@@ -125,6 +128,10 @@ const inputId = htmlKey(inputKey, htmlId());
       const redirectPopup = config.redirectPopup;
       const redirectHref = config.redirect;
       const endpointHref = config.endpoint;
+
+      if (input.hasAttribute('data-selectall')) {
+        input.addEventListener('focus', () => input.select());
+      }
 
       if (clipboardButton) {
         clipboardButton.addEventListener('click', () => {
@@ -150,22 +157,29 @@ const inputId = htmlKey(inputKey, htmlId());
       if (redirectHref) {
         const redirectIcon = redirectLink.querySelector('i');
         const redirectLoader = redirectLink.querySelector('kit-loader');
+        const disableRedirect = () => {
+          redirectLoader.show();
+          redirectLink.classList.add('disabled');
+          redirectLink.setAttribute('aria-disabled', 'true');
+          redirectLink.setAttribute('tabindex', '-1');
+          redirectIcon.classList.add('d-none');
+        };
 
-        redirectLink.addEventListener('click', () => {
+        redirectLink.addEventListener('click', (event) => {
+          if (redirectLink.classList.contains('disabled')) {
+            event.preventDefault();
+            return;
+          }
           redirectLink.blur();
 
           if (!redirectPopup) {
-            redirectLoader.show();
-            redirectLink.classList.add('disabled');
-            redirectIcon.classList.add('d-none');
+            disableRedirect();
           }
         });
 
         input.addEventListener('keydown', (event) => {
           if (event.key === 'Enter') {
-            redirectLoader.show();
-            redirectLink.classList.add('disabled');
-            redirectIcon.classList.add('d-none');
+            disableRedirect();
 
             input.blur();
             navigate(redirectLink.href);
@@ -176,7 +190,7 @@ const inputId = htmlKey(inputKey, htmlId());
       if (redirectHref || endpointHref) {
         input.addEventListener('input', (event) => {
           if (redirectHref) {
-            redirectLink.href = input.value ? `${redirectHref}/${input.value}` : redirectHref;
+            redirectLink.href = input.value ? `${redirectHref}/${encodeURIComponent(input.value)}` : redirectHref;
           }
           if (endpointHref) {
             this.endpointLookup(event, input, endpointHref);
@@ -187,7 +201,7 @@ const inputId = htmlKey(inputKey, htmlId());
 
     async endpointLookup(event, input, endpointHref) {
       if (input.value.length > 2 && event instanceof InputEvent) {
-        const resp = await fetch(`${endpointHref}?q=${input.value}`);
+        const resp = await request(`${endpointHref}?q=${encodeURIComponent(input.value)}`);
 
         if (resp.ok) {
           const text = await resp.text();

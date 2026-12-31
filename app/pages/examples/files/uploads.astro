@@ -10,25 +10,23 @@ import Authenticated from '@app/layouts/Authenticated.astro';
 
 import sidenav from '../_sidenav';
 
-const { user: user_id } = Astro.locals.session;
+const { claims: { sub: user_id } } = Astro.locals.cognito;
 
 const s3Prefix = `examples/${user_id}`;
 ---
 <Authenticated title="Examples - Files - Uploads" sidenav={sidenav}>
   <Grid row>
-    <Grid col-lg-4>
+    <Grid col-4>
       <Heading title="Single File" />
       <FileItem label="Avatar uploaded to S3" prefix={`${s3Prefix}/single`} filename="avatar.png" include-delete refresh-on-delete />
-      <FileUploadButton text="Upload Avatar" prefix={s3Prefix + '/single'} filename="avatar.png" filetypes={['image/png']} />
-      <div class="mt-4 mb-2">
-        <label>Avatar preview</label>
-      </div>
-      <FileImage size="100" prefix={`${s3Prefix}/single`} filename="avatar.png" circle border="2px solid gray" />
+      <FileUploadButton text="Upload Avatar" prefix={`${s3Prefix}/single`} filename="avatar.png" filetypes={['image/png']} />
+      <div class="form-label mt-4 mb-2">Avatar preview</div>
+      <FileImage size="100" prefix={`${s3Prefix}/single`} filename="avatar.png" circle border />
     </Grid>
-    <Grid col-lg-8>
+    <Grid col-8>
       <Heading title="Multiple Files" />
       <FileItemList label="Files uploaded to S3" prefix={`${s3Prefix}/multiple`} include-preview include-download include-delete include-size />
-      <FileUploadButton text="Upload File" prefix={s3Prefix + '/multiple'} filetypes={['image/jpeg', 'image/png']} max-size="1" />
+      <FileUploadButton text="Upload File" prefix={`${s3Prefix}/multiple`} filetypes={['image/jpeg', 'image/png']} max-size="1" />
     </Grid>
   </Grid>
 </Authenticated>

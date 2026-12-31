@@ -13,9 +13,9 @@ const html = await Promise.all(data.map(async (item, num) => (
 ---
 <Fragment set:html={html} />
 <tr class="footer">
-  <td colspan="100%" style={{ tableLayout: 'fixed', width: '100%', paddingTop: '1em' }}>
+  <td colspan="100%">
     <div class:list={['d-flex', 'align-items-center']}>
-      <div class:list={['col-3', 'text-light']}>
+      <div class:list={['col-3', 'fg-secondary']}>
         {total || count} Items {(partial && more) ? 'Loaded' : 'Total'}
       </div>
       <div class:list={['col', 'text-center']}>
@@ -26,7 +26,7 @@ const html = await Promise.all(data.map(async (item, num) => (
               partial={partial}
               partial-parent="table"
               partial-target="tbody"
-              partial-position="beforeend"
+              partial-position="append"
               remove-parent="tr.footer"
               props={more}
             />
@@ -39,3 +39,15 @@ const html = await Promise.all(data.map(async (item, num) => (
     </div>
   </td>
 </tr>
+
+<style>
+  tr.footer {
+    border-bottom-color: transparent;
+  }
+
+  tr.footer > td {
+    table-layout: fixed;
+    width: 100%;
+    padding-top: 1em;
+  }
+</style>

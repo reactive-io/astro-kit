@@ -1,5 +1,11 @@
 ---
-import Logo from '@app/assets/images/astro-icon-dark.svg';
+import LogoLight from '@app/assets/images/astro-icon-light.svg';
+import LogoDark from '@app/assets/images/astro-icon-dark.svg';
+
+const Logo = {
+  light: LogoDark,
+  dark: LogoLight,
+}[Astro.locals.theme];
 ---
-<h1 class="d-none">Astro Kit</h1>
+<h1 class="visually-hidden">Astro Kit</h1>
 <h3 class="my-4 text-center"><Logo /></h3>

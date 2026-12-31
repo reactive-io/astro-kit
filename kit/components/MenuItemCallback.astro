@@ -1,0 +1,119 @@
+---
+import { stringify } from 'devalue';
+
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import Loader from './Loader.astro';
+
+const {
+  id,
+  icon = 'circle-fill',
+  text = 'Click',
+  tooltip,
+  callback,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+  'remove-parent': removeParent,
+} = Astro.props;
+
+const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['callback-props']);
+---
+<kit-menu-item-callback
+  data-config={JSON.stringify({ icon, text, callback, callbackProps, removeParent })}>
+  <button
+    id={id}
+    type="button"
+    class="menu-item"
+    data-bs-tooltip={tooltip}>
+    <Loader hidden />
+    {icon && <Icon name={icon} />}
+    {text}
+    {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+  </button>
+</kit-menu-item-callback>
+
+<script>
+  import { Menu } from 'bootstrap';
+  import { parse } from 'devalue';
+  import { callbacks, partial } from '../astro/client';
+
+  customElements.define('kit-menu-item-callback', class KitMenuItemCallback extends HTMLElement {
+    enable() {
+      this.button.disabled = false;
+      this.loader.hide();
+      this.icon?.classList.remove('d-none');
+    }
+
+    disable() {
+      this.button.disabled = true;
+      this.loader.hide();
+      this.icon?.classList.remove('d-none');
+    }
+
+    loading() {
+      this.button.disabled = true;
+      this.loader.show();
+      this.icon?.classList.add('d-none');
+    }
+
+    hideMenu() {
+      const menuElem = this.closest('.menu');
+      const toggleElem = menuElem?.previousElementSibling?.matches?.('[data-bs-toggle="menu"]')
+        ? menuElem.previousElementSibling
+        : menuElem?.parentElement?.querySelector('[data-bs-toggle="menu"]');
+      if (toggleElem) Menu.getInstance(toggleElem)?.hide();
+    }
+
+    constructor() {
+      super();
+      this.button = this.querySelector('button');
+      this.loader = this.querySelector('kit-loader');
+      this.icon = this.button.querySelector('i');
+    }
+
+    async connectedCallback() {
+      const config = JSON.parse(this.dataset.config);
+      const removeParent = config.removeParent;
+      const removeParentElement = removeParent && removeParent === true
+        ? this
+        : this.closest(removeParent);
+
+      const dialog = document.querySelector('kit-layout-dialog');
+      const toast = document.querySelector('kit-layout-toast');
+
+      this.button.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        this.loading();
+
+        const props = config.callbackProps && parse(config.callbackProps);
+
+        const icon = config.icon;
+        const text = config.text;
+
+        try {
+          await callbacks.use(config.callback, {
+            icon, text, partial, dialog, toast, props,
+          });
+        }
+        catch (error) {
+          if (document.contains(this)) this.enable();
+          throw error;
+        }
+
+        if (removeParent) {
+          removeParentElement.remove();
+        }
+        else if (document.contains(this)) {
+          this.enable();
+          this.hideMenu();
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  kit-menu-item-callback {
+    display: contents;
+  }
+</style>

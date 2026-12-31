@@ -5,25 +5,15 @@ import { ClientRouter } from 'astro:transitions';
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width">
   <link rel="icon" type="image/x-icon" href="/favicon.svg">
+  <style is:global>
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+  </style>
   <slot />
   <ClientRouter />
   <title>{Astro.props.title}</title>
+  <meta name="astro-route" content={Astro.routePattern} />
+  {Astro.props.config && <meta name="astro-config" content={JSON.stringify(Astro.props.config)} />}
 </head>
-
-<script define:vars= {{ config: Astro.props.config }}>
-  window.astro = { config };
-  window.astro.callbacks = { all: {} };
-  window.astro.callbacks.add = function (name, callback) {
-    const path = window.location.pathname;
-    window.astro.callbacks.all[path] ||= {};
-    window.astro.callbacks.all[path][name] = callback;
-  };
-  window.astro.callbacks.get = function (name) {
-    const path = window.location.pathname;
-    return (window.astro.callbacks.all[path] ?? {})[name];
-  };
-  window.astro.callbacks.use = function (name, args = {}) {
-    const callback = window.astro.callbacks.get(name);
-    if (callback) return callback(args);
-  };
-</script>

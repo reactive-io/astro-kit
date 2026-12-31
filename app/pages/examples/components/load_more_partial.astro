@@ -1,13 +1,13 @@
 ---
 export const partial = true;
 
-import getProps from '@kit/astro/secureProps';
+import secureProps from '@kit/astro/secureProps';
 
 import Grid from '@kit/components/Grid.astro';
 import Link from '@kit/components/Link.astro';
 import LoadMore from '@kit/components/LoadMore.astro';
 
-let { total = 0, begin = 0, until = 10 } = await getProps(Astro);
+let { total = 0, begin = 0, until = 10 } = await secureProps(Astro);
 
 import people from '../_people';
 
@@ -21,8 +21,8 @@ const more = people[begin] && { total, begin, until };
 ---
 <LoadMore data={selected} more={more} total={total} partial="/examples/components/load_more_partial">
   {({ id, email, full_name }, idx) => <Grid row border-bottom py-1 mx-0>
-    <Grid col-lg-4>{idx + 1} - {full_name}</Grid>
-    <Grid col-lg-4><Link href={`/people/${id}`} icon="person-badge" text={id} /></Grid>
-    <Grid col-lg-4><Link href={`mailto:${email}`} icon="envelope" text={email} /></Grid>
+    <Grid col-4>{idx + 1} - {full_name}</Grid>
+    <Grid col-4><Link href={`/people/${id}`} icon="person-badge" text={id} /></Grid>
+    <Grid col-4><Link href={`mailto:${email}`} icon="envelope" text={email} /></Grid>
   </Grid>}
 </LoadMore>

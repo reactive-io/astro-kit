@@ -14,16 +14,16 @@ const confirmMessage = confirm === true
   : confirm;
 ---
 <kit-form-input-checkbox data-confirm={confirmMessage}>
-  <div class="form-check">
+  <div class="form-field">
     <input
       id={inputId}
-      class:list={['form-check-input', 'kit-form-input', inputClass]}
+      class:list={['check', 'kit-form-input', inputClass]}
       data-key={inputKey}
       type="checkbox"
       name={name}
       checked={value}
       disabled={disabled} />
-    <label for={inputId} class="form-check-label">{label} {required && <Asterisk />}</label>
+    <label for={inputId}>{label} {required && <Asterisk />}</label>
     <div class="invalid-feedback" />
     {description && (<div class="form-text">{description}</div>)}
   </div>

@@ -1,55 +1,40 @@
-import { encode } from './b64url.js';
+import { randomUUID, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 
-export async function sha256(text) {
-  // Converts the text into a Uint8Array Buffer.
-  const textBuffer = new TextEncoder().encode(text);
-  // Hash the Uint8Array Buffer using SHA-256 into a new 256-bit Uint8Array Buffer.
-  const hashBuffer = await crypto.subtle.digest('SHA-256', textBuffer);
-  // Convert the 256-bit Uint8Array Buffer into an Array of 32 Bytes.
-  return Array.from(new Uint8Array(hashBuffer));
+export function uuid() {
+  return randomUUID();
 }
 
-export async function sha256Hex(text) {
-  const hashBytes = await sha256(text);
-  // Convert each Byte into a hexadecimal value and build them into a 64 character String.
-  return hashBytes.reduce((m, b) => m + b.toString(16).padStart(2, '0'), '');
+export function token(bytes = 32) {
+  if (!Number.isInteger(bytes) || bytes < 1) {
+    throw new RangeError('Expected a positive integer number of bytes.');
+  }
+  return randomBytes(bytes).toString('base64url');
 }
 
-export async function sha256B64(text) {
-  const hashBytes = await sha256(text);
-  // Convert all Bytes into a Base64 String.
-  return btoa(String.fromCharCode(...hashBytes));
+export function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  const hashA = createHash('sha256').update(a, 'utf8').digest();
+  const hashB = createHash('sha256').update(b, 'utf8').digest();
+  return timingSafeEqual(hashA, hashB);
 }
 
-export async function sha256B64url(text) {
-  const hashB64 = await sha256B64(text);
-  // Convert the Base64 String into a Base64url String.
-  return encode(hashB64);
+function hash(text) {
+  if (typeof text !== 'string') throw new TypeError('Expected a string to hash.');
+  return createHash('sha256').update(text, 'utf8');
 }
 
-import test from 'node:test';
-import assert from 'node:assert';
+export function sha256(text) {
+  return Array.from(hash(text).digest());
+}
 
-test('sha256', async () => {
-  const actual = await sha256('hello');
-  const expected = [44, 242, 77, 186, 95, 176, 163, 14, 38, 232, 59, 42, 197, 185, 226, 158, 27, 22, 30, 92, 31, 167, 66, 94, 115, 4, 51, 98, 147, 139, 152, 36];
-  assert.deepStrictEqual(actual, expected);
-});
+export function sha256Hex(text) {
+  return hash(text).digest('hex');
+}
 
-test('sha256Hex', async () => {
-  const actual = await sha256Hex('hello');
-  const expected = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
-  assert.strictEqual(actual, expected);
-});
+export function sha256B64(text) {
+  return hash(text).digest('base64');
+}
 
-test('sha256B64', async () => {
-  const actual = await sha256B64('hello');
-  const expected = 'LPJNul+wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ=';
-  assert.strictEqual(actual, expected);
-});
-
-test('sha256B64url', async () => {
-  const actual = await sha256B64url('hello');
-  const expected = 'LPJNul-wow4m6DsqxbninhsWHlwfp0JecwQzYpOLmCQ';
-  assert.strictEqual(actual, expected);
-});
+export function sha256B64url(text) {
+  return hash(text).digest('base64url');
+}

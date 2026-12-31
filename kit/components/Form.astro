@@ -1,7 +1,7 @@
 ---
 import { stringify } from 'devalue';
 import { htmlKey } from './utilities';
-import { toSecureProps } from '../astro/secureProps';
+import { toActionProps } from '../astro/secureProps';
 
 import AlertBox from './AlertBox.astro';
 
@@ -10,8 +10,8 @@ const { pathname } = Astro.url;
 const {
   id,
   button,
-  dropdown,
-  modal,
+  menu,
+  dialog,
   method = 'POST',
   action,
   confirm,
@@ -24,82 +24,86 @@ const {
   'success-partial': successPartial,
   'success-partial-parent': successPartialParent,
   'success-partial-target': successPartialTarget,
-  'success-modal': successModal,
-  'success-modal-size': successModalSize,
-  'success-modal-icon': successModalIcon,
-  'success-modal-head': successModalHead,
-  'success-modal-redirect': successModalRedirect,
+  'success-dialog': successDialog,
+  'success-dialog-size': successDialogSize,
+  'success-dialog-icon': successDialogIcon,
+  'success-dialog-head': successDialogHead,
+  'success-dialog-redirect': successDialogRedirect,
   'success-toast': successToast,
   'success-toast-icon': successToastIcon,
   'success-toast-head': successToastHead,
   'success-toast-body': successToastBody,
   'success-callback': successCallback,
   'success-remove-parent': successRemoveParent,
+  'success-retain-inputs': successRetainInputs,
   'error-toast-icon': errorToastIcon,
   'error-toast-head': errorToastHead,
   'error-toast-body': errorToastBody,
   'error-scroll': errorScroll,
 } = Astro.props;
 
-// If button, dropdown, or error-toast is set then show Errors with a Toast instead of the AlertBox
-const errorToast = button || dropdown || Astro.props['error-toast'];
+// If button, menu, or error-toast is set then show Errors with a Toast instead of the AlertBox
+const errorToast = button || menu || Astro.props['error-toast'];
 
 // If partial is given then:
 //   If success-partial-target and success-partial-position are both given then use the position value.
-//   If success-partial-target is given but success-partial-position is `undefined` position = 'innerHTML'
-//   If success-partial-target and success-partial-position are both `undefined` position = 'outerHTML'
-// If position is provided, see insertAdjacentHTML Documentation: https://developer.mozilla.org/en-US/docs/Web/API/Element/insertAdjacentHTML
+//   If success-partial-target is given but success-partial-position is `undefined` position = 'insert'
+//   If success-partial-target and success-partial-position are both `undefined` position = 'replace'
+// Position values: 'insert', 'replace', 'before', 'prepend', 'append', 'after', 'text' (see client-core.js partial()).
 const successPartialPosition = successPartial
   ? successPartialTarget || Astro.props['success-partial-position']
     ? Astro.props['success-partial-position']
     : successPartialParent || successPartialTarget
-      ? 'innerHTML' // Insert the partial into the target element.
-      : 'outerHTML' // Replace the Form with the partial response.
+      ? 'insert' // Insert the partial into the target element.
+      : 'replace' // Replace the Form with the partial response.
   : undefined;
 
 const successCallbackArgs = successCallback
   && Astro.props['success-callback-args']
   && stringify(Astro.props['success-callback-args']);
 
-const action_params = new URLSearchParams(action.queryString);
-
-input.p = await toSecureProps(props);
+const actionParams = new URLSearchParams(action.queryString);
+const hiddenInputs = {
+  ...input,
+  _p: await toActionProps(Astro, actionParams.get('_action'), props),
+};
 
 for (const [key, value] of Object.entries(params)) {
-  action_params.set(key, value);
+  actionParams.set(key, value);
 }
 
 const inputClass = htmlKey('kit-form-input', pathname);
 ---
 <kit-form
+  class:list={[{ 'kit-button': button }]}
   data-config={JSON.stringify({
     inputClass,
-    button, dropdown, modal, confirm,
+    button, menu, dialog, confirm,
     successRefresh, successRedirect, successReload,
     successPartial, successPartialParent, successPartialTarget, successPartialPosition,
-    successModal, successModalIcon, successModalHead, successModalSize, successModalRedirect,
+    successDialog, successDialogIcon, successDialogHead, successDialogSize, successDialogRedirect,
     successToast, successToastIcon, successToastHead, successToastBody,
     successCallback, successCallbackArgs,
-    successRemoveParent,
+    successRemoveParent, successRetainInputs,
     errorToast, errorToastIcon, errorToastHead, errorToastBody,
     errorScroll,
   })}>
   <form
     id={id}
     method={method}
-    action={`?${action_params}`}
+    action={`?${actionParams}`}
     enctype="multipart/form-data"
-    class:list={[{ 'px-3': dropdown, 'd-inline-block': button }]}
+    class:list={[{ 'px-3': menu, 'd-inline-block': button }]}
     novalidate>
     {!errorToast && (
       <div data-input-error-alert class:list={['alert-box', 'd-none']}>
-        <AlertBox type="danger" text="Your Form Has Invalid Input" body="The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues." />
+        <AlertBox dismissible={false} type="danger" text="Your Form Has Invalid Input" body="The form you submitted has invalid input fields. Please review each input field that is highlighted in red and fix any issues." />
       </div>
       <div data-action-error-alert class:list={['alert-box', 'd-none']}>
-        <AlertBox type="danger" text="Your Form Has A Problem" />
+        <AlertBox dismissible={false} type="danger" text="Your Form Has A Problem" />
       </div>
     )}
-    {Object.entries(input).map(([name, value]) => (
+    {Object.entries(hiddenInputs).map(([name, value]) => (
       Array.isArray(value)
         ? value.map(item => <input type="hidden" name={name} value={item} />)
         : <input type="hidden" name={name} value={value} />
@@ -110,17 +114,16 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
 <script>
   import { isInputError } from 'astro:actions';
-  import { navigate } from 'astro:transitions/client';
+  import { navigate, request, callbacks, partial } from '../astro/client';
   import { parse } from 'devalue';
 
-  import { Modal, Dropdown } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Dialog, Menu } from 'bootstrap';
 
-  import { htmlKey, partial } from './utilities';
+  import { htmlKey } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {
       super();
-      this.actionConfig = window.astro.config.action;
       this.config = JSON.parse(this.dataset.config);
 
       this.form = this.querySelector('form');
@@ -160,8 +163,8 @@ const inputClass = htmlKey('kit-form-input', pathname);
       });
 
       this.form.addEventListener('reset', () => {
-        if (this.config.modal) this.hideModal();
-        if (this.config.dropdown) this.hideDropdown();
+        if (this.config.dialog) this.hideDialog();
+        if (this.config.menu) this.hideMenu();
 
         // Hide all AlertBoxes and reset Input issue Highlights.
         for (const alertBox of Array.from(this.getElementsByClassName('alert-box'))) {
@@ -174,7 +177,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
         }
 
         // FormInputList and FormInputSelectList components must be reset manually as they use JavaScript.
-        const formInputLists = this.querySelectorAll('kit-form-input-list, ion-form-input-select-list');
+        const formInputLists = this.querySelectorAll('kit-form-input-list, kit-form-input-select-list');
         // Using setTimeout ensures the reset happens after the form reset event.
         setTimeout(() => {
           Array.from(formInputLists).forEach((formInputList) => {
@@ -185,10 +188,8 @@ const inputClass = htmlKey('kit-form-input', pathname);
     }
 
     async submitForm() {
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
-
-      const formCSRFToken = this.actionConfig?.csrf.token;
 
       const formData = new FormData(this.form);
       const formAction = this.form.getAttribute('action');
@@ -202,7 +203,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       const successPartialParent = this.config.successPartialParent;
       const successPartialTarget = this.config.successPartialTarget;
       const successPartialPosition = this.config.successPartialPosition;
-      const successModal = this.config.successModal;
+      const successDialog = this.config.successDialog;
       const successToast = this.config.successToast;
 
       const successRemoveParent = this.config.successRemoveParent;
@@ -216,24 +217,17 @@ const inputClass = htmlKey('kit-form-input', pathname);
         body: formData,
       };
 
-      if (formCSRFToken) formActionOptions.headers['x-action-csrf-token'] = formCSRFToken;
       if (successCallback || successToast) formActionOptions.headers['x-action-result'] = 'true';
 
-      const response = await fetch(formAction, formActionOptions);
+      const response = await request(formAction, formActionOptions);
       const responseRedirect = response.headers.get('x-action-redirect');
 
       if (response.ok) {
         if (successReload || responseRedirect || successRedirect || successRefresh) {
-          const redirect = responseRedirect || successRedirect || location;
-          if (successReload) {
-            return document.location = redirect;
-          }
-          else {
-            return navigate(redirect);
-          }
+          return navigate(responseRedirect || successRedirect || location.href, { reload: successReload });
         }
 
-        if (successPartial || successModal || successToast || successCallback) {
+        if (successPartial || successDialog || successToast || successCallback) {
           if (successPartial) {
             const targetElement = (successPartialParent || successPartialTarget)
               ? successPartialParent && successPartialTarget
@@ -243,33 +237,37 @@ const inputClass = htmlKey('kit-form-input', pathname);
                   : document.querySelector(successPartialTarget)
               : this;
 
-            const partialResponse = await fetch(successPartial);
-            const partialResponseBody = await partialResponse.text();
-
-            await partial(partialResponseBody, targetElement, successPartialPosition);
+            const partialResponse = await request(successPartial);
+            if (partialResponse.ok) {
+              const partialResponseBody = await partialResponse.text();
+              partial(partialResponseBody, targetElement, successPartialPosition);
+            }
           }
 
-          if (successModal) {
-            const modalResponse = await fetch(successModal);
-            const modalResponseBody = await modalResponse.text();
-            const modalResponseIcon = modalResponse.headers.get('x-modal-icon');
-            const modalResponseSize = modalResponse.headers.get('x-modal-size');
-            const modalResponseHead = modalResponse.headers.get('x-modal-head');
-            const modalResponseRedirect = modalResponse.headers.get('x-modal-redirect');
+          if (successDialog) {
+            const dialogResponse = await request(successDialog);
+            if (dialogResponse.ok) {
+              const dialogResponseBody = await dialogResponse.text();
+              const dialogResponseIcon = dialogResponse.headers.get('x-dialog-icon');
+              const dialogResponseSize = dialogResponse.headers.get('x-dialog-size');
+              const dialogResponseHead = dialogResponse.headers.get('x-dialog-head');
+              const dialogResponseRedirect = dialogResponse.headers.get('x-dialog-redirect');
 
-            modal.show({
-              body: modalResponseBody,
-              size: (modalResponseSize || this.config.successModalSize),
-              icon: (modalResponseIcon || this.config.successModalIcon || 'check-circle-fill'),
-              head: (modalResponseHead || this.config.successModalHead || 'Success: Request Complete'),
-              redirect: (modalResponseRedirect || this.config.successModalRedirect),
-            });
+              dialog.show({
+                body: dialogResponseBody,
+                size: (dialogResponseSize || this.config.successDialogSize),
+                icon: (dialogResponseIcon || this.config.successDialogIcon || 'check-circle-fill'),
+                head: (dialogResponseHead || this.config.successDialogHead || 'Success: Request Complete'),
+                redirect: (dialogResponseRedirect || this.config.successDialogRedirect),
+              });
+            }
           }
+
+          const resultData = (successToast || successCallback)
+            ? parse(await response.text())
+            : undefined;
 
           if (successToast) {
-            const resultText = await response.text();
-            const resultData = parse(resultText);
-
             toast.show({
               icon: (resultData.toast?.icon || this.config.successToastIcon || 'check-circle-fill'),
               head: (resultData.toast?.head || this.config.successToastHead || 'Success: Request Complete'),
@@ -280,12 +278,16 @@ const inputClass = htmlKey('kit-form-input', pathname);
           if (successCallback) {
             const callbackArgs = this.config.successCallbackArgs && parse(this.config.successCallbackArgs);
 
-            const resultText = await response.text();
-            const resultData = parse(resultText);
-            await window.astro.callbacks.use(successCallback, {
-              partial, modal, toast,
-              args: callbackArgs, input: formData, data: resultData,
-            });
+            try {
+              await callbacks.use(successCallback, {
+                partial, dialog, toast,
+                args: callbackArgs, input: formData, data: resultData,
+              });
+            }
+            catch (error) {
+              if (document.contains(this)) this.formButtonSubmit.enable();
+              throw error;
+            }
           }
 
           if (successRemoveParent) {
@@ -299,17 +301,17 @@ const inputClass = htmlKey('kit-form-input', pathname);
           if (document.contains(this)) {
             document.activeElement.blur();
 
-            if (this.config.modal) this.hideModal();
-            if (this.config.dropdown) this.hideDropdown();
+            if (!this.config.successRetainInputs) this.resetForm();
+            if (this.config.dialog) this.hideDialog();
+            if (this.config.menu) this.hideMenu();
 
-            this.resetForm();
             this.formButtonSubmit.enable();
             this.highlightIssues();
           }
         }
         else {
           // If no success options are provided, just refresh the current page.
-          return navigate(location);
+          return navigate(location.href);
         }
       }
       else {
@@ -369,7 +371,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
       for (const formInput of formInputs) {
         const inputKey = formInput.dataset.key;
-        const parentElem = formInput.parentElement;
+        const parentElem = formInput.closest('.form-field') || formInput.parentElement;
         const headingElem = formInput.closest('kit-heading');
         const issueField = parentElem.querySelector('.invalid-feedback');
         const inputIssue = issueMap.get(inputKey);
@@ -390,9 +392,9 @@ const inputClass = htmlKey('kit-form-input', pathname);
             headingElem.expand();
           }
 
-          // Add issue highlight to TinyMCE Editor
+          // Add issue highlight to rich-text editor
           if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
-            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '#dc3545';
+            parentElem.querySelector('.kit-richtext')?.classList.add('is-invalid');
           }
         }
         else {
@@ -402,24 +404,24 @@ const inputClass = htmlKey('kit-form-input', pathname);
             issueField.textContent = '';
           }
 
-          // Remove issue highlight to TinyMCE Editor
+          // Remove issue highlight from rich-text editor
           if (formInput.type === 'textarea' && formInput.dataset.type === 'richtext') {
-            parentElem.querySelector('div[role="application"].tox.tox-tinymce').style['border-color'] = '';
+            parentElem.querySelector('.kit-richtext')?.classList.remove('is-invalid');
           }
         }
       }
     }
 
-    hideModal() {
-      const modalElem = this.form.closest('div.modal');
-      const modal = Modal.getInstance(modalElem);
-      modal.hide();
+    hideDialog() {
+      const dialogElem = this.form.closest('dialog.dialog');
+      const dialog = Dialog.getInstance(dialogElem);
+      dialog?.hide();
     }
 
-    hideDropdown() {
-      const dropdownElem = this.form.closest('ul.dropdown-menu');
-      const dropdown = new Dropdown(dropdownElem);
-      dropdown.hide();
+    hideMenu() {
+      const menuElem = this.form.closest('div.btn-group').querySelector('[data-bs-toggle="menu"]');
+      const menu = Menu.getInstance(menuElem);
+      menu?.hide();
     }
 
     resetForm() {

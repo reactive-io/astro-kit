@@ -1,38 +1,34 @@
 ---
-// Derived from the Bootstrap Sidebars Example: https://getbootstrap.com/docs/5.3/examples/sidenavs/
-
-import { htmlKey } from '../utilities';
+import { htmlKey, createBuildPath, isPathActive } from '../utilities';
 
 import Heading from '../Heading.astro';
 
-const { sidenav } = Astro.props;
+const { sidenav: { base, paths } } = Astro.props;
+
+const buildPath = createBuildPath(base);
+
 const currentPath = Astro.url.pathname.split('/').slice(1);
 
 const sidenavClass = htmlKey('kit-layout-sidenav', currentPath[0]);
-
-function path() {
-  return '/' + Array.from(arguments).flat().filter(i => i).join('/');
-}
 ---
 <kit-layout-sidenav transition:persist={sidenavClass} >
-  {sidenav.map(([title, groups]) => (
+  {paths.map(([title, groups]) => (
     <Heading title={title} sidenav />
     <ul class:list={['sidenav', 'list-unstyled', 'mb-0']}>
-      {groups.map(([group, path1, pages, { expand } = {}] = []) => (
-        group
+      {groups.map(([group, path1, pages, { expand } = {}] = []) => {
+        return group
           ? <li class:list={['sidenav-group', 'mb-1']}>
               <button
-                class:list={['sidenav-group-name', 'btn', 'btn-toggle', 'd-inline-flex', 'align-items-center', 'border-0']}
+                class:list={['sidenav-group-name', 'btn-toggle', 'd-inline-flex', 'align-items-center']}
                 data-bs-toggle="collapse"
                 data-bs-target={`#${sidenavClass}-${path1}`}
-                aria-expanded={expand || (path(currentPath.slice(0, 2)) === path(currentPath[0], path1))}>{group}</button>
-              <div id={`${sidenavClass}-${path1}`} class:list={['collapse', { show: expand || (path(currentPath.slice(0, 2)) === path(currentPath[0], path1)) }]}>
+                aria-expanded={expand || isPathActive(Astro.url.pathname, buildPath(path1))}>{group}</button>
+              <div id={`${sidenavClass}-${path1}`} class:list={['collapse', 'collapse-instant', { show: expand || isPathActive(Astro.url.pathname, buildPath(path1)) }]}>
                 <ul class:list={['btn-toggle-nav', 'list-unstyled', 'fw-normal', 'pb-1', 'small']}>
                   {pages.map(([page, path2, { reload } = {}]) => (
                     <li class="sidenav-page"><a
-                      href={path(currentPath[0], path1, path2)}
-                      class:list={['sidenav-page-link', 'link-dark', 'd-inline-flex', 'text-decoration-none', { 'selected active': (path(currentPath.slice(0, 3)) === path(currentPath[0], path1, path2)) }]}
-                      onclick="this.classList.add('selected')"
+                      href={buildPath(path1, path2)}
+                      class:list={['sidenav-page-link', 'fg-body', 'd-inline-flex', 'text-decoration-none', { 'selected active': isPathActive(Astro.url.pathname, buildPath(path1, path2)) }]}
                       data-astro-prefetch={reload && 'false'}
                       data-astro-reload={reload}>{page}</a>
                     </li>
@@ -40,29 +36,25 @@ function path() {
                 </ul>
               </div>
             </li>
-          : <li class:list={['border-top', 'my-3']}></li>
-      ))}
+          : <li class:list={['border-top', 'my-3']}></li>;
+      })}
     </ul>
   ))}
 </kit-layout-sidenav>
 
 <script>
+  import { isPathActive } from '../utilities';
+
   document.addEventListener('astro:page-load', () => {
     const sidenav = document.querySelector('kit-layout-sidenav');
 
     if (sidenav) {
-      const [, path1, path2, path3] = location.pathname.split('/');
-      const path = [path1, path2, path3].join('/');
-
-      Array.from(document.querySelector('kit-layout-sidenav').querySelectorAll('a.sidenav-page-link')).map((a) => {
-        const [, href1, href2, href3] = new URL(a).pathname.split('/');
-        const href = [href1, href2, href3].join('/');
-
-        if (path === href) {
-          a.classList.add('active');
+      sidenav.querySelectorAll('a.sidenav-page-link').forEach((a) => {
+        if (isPathActive(location.pathname, a.pathname)) {
+          a.classList.add('selected', 'active');
           const div = a.closest('div.collapse');
           div.classList.add('show');
-          div.previousSibling.ariaExpanded = 'true';
+          div.previousElementSibling.ariaExpanded = 'true';
         }
         else {
           a.classList.remove('selected', 'active');
@@ -70,4 +62,75 @@ function path() {
       });
     }
   });
+
+  document.addEventListener('click', (event) => {
+    event.target.closest?.('kit-layout-sidenav a.sidenav-page-link')?.classList.add('selected');
+  });
 </script>
+
+<style>
+  ul.sidenav .btn-toggle {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    line-height: inherit;
+    cursor: pointer;
+    padding: .25rem .5rem;
+    font-weight: 600;
+  }
+
+  ul.sidenav .btn-toggle:hover {
+    color: color-mix(in srgb, currentColor 70%, transparent);
+  }
+
+  ul.sidenav .btn-toggle::before {
+    width: 1.25em;
+    line-height: 0;
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%280,0,0,.8%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
+    transition: transform .35s ease;
+    transform-origin: .5em 50%;
+  }
+
+  :global([data-bs-theme="dark"]) ul.sidenav .btn-toggle::before {
+    content: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='rgba%28255,255,255,.5%29' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M5 14l6-6-6-6'/%3e%3c/svg%3e");
+  }
+
+  ul.sidenav .btn-toggle[aria-expanded="true"]::before {
+    transform: rotate(90deg);
+  }
+
+  ul.sidenav .btn-toggle-nav a {
+    margin-left: 1.25rem;
+    padding: .225rem .5rem;
+  }
+
+  ul.sidenav .btn-toggle-nav a:hover {
+    margin-left: .5rem;
+    color: color-mix(in srgb, currentColor 70%, transparent);
+  }
+
+  ul.sidenav .btn-toggle-nav a:hover:before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%280,0,0,.8%29' fill='none' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
+  }
+
+  :global([data-bs-theme="dark"]) ul.sidenav .btn-toggle-nav a:hover:before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%28255,255,255,.8%29' fill='none' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
+  }
+
+  ul.sidenav .btn-toggle-nav a.selected {
+    margin-left: .5rem;
+  }
+
+  ul.sidenav .btn-toggle-nav a.active {
+    font-weight: 600;
+  }
+
+  ul.sidenav .btn-toggle-nav a.selected:before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%280,0,0,.8%29' fill='rgba%280,0,0,.8%29' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
+  }
+
+  :global([data-bs-theme="dark"]) ul.sidenav .btn-toggle-nav a.selected:before {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath vector-effect='non-scaling-stroke' stroke='rgba%28255,255,255,.8%29' fill='rgba%28255,255,255,.8%29' d='m12.14 8.753-5.482 4.796c-.646.566-1.658.106-1.658-.753V3.204a1 1 0 0 1 1.659-.753l5.48 4.796a1 1 0 0 1 0 1.506z'/%3E%3C/svg%3E");
+  }
+</style>

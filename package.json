@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "lint": "eslint .",
+    "test": "node --test \"kit/**/*.test.js\""
   },
   "dependencies": {
     "@astrojs/node": "^11.2.0",
@@ -18,17 +20,20 @@
     "@date-fns/tz": "^1.5.0",
     "astro": "^7.5.1",
     "aws-jwt-verify": "^5.2.1",
-    "bootstrap": "^5.3.9",
+    "bootstrap": "^6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
     "date-fns": "^4.4.0",
-    "sass": "1.77.6"
+    "easymde": "^2.21.0",
+    "markdown-it": "^15.2.2"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
-    "globals": "^17.15.0"
+    "globals": "^17.15.0",
+    "sass": "^1.109.0",
+    "sass-embedded": "^1.109.0"
   },
   "overrides": {
     "css-what": "^8.1.0"

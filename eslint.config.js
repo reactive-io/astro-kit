@@ -5,12 +5,11 @@ import pluginAstro from 'eslint-plugin-astro';
 
 export default [
   {
-    ignores: ['dist', 'public'],
+    ignores: ['.astro', 'dist', 'web'],
   },
   {
     languageOptions: {
       globals: {
-        astro: 'writable',
         ...globals.browser,
         ...globals.node,
       },
@@ -34,7 +33,12 @@ export default [
   ...pluginAstro.configs.recommended,
   {
     rules: {
+      '@stylistic/list-style': 'off',
       'astro/no-exports-from-components': 'off',
+      'no-sequences': 'error',
+      'eqeqeq': ['error', 'smart'],
+      'no-var': 'error',
+      'array-callback-return': 'error',
     },
   },
 ];

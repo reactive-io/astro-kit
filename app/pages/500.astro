@@ -1,0 +1,23 @@
+---
+export const authenticated = false;
+
+import Grid from '@kit/components/Grid.astro';
+import Card from '@kit/components/Card.astro';
+import ButtonLink from '@kit/components/ButtonLink.astro';
+
+import Unauthenticated from '@app/layouts/Unauthenticated.astro';
+
+const message = import.meta.env.DEV && Astro.props.error?.message
+  ? Astro.props.error.message
+  : 'Something went wrong. Please try again.';
+---
+<Unauthenticated title="Server Error">
+  <Grid row justify-content-center>
+    <Grid col-4>
+      <Card title="Server Error" center>
+        <p>{message}</p>
+        <ButtonLink href="/" icon="house-fill" text="Go Home" />
+      </Card>
+    </Grid>
+  </Grid>
+</Unauthenticated>

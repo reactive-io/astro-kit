@@ -1,12 +1,13 @@
 <kit-layout-header-progress transition:persist>
-  <div class="progress" role="progressbar" style={{ height: '4px', borderRadius: '0px' }}>
-    <div class="progress-bar bg-primary" style={{ width: '100%' }} />
+  <div class="progress" role="progressbar" aria-label="Page load progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+    <div class="progress-bar theme-primary" />
   </div>
 </kit-layout-header-progress>
 
 <script>
-  customElements.define('kit-layout-header-progress', class KitLayoutBodyProgress extends HTMLElement {
-    #progress = 0;
+  customElements.define('kit-layout-header-progress', class KitLayoutHeaderProgress extends HTMLElement {
+    #progress = 100;
+    #trickleTimer = null;
 
     get progress() {
       return this.#progress;
@@ -14,14 +15,28 @@
 
     set progress(value) {
       this.#progress = value;
+      this.progressBarElement.style.width = `${value}%`;
+      this.progressElement.setAttribute('aria-valuenow', String(Math.round(value)));
+    }
 
-      if (value == 0) {
-        this.progressBarElement.remove(),
-        this.progressBarElement.style['width'] = `${value}%`;
-        this.progressElement.append(this.progressBarElement);
-      }
-      else {
-        this.progressBarElement.style['width'] = `${value}%`;
+    start() {
+      this.stop();
+      this.progressBarElement.style.transition = 'none';
+      this.progress = 0;
+      void this.progressBarElement.offsetWidth;
+      this.progressBarElement.style.transition = '';
+      this.progress = 15;
+
+      this.#trickleTimer = setInterval(() => {
+        const next = this.#progress + (90 - this.#progress) * 0.15;
+        this.progress = Math.min(90, Math.round(next * 10) / 10);
+      }, 200);
+    }
+
+    stop() {
+      if (this.#trickleTimer) {
+        clearInterval(this.#trickleTimer);
+        this.#trickleTimer = null;
       }
     }
 
@@ -29,24 +44,43 @@
       this.progressElement = this.querySelector('div.progress');
       this.progressBarElement = this.querySelector('div.progress-bar');
     }
+
+    disconnectedCallback() {
+      this.stop();
+    }
   });
 
-  const kitLayoutBodyProgress = document.querySelector('kit-layout-header-progress');
+  const getProgress = () => document.querySelector('kit-layout-header-progress');
 
   document.addEventListener('astro:before-preparation', () => {
-    kitLayoutBodyProgress.progress = 0;
-    kitLayoutBodyProgress.progress = 20;
+    getProgress()?.start();
   });
   document.addEventListener('astro:after-preparation', () => {
-    kitLayoutBodyProgress.progress = 40;
-  });
-  document.addEventListener('astro:before-swap', () => {
-    kitLayoutBodyProgress.progress = 60;
+    const el = getProgress();
+    if (!el) return;
+    el.stop();
+    el.progress = 90;
   });
   document.addEventListener('astro:after-swap', () => {
-    kitLayoutBodyProgress.progress = 80;
+    const el = getProgress();
+    if (el) el.progress = 95;
   });
   document.addEventListener('astro:page-load', () => {
-    kitLayoutBodyProgress.progress = 100;
+    const el = getProgress();
+    if (!el) return;
+    el.stop();
+    el.progress = 100;
   });
 </script>
+
+<style>
+  .progress {
+    height: 4px;
+    border-radius: 0;
+  }
+
+  .progress-bar {
+    width: 100%;
+    transition: width 0.25s ease-out;
+  }
+</style>

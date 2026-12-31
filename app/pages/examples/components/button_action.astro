@@ -1,0 +1,10 @@
+---
+export const partial = true;
+
+import { actions } from 'astro:actions';
+
+const { data: { method, first_name, last_name } } = Astro.getActionResult(actions.examples.testActionButton);
+
+Astro.response.headers.set('x-dialog-redirect', '/examples/components/buttons');
+---
+<p>Good Job {first_name} {last_name}, your {method} request is complete!</p>

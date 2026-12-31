@@ -1,16 +1,14 @@
 ---
 import Icon from './Icon.astro';
 
-// Colored Link Reference: https://getbootstrap.com/docs/5.3/helpers/colored-links/
+// Link Reference: https://getbootstrap.com/docs/6.0/utilities/link/
 const { href, popup, icon, text, tooltip, color, reload } = Astro.props;
-
-const content = text || (Astro.slots.has('default') && Astro.slots.render('default'));
 ---
 <a
   href={href}
   target={popup && '_blank'}
-  class:list={[{ [`link-${color}`]: color }, 'link-offset-2', 'link-underline-opacity-25', 'link-underline-opacity-75-hover']}
+  class:list={[{ [`theme-${color}`]: color }, 'underline-offset-2', 'underline-opacity-30', 'hover:underline-opacity-70']}
   data-astro-prefetch={reload && 'false'}
   data-astro-reload={reload}
   data-bs-tooltip={tooltip && href}>
-  {icon && <Icon name={icon} margin-end={!!text} />}{content}</a>
+  {icon && <Icon name={icon} margin-end={!!text} />}{Astro.slots.has('default') ? <slot /> : text}</a>

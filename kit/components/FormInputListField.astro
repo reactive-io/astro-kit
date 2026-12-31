@@ -1,15 +1,15 @@
 ---
-import { htmlKey, htmlId } from './utilities';
+import { htmlKey } from './utilities';
 
-const { name, type, options, endpoint, focus, selectall, placeholder, inputmode } = Astro.props;
+const { name, type, options, endpoint, focus, selectall, placeholder, inputmode, autocomplete = false } = Astro.props;
 
 const inputClass = htmlKey('kit-form-input', Astro.url.pathname);
 const inputField = htmlKey(inputClass, name);
-const inputId = htmlKey(inputField, htmlId());
+const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 ---
-{endpoint && <datalist id={`${inputId}-options`} />}
+{endpoint && <datalist />}
 {options && (
-  <datalist id={`${inputId}-options`}>
+  <datalist>
     {Array.from(options).map(option => (
       Array.isArray(option)
         ? <option value={option[0]}>{option[1]}</option>
@@ -18,14 +18,13 @@ const inputId = htmlKey(inputField, htmlId());
   </datalist>
 )}
 <input
-  id={inputId}
   data-name={name}
   data-field={inputField}
   data-focus={focus}
   data-endpoint={endpoint}
   type={type}
   class:list={['form-control', 'kit-form-input', inputClass]}
-  list={(options || endpoint) && `${inputId}-options`}
-  onfocus={selectall && 'this.select()'}
+  data-selectall={selectall ? '' : undefined}
   placeholder={placeholder}
-  inputmode={inputmode} />
+  inputmode={inputmode}
+  autocomplete={type === 'file' ? undefined : autocompleteAttr} />

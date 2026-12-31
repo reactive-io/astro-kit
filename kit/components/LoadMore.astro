@@ -4,7 +4,10 @@ import ButtonRemote from './ButtonRemote.astro';
 import Wrapper from './Wrapper.astro';
 
 const {
-  data, more, total, partial,
+  data,
+  more,
+  total,
+  partial,
   'partial-replace': partialReplace,
   'button-load-text': buttonLoadText = 'Load More',
   'button-load-icon': buttonLoadIcon = 'arrow-down-circle-fill',
@@ -37,7 +40,7 @@ else {
           icon={buttonLoadIcon}
           partial={partial}
           partial-parent="div.load-more-wrapper"
-          partial-position={partialReplace ? 'innerHTML' : 'beforeend'}
+          partial-position={partialReplace ? 'insert' : 'append'}
           remove-parent={!partialReplace && 'div.load-more-footer'}
           props={more}
         />

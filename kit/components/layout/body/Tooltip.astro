@@ -1,16 +1,29 @@
 ---
-// Documentation for Tooltip can be found at: https://getbootstrap.com/docs/5.3/components/tooltips/
+// Documentation for Tooltip can be found at: https://getbootstrap.com/docs/6.0/components/tooltip/
 ---
 <script>
-  import { Tooltip } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Tooltip } from 'bootstrap';
+
+  const tooltipElems = new Set();
 
   document.addEventListener('astro:page-load', () => {
     // Activate tooltips throughout the application.
-    const tooltipTriggerList = document.querySelectorAll('[data-bs-tooltip]');
-    Array.from(tooltipTriggerList).forEach((tooltipTriggerElem) => {
-      new Tooltip(tooltipTriggerElem, {
-        title: tooltipTriggerElem.dataset.bsTooltip,
-      });
-    });
+    for (const el of document.querySelectorAll('[data-bs-tooltip]')) {
+      Tooltip.getOrCreateInstance(el, { title: el.dataset.bsTooltip });
+      tooltipElems.add(el);
+    }
+  });
+
+  // Cleanup tooltips on page swap to avoid memory leaks.
+  document.addEventListener('astro:before-swap', () => {
+    for (const el of tooltipElems) {
+      Tooltip.getInstance(el)?.dispose();
+    }
+    tooltipElems.clear();
+  });
+
+  // Blur tooltip triggers on click so tooltips do not stay stuck open.
+  document.addEventListener('click', (event) => {
+    event.target.closest?.('a[data-bs-tooltip], button[data-bs-tooltip]')?.blur();
   });
 </script>

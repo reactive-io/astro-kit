@@ -1,36 +1,43 @@
 ---
-// Documentation for Toast can be found at: https://getbootstrap.com/docs/5.3/components/toasts/
+// Documentation for Toast can be found at: https://getbootstrap.com/docs/6.0/components/toasts/
 ---
 <kit-layout-toast>
   <div id="bs-toast-container" class="toast-container position-fixed translate-middle-x top-0 start-50 mt-3">
   </div>
-  <div id="bs-toast-template" class="toast" role="alert">
-    <div class="toast-header">
-      <span class="me-auto">
-        <i class="bi toast-icon me-1"></i>
-        <span class="toast-head fw-bold"></span>
-      </span>
-      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+  <template id="bs-toast-template">
+    <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-header">
+        <span class="me-auto">
+          <i class="bi toast-icon me-1"></i>
+          <span class="toast-head fw-bold"></span>
+        </span>
+        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+      <div class="toast-body" />
     </div>
-    <div class="toast-body" />
-  </div>
+  </template>
 </kit-layout-toast>
 
 <script>
-  import { Toast } from 'bootstrap/dist/js/bootstrap.min.js';
+  import { Toast } from 'bootstrap';
 
   customElements.define('kit-layout-toast', class KitLayoutToast extends HTMLElement {
     show({ icon = 'info-circle-fill', head, body }) {
-      const clonedTemplate = this.templateElem.cloneNode(true);
+      const toastElem = this.templateElem.content.firstElementChild.cloneNode(true);
 
-      clonedTemplate.querySelector('i.toast-icon').classList.add(`bi-${icon}`);
-      clonedTemplate.querySelector('span.toast-head').innerHTML = head;
-      clonedTemplate.querySelector('div.toast-body').innerHTML = body;
+      toastElem.querySelector('i.toast-icon').classList.add(`bi-${icon}`);
+      toastElem.querySelector('span.toast-head').textContent = head;
+      toastElem.querySelector('div.toast-body').textContent = body;
 
-      this.templateCont.prepend(clonedTemplate);
+      this.templateCont.prepend(toastElem);
 
-      this.instance = new Toast(clonedTemplate);
-      this.instance.show();
+      const toastInstance = new Toast(toastElem);
+      toastElem.addEventListener('hidden.bs.toast', () => {
+        toastInstance.dispose();
+        toastElem.remove();
+      }, { once: true });
+
+      toastInstance.show();
     }
 
     connectedCallback() {
@@ -42,6 +49,8 @@
   document.addEventListener('astro:page-load', () => {
     // Activate toasts throughout the application.
     const toast = document.querySelector('kit-layout-toast');
+    if (!toast) return;
+
     const toastTriggerList = document.querySelectorAll('[data-bs-toast-head][data-bs-toast-body]');
     Array.from(toastTriggerList).forEach((toastTriggerElem) => {
       toastTriggerElem.addEventListener('click', () => {

@@ -1,40 +1,36 @@
 ---
-const { size = 'md', hidden } = Astro.props;
+const { hidden, size } = Astro.props;
 
-const style = {};
-
-if (size === 'sm') {
-  style['--bs-spinner-width'] = '0.88rem';
-  style['--bs-spinner-height'] = '0.88rem';
-  style['--bs-spinner-border-width'] = '.2em';
-}
-if (size === 'lg') {
-  style['--bs-spinner-width'] = '1.25rem';
-  style['--bs-spinner-height'] = '1.25rem';
-  style['--bs-spinner-border-width'] = '.175em';
-}
 ---
-<kit-loader>
+<kit-loader class:list={{ 'd-none': hidden }}>
   <div class:list={['spinner-border', {
-    'spinner-border-sm': size === 'md',
+    [`spinner-${size}`]: size,
     'd-none': hidden,
     'ms-1': Astro.props['margin-start'],
     'me-1': Astro.props['margin-end'],
-  }]} style={style} role="status" />
+  }]} role="status" />
 </kit-loader>
 
 <script>
-    customElements.define('kit-loader', class KitLoader extends HTMLElement {
-      show() {
-        this.spinner.classList.remove('d-none');
-      }
+  customElements.define('kit-loader', class KitLoader extends HTMLElement {
+    show() {
+      this.classList.remove('d-none');
+      this.spinner.classList.remove('d-none');
+    }
 
-      hide() {
-        this.spinner.classList.add('d-none');
-      }
+    hide() {
+      this.classList.add('d-none');
+      this.spinner.classList.add('d-none');
+    }
 
-      connectedCallback() {
-        this.spinner = this.querySelector('div[role="status"]');
-      }
-    });
+    connectedCallback() {
+      this.spinner = this.querySelector('div[role="status"]');
+    }
+  });
 </script>
+
+<style>
+  kit-loader {
+    line-height: 0;
+  }
+</style>

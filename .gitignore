@@ -1,6 +1,9 @@
 # build output
 dist/
 
+# agent files
+.agents
+
 # generated types
 .astro/
 
@@ -31,3 +34,6 @@ pnpm-debug.log*
 # env viles
 .env
 .env.*
+
+# Windows metadata files
+*:Zone.Identifier

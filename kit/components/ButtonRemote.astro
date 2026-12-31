@@ -1,12 +1,12 @@
 ---
 import { stringify } from 'devalue';
-import { toSecureProps } from '../astro/secureProps';
+import { toSecureUrl } from '../astro/secureProps';
 
 import Icon from './Icon.astro';
 import Badge from './Badge.astro';
 import Loader from './Loader.astro';
 
-// Colored Button Reference: https://getbootstrap.com/docs/5.3/components/buttons/
+// Colored Button Reference: https://getbootstrap.com/docs/6.0/components/buttons/
 const {
   id,
   type = 'button',
@@ -23,11 +23,11 @@ const {
   reload,
   'badge-text': badgeText,
   'badge-color': badgeColor,
-  modal,
-  'modal-size': modalSize,
-  'modal-icon': modalIcon,
-  'modal-head': modalHead,
-  'modal-redirect': modalRedirect,
+  dialog,
+  'dialog-size': dialogSize,
+  'dialog-icon': dialogIcon,
+  'dialog-head': dialogHead,
+  'dialog-redirect': dialogRedirect,
   toast,
   'toast-icon': toastIcon,
   'toast-head': toastHead,
@@ -42,41 +42,64 @@ const {
   'remove-parent': removeParent,
 } = Astro.props;
 
-const partialPosition = Astro.props['partial-position'] || (partial && (partialParent || partialTarget) && 'innerHTML');
+const partialPosition = Astro.props['partial-position'] || (partial && (partialParent || partialTarget) && 'insert');
 
 const endpointCallbackArgs = endpointCallback
   && Astro.props['endpoint-callback-args']
   && stringify(Astro.props['endpoint-callback-args']);
+
+const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promise.all([
+  toSecureUrl(Astro, partial, { props, params }),
+  toSecureUrl(Astro, dialog, { props, params }),
+  toSecureUrl(Astro, toast, { props, params }),
+  toSecureUrl(Astro, endpoint, { props, params }),
+  toSecureUrl(Astro, heartbeat, { props, params }),
+]);
 ---
 <kit-button-remote
+  class="kit-button"
   data-config={JSON.stringify({
-    icon, text, params,
-    heartbeat, heartbeatTime, heartbeatText,
-    redirect, reload,
-    modal, modalIcon, modalHead, modalSize, modalRedirect,
-    toast, toastIcon, toastHead,
-    endpoint, endpointCallback, endpointCallbackArgs,
-    partial, partialTarget, partialParent, partialPosition,
-    removeParent })}
-  data-props={props && await toSecureProps(props)}>
+    icon,
+    text,
+    heartbeat: heartbeatUrl,
+    heartbeatTime,
+    heartbeatText,
+    redirect,
+    reload,
+    dialog: dialogUrl,
+    dialogIcon,
+    dialogHead,
+    dialogSize,
+    dialogRedirect,
+    toast: toastUrl,
+    toastIcon,
+    toastHead,
+    endpoint: endpointUrl,
+    endpointCallback,
+    endpointCallbackArgs,
+    partial: partialUrl,
+    partialTarget,
+    partialParent,
+    partialPosition,
+    removeParent,
+  })}>
   <button
     id={id}
     type={type}
-    class:list={['btn', `btn-${color}`, { [`btn-${size}`]: size }]}
+    class:list={['btn-subtle', `theme-${color}`, { [`btn-${size}`]: size }]}
     disabled={disabled || loading || heartbeat}
     data-bs-tooltip={tooltip}>
-    <Loader size={size} margin-end={!!text} hidden={!(loading || heartbeat)} />
-    <Icon name={icon} margin-end={!!text} hidden={loading || heartbeat} />
+    <Loader hidden={!(loading || heartbeat)} />
+    <Icon name={icon} hidden={loading || heartbeat} />
     <span>{heartbeatText || text}</span>
     {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
-  </button>{' '}
+  </button>
 </kit-button-remote>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
+  import { navigate, request, callbacks, partial } from '../astro/client';
 
   import { parse } from 'devalue';
-  import { partial } from './utilities';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
     constructor() {
@@ -88,39 +111,27 @@ const endpointCallbackArgs = endpointCallback
 
     async connectedCallback() {
       const config = JSON.parse(this.dataset.config);
-      const modal = document.querySelector('kit-layout-modal');
+      const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
       let response;
       let responseBody;
 
-      const requestParams = new URLSearchParams();
-
-      if (this.dataset.props) {
-        requestParams.set('p', this.dataset.props);
-      }
-
-      if (config.params) {
-        for (const [key, value] of Object.entries(config.params)) {
-          requestParams.set(key, value);
-        }
-      }
-
-      const heartbeatPath = config.heartbeat;
+      const heartbeatUrl = config.heartbeat;
       const heartbeatTime = config.heartbeatTime;
 
-      const endpointPath = config.endpoint;
-      const partialPath = config.partial;
-      const modalPath = config.modal;
-      const toastPath = config.toast;
+      const endpointUrl = config.endpoint;
+      const partialUrl = config.partial;
+      const dialogUrl = config.dialog;
+      const toastUrl = config.toast;
 
-      const requestPath = endpointPath || modalPath || toastPath || partialPath;
+      const requestUrl = endpointUrl || dialogUrl || toastUrl || partialUrl;
 
       const removeParent = config.removeParent;
 
-      if (heartbeatPath) {
+      if (heartbeatUrl) {
         const heartbeatPing = async () => {
-          const heartbeatResp = await fetch(`${heartbeatPath}?${requestParams}`, {
+          const heartbeatResp = await request(heartbeatUrl, {
             method: 'HEAD',
           });
           if (heartbeatResp.ok) {
@@ -144,22 +155,17 @@ const endpointCallbackArgs = endpointCallback
       this.button.addEventListener('click', async () => {
         this.loading();
 
-        if (requestPath) {
-          response = await fetch(`${requestPath}?${requestParams}`);
+        if (requestUrl) {
+          response = await request(requestUrl);
         }
         else {
-          if (config.reload) {
-            return document.location = (config.redirect || location);
-          }
-          else {
-            return navigate(config.redirect || location);
-          }
+          return navigate(config.redirect || location.href, { reload: config.reload });
         }
 
         if (response.ok) {
           responseBody = await response.text();
 
-          if (endpointPath) {
+          if (endpointUrl) {
             const responseData = parse(responseBody);
             const endpointCallback = config.endpointCallback;
 
@@ -168,12 +174,24 @@ const endpointCallbackArgs = endpointCallback
             const icon = config.icon;
             const text = config.text;
 
-            await window.astro.callbacks.use(endpointCallback, {
-              icon, text, partial, modal, toast,
-              args: callbackArgs, data: responseData });
+            try {
+              await callbacks.use(endpointCallback, {
+                icon,
+                text,
+                partial,
+                dialog,
+                toast,
+                args: callbackArgs,
+                data: responseData,
+              });
+            }
+            catch (error) {
+              if (document.contains(this)) this.enable();
+              throw error;
+            }
           }
 
-          if (toastPath) {
+          if (toastUrl) {
             const responseData = parse(responseBody);
 
             const toastIcon = responseData.icon;
@@ -186,7 +204,7 @@ const endpointCallbackArgs = endpointCallback
             });
           }
 
-          if (partialPath) {
+          if (partialUrl) {
             const partialParent = config.partialParent;
             const partialTarget = config.partialTarget;
             const partialPosition = config.partialPosition;
@@ -197,21 +215,21 @@ const endpointCallbackArgs = endpointCallback
                 : this.closest(partialParent)
               : document.querySelector(partialTarget);
 
-            partial(responseBody, (targetElement || this), (partialPosition || 'outerHTML'));
+            partial(responseBody, (targetElement || this), (partialPosition || 'replace'));
           }
 
-          if (modalPath) {
-            const modalSize = response.headers.get('x-modal-size');
-            const modalIcon = response.headers.get('x-modal-icon');
-            const modalHead = response.headers.get('x-modal-head');
-            const modalRedirect = response.headers.get('x-modal-redirect');
+          if (dialogUrl) {
+            const dialogSize = response.headers.get('x-dialog-size');
+            const dialogIcon = response.headers.get('x-dialog-icon');
+            const dialogHead = response.headers.get('x-dialog-head');
+            const dialogRedirect = response.headers.get('x-dialog-redirect');
 
-            modal.show({
+            dialog.show({
               body: responseBody,
-              size: (modalSize || config.modalSize),
-              icon: (modalIcon || config.modalIcon || config.icon),
-              head: (modalHead || config.modalHead || config.text),
-              redirect: (modalRedirect || config.modalRedirect),
+              size: (dialogSize || config.dialogSize),
+              icon: (dialogIcon || config.dialogIcon || config.icon),
+              head: (dialogHead || config.dialogHead || config.text),
+              redirect: (dialogRedirect || config.dialogRedirect),
             });
           }
 

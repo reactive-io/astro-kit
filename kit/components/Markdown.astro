@@ -1,0 +1,26 @@
+---
+import { renderMarkdown } from '../markdown';
+
+const { text, class: className } = Astro.props;
+const html = renderMarkdown(text);
+---
+{html && <div class:list={['kit-markdown', className]} set:html={html} />}
+
+<style lang="scss">
+  .kit-markdown {
+    > :global(:last-child) {
+      margin-bottom: 0;
+    }
+
+    :global(blockquote) {
+      padding-left: 0.75rem;
+      border-left: 3px solid var(--border-color);
+      color: var(--fg-2);
+    }
+
+    :global(img) {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+</style>

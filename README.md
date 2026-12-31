@@ -21,7 +21,7 @@ Inside this Astro Kit project, you'll see the following folders and files:
 ├── web/
 |   └── vendor/ <- Any non packagable JS lives here
 │   └── favicon.svg
-├── astro.config.js <- Astro configurations
+├── astro.config.mjs <- Astro configurations
 └── package.json
 
 ```
@@ -42,14 +42,16 @@ All commands are run from the root of the project, from a terminal:
 | `npm run dev`             | Starts local dev server at `localhost:4321`      |
 | `npm run build`           | Build your production site to `./dist/`          |
 | `npm run preview`         | Preview your build locally, before deploying     |
+| `npm run lint`            | Run ESLint across the repository                 |
+| `npm run test`            | Run unit tests under `kit/`                      |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
 ## Generating The Astro Key
 
-You must run `npx astro create-key` to generate a new security key for Astro to work. Then, ensure the key is saved as the envrionmental variable `ASTRO_KEY`.
+You must run `npx astro create-key` to generate a new security key for Astro to work. Then, ensure the key is saved as the environmental variable `ASTRO_KEY`.
 
-## Setting the Envrionmental Variables
+## Setting the Environmental Variables
 
 Create the following `.env` files:
 
@@ -59,28 +61,22 @@ Create the following `.env` files:
 .env.production
 ```
 
-In the `.env` file, set all your common configurations. In your `.env.development` and `.env.production` files, set all your envrionmental specifuc configuraitons, such as:
+In the `.env` file, set all your common configurations. In your `.env.development` and `.env.production` files, set all your environment-specific configurations, such as:
 
 ```bash
+APP_NAME=""
+APP_DEFAULT_TIMEZONE=""
+
 AWS_COGNITO_DOMAIN=""
 AWS_COGNITO_USER_POOL_ID=""
 AWS_COGNITO_CLIENT_ID=""
+AWS_COGNITO_CLIENT_SECRET=""
 AWS_COGNITO_REDIRECT_URI=""
 AWS_COGNITO_LOGOUT_URI=""
 
 AWS_DYNAMODB_SESSION_TABLE_NAME=""
-AWS_DYNAMODB_SESSION_COOKIE_NAME=""
 
 AWS_S3_DEFAULT_BUCKET_NAME=""
-```
-
-## Setting Primary Color
-You can open `kit/assets/scss/light.scss` and set the Primary Color for the template by updating the following SASS variables:
-
-```scss
-$primary-item-color: $orange-400;
-$primary-link-color: $orange-500;
-$primary-link-hover-color: $orange-300;
 ```
 
 ## VS Code Debugger Setup

@@ -17,9 +17,9 @@ import TablePartial from './table_dynamic_partial.astro';
 import sidenav from '../_sidenav';
 
 const head = [
-  { width: '50px' },
-  { width: '50px', text: '#' },
-  { width: '25%', text: 'ID' },
+  '',
+  { width: '5%', text: '#' },
+  { width: '20%', text: 'ID' },
   { width: '25%', text: 'Email' },
   { width: '25%', text: 'First Name' },
   { width: '25%', text: 'Last Name' },
@@ -32,14 +32,14 @@ const { load, query, input } = getActionData(Astro);
     <Grid row>
       <Form action={actions.examples.testTableQuery}>
         <Grid row>
-          <Grid col-lg-9>
+          <Grid col-8>
             <FormInputList label="Filter Conditions" add-text="Add Condition" values={input}>
               <FormInputListSelect name="keys" options={[['id', 'ID'], ['first_name', 'First Name'], ['last_name', 'Last Name']]} />
               <FormInputListSelect name="conds" options={[['begins_with', 'Begins With']]} />
               <FormInputListField name="values" focus selectall />
             </FormInputList>
           </Grid>
-          <Grid col pt-3 mt-3>
+          <Grid col-4 pt-7 mt-3>
             <FormButtonSubmit text="Query" icon="filter-circle-fill" />
             <ButtonLink href={Astro.url.pathname} text="Reset" icon="x-octagon" />
           </Grid>

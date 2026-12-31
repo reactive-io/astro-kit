@@ -1,0 +1,30 @@
+---
+import { htmlKey } from './utilities';
+
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+
+const {
+  id,
+  color = 'secondary',
+  icon,
+  text,
+  size,
+  prev,
+  next,
+  tooltip,
+  'badge-text': badgeText,
+  'badge-color': badgeColor,
+} = Astro.props;
+---
+<button
+  id={`kit-dialog-button-${htmlKey(id)}`}
+  type="button"
+  class:list={['kit-button', 'btn-subtle', `theme-${color}`, { [`btn-${size}`]: size, 'btn-dialog-prev': prev, 'btn-dialog-next': next }]}
+  data-bs-tooltip={tooltip}
+  data-bs-toggle="dialog"
+  data-bs-target={`#kit-dialog-target-${htmlKey(id)}`}>
+  {icon && <Icon name={icon} />}
+  {text}
+  {badgeText != null && <Badge text={badgeText} color={badgeColor} />}
+</button>
