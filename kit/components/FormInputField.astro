@@ -116,6 +116,10 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 
   customElements.define('kit-form-input-field', class KitFormInputField extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const config = JSON.parse(this.dataset.config);
 
       const input = this.querySelector('input');
@@ -130,28 +134,28 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
       const endpointHref = config.endpoint;
 
       if (input.hasAttribute('data-selectall')) {
-        input.addEventListener('focus', () => input.select());
+        input.addEventListener('focus', () => input.select(), { signal });
       }
 
       if (clipboardButton) {
         clipboardButton.addEventListener('click', () => {
           navigator.clipboard.writeText(input.value);
           clipboardButton.blur();
-        });
+        }, { signal });
       }
 
       if (clearableButton) {
         clearableButton.addEventListener('click', () => {
           input.value = '';
           clearableButton.blur();
-        });
+        }, { signal });
       }
 
       if (resetableButton) {
         resetableButton.addEventListener('click', () => {
           input.value = input.defaultValue;
           resetableButton.blur();
-        });
+        }, { signal });
       }
 
       if (redirectHref) {
@@ -175,7 +179,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
           if (!redirectPopup) {
             disableRedirect();
           }
-        });
+        }, { signal });
 
         input.addEventListener('keydown', (event) => {
           if (event.key === 'Enter') {
@@ -184,7 +188,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
             input.blur();
             navigate(redirectLink.href);
           }
-        });
+        }, { signal });
       }
 
       if (redirectHref || endpointHref) {
@@ -195,8 +199,12 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
           if (endpointHref) {
             this.endpointLookup(event, input, endpointHref);
           }
-        });
+        }, { signal });
       }
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
 
     async endpointLookup(event, input, endpointHref) {

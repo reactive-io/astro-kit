@@ -6,13 +6,25 @@
 
   const tooltipElems = new Set();
 
-  document.addEventListener('astro:page-load', () => {
+  function syncTooltips() {
+    for (const el of tooltipElems) {
+      if (!el.isConnected) {
+        Tooltip.getInstance(el)?.dispose();
+        tooltipElems.delete(el);
+      }
+    }
+
     // Activate tooltips throughout the application.
     for (const el of document.querySelectorAll('[data-bs-tooltip]')) {
-      Tooltip.getOrCreateInstance(el, { title: el.dataset.bsTooltip });
-      tooltipElems.add(el);
+      if (!tooltipElems.has(el)) {
+        Tooltip.getOrCreateInstance(el, { title: el.dataset.bsTooltip });
+        tooltipElems.add(el);
+      }
     }
-  });
+  }
+
+  document.addEventListener('astro:page-load', syncTooltips);
+  document.addEventListener('astro-kit:partial', syncTooltips);
 
   // Cleanup tooltips on page swap to avoid memory leaks.
   document.addEventListener('astro:before-swap', () => {

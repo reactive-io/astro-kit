@@ -51,6 +51,10 @@ const downloadUrl = await fileItem.downloadUrl;
 
   customElements.define('kit-file-item', class KitFileItem extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const config = JSON.parse(this.dataset.config);
 
       const fileItem = this;
@@ -95,8 +99,12 @@ const downloadUrl = await fileItem.downloadUrl;
             }
           }
           deleteButton.blur();
-        });
+        }, { signal });
       }
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

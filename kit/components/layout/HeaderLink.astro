@@ -29,6 +29,10 @@ const iconDark = `bi-${icon}-fill`;
 <script>
   customElements.define('kit-layout-header-link', class KitLayoutHeaderLink extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const link = this.querySelector('a');
       const icon = link.querySelector('i');
       const iconLight = this.dataset.iconLight;
@@ -39,14 +43,14 @@ const iconDark = `bi-${icon}-fill`;
           icon.classList.add(iconDark);
           icon.classList.remove(iconLight);
         }
-      });
+      }, { signal });
 
       link.addEventListener('mouseout', () => {
         if (link.classList.contains('fg-secondary')) {
           icon.classList.remove(iconDark);
           icon.classList.add(iconLight);
         }
-      });
+      }, { signal });
 
       link.addEventListener('click', () => {
         if (link.classList.contains('fg-secondary')) {
@@ -55,7 +59,11 @@ const iconDark = `bi-${icon}-fill`;
           icon.classList.add(iconDark);
           icon.classList.remove(iconLight);
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

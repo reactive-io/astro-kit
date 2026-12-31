@@ -195,6 +195,12 @@ const PARTIAL_HTML_POSITIONS = {
 
 const loadedPartialScripts = new Set();
 
+function emitPartialEvent() {
+  if (typeof document !== 'undefined' && typeof document.dispatchEvent === 'function' && typeof Event === 'function') {
+    document.dispatchEvent(new Event('astro-kit:partial'));
+  }
+}
+
 // Values for `targetPosition`:
 // 'insert': Parses and replaces child nodes of the target (default).
 // 'replace': Parses and replaces the target node itself.
@@ -209,6 +215,7 @@ export function partial(text, targetElement, targetPosition = 'insert') {
 
   if (targetPosition === 'text') {
     targetElement.textContent = content;
+    emitPartialEvent();
     return;
   }
 
@@ -221,6 +228,7 @@ export function partial(text, targetElement, targetPosition = 'insert') {
   template.innerHTML = content;
   const moduleScripts = scrubElementTree(template.content);
   insert(targetElement, template.content);
+  emitPartialEvent();
 
   for (const src of moduleScripts) {
     if (loadedPartialScripts.has(src)) continue;

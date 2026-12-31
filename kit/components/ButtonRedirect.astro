@@ -76,6 +76,11 @@ const {
     }
 
     connectedCallback() {
+      clearTimeout(this.expireTimer);
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.config = JSON.parse(this.dataset.config);
       this.loader = this.querySelector('kit-loader');
       this.link = this.querySelector('a');
@@ -87,29 +92,27 @@ const {
           return;
         }
         this.loading();
-      });
+      }, { signal });
 
       const expiresSec = Number(this.config.expires);
-      if (expiresSec > 0) {
+      if (expiresSec > 0 && !this.expiredTooltip) {
         const deadline = Date.now() + expiresSec * 1000;
 
         this.expireTimer = setTimeout(() => this.expire(), expiresSec * 1000);
-        this.onVisibilityChange = () => {
+        document.addEventListener('visibilitychange', () => {
           if (Date.now() >= deadline && !this.expiredTooltip) {
             clearTimeout(this.expireTimer);
             this.expire();
           }
-        };
-        document.addEventListener('visibilitychange', this.onVisibilityChange);
+        }, { signal });
       }
     }
 
     disconnectedCallback() {
       clearTimeout(this.expireTimer);
-      if (this.onVisibilityChange) {
-        document.removeEventListener('visibilitychange', this.onVisibilityChange);
-      }
+      this._controller?.abort();
       this.expiredTooltip?.dispose();
+      this.expiredTooltip = undefined;
     }
   });
 </script>

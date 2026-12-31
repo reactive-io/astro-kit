@@ -102,14 +102,16 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
   import { parse } from 'devalue';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
-    constructor() {
-      super();
+    connectedCallback() {
+      clearTimeout(this._heartbeatTimer);
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.button = this.querySelector('button');
       this.loader = this.querySelector('kit-loader');
       this.icon = this.button.querySelector('i');
-    }
 
-    async connectedCallback() {
       const config = JSON.parse(this.dataset.config);
       const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
@@ -131,12 +133,25 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
 
       if (heartbeatUrl) {
         const heartbeatPing = async () => {
-          const heartbeatResp = await request(heartbeatUrl, {
-            method: 'HEAD',
-          });
+          if (signal.aborted || !this.isConnected) return;
+
+          let heartbeatResp;
+          try {
+            heartbeatResp = await request(heartbeatUrl, {
+              method: 'HEAD',
+              signal,
+            });
+          }
+          catch (error) {
+            if (error?.name === 'AbortError' || signal.aborted || !this.isConnected) return;
+            throw error;
+          }
+
+          if (signal.aborted || !this.isConnected) return;
+
           if (heartbeatResp.ok) {
-            if (heartbeatResp.status === 202 && document.contains(this)) {
-              setTimeout(heartbeatPing, heartbeatTime || 5000);
+            if (heartbeatResp.status === 202) {
+              this._heartbeatTimer = setTimeout(heartbeatPing, heartbeatTime || 5000);
             }
             else {
               this.button.querySelector('span').textContent = config.text;
@@ -149,7 +164,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
           }
         };
 
-        setTimeout(heartbeatPing);
+        this._heartbeatTimer = setTimeout(heartbeatPing);
       }
 
       this.button.addEventListener('click', async () => {
@@ -157,6 +172,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
 
         if (requestUrl) {
           response = await request(requestUrl);
+          if (!this.isConnected) return;
         }
         else {
           return navigate(config.redirect || location.href, { reload: config.reload });
@@ -239,7 +255,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
               : this.closest(removeParent);
             removeParentElement.remove();
           }
-          else {
+          else if (this.isConnected) {
             this.enable();
           }
         }
@@ -247,7 +263,12 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
           alert('Error: Request failed, click "OK" to reload the page and try again.');
           location.reload();
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this._heartbeatTimer);
+      this._controller?.abort();
     }
 
     enable() {

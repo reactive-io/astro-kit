@@ -48,6 +48,10 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
     }
 
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const dialogElem = this.querySelector('dialog.dialog');
 
       this.dialogDialog = dialogElem;
@@ -56,12 +60,19 @@ import ButtonRedirect from '../../ButtonRedirect.astro';
       this.redirectSpan = dialogElem.querySelector('span.button-redirect');
       this.redirectLink = dialogElem.querySelector('kit-button-redirect');
 
+      this.dialog?.dispose();
       this.dialog = new Dialog(dialogElem);
 
       dialogElem.addEventListener('hidden.bs.dialog', () => {
         // Reset Dialog size when hidden.
         this.dialogDialog.classList.remove('dialog-sm', 'dialog-md', 'dialog-lg', 'dialog-xl', 'dialog-2xl', 'dialog-fullscreen');
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
+      this.dialog?.dispose();
+      this.dialog = undefined;
     }
   });
 </script>

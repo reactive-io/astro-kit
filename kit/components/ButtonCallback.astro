@@ -61,14 +61,15 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
       this.icon.classList.add('d-none');
     }
 
-    constructor() {
-      super();
+    connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.button = this.querySelector('button');
       this.loader = this.querySelector('kit-loader');
       this.icon = this.button.querySelector('i');
-    }
 
-    async connectedCallback() {
       const config = JSON.parse(this.dataset.config);
       const removeParent = config.removeParent;
       const removeParentElement = removeParent && removeParent === true
@@ -99,10 +100,14 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
         if (removeParent) {
           removeParentElement.remove();
         }
-        else {
+        else if (this.isConnected) {
           this.enable();
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

@@ -64,14 +64,15 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
       if (toggleElem) Menu.getInstance(toggleElem)?.hide();
     }
 
-    constructor() {
-      super();
+    connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.button = this.querySelector('button');
       this.loader = this.querySelector('kit-loader');
       this.icon = this.button.querySelector('i');
-    }
 
-    async connectedCallback() {
       const config = JSON.parse(this.dataset.config);
       const removeParent = config.removeParent;
       const removeParentElement = removeParent && removeParent === true
@@ -107,7 +108,11 @@ const callbackProps = Astro.props['callback-props'] && stringify(Astro.props['ca
           this.enable();
           this.hideMenu();
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

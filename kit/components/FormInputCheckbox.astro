@@ -33,6 +33,10 @@ const confirmMessage = confirm === true
 <script>
   customElements.define('kit-form-input-checkbox', class KitFormInputCheckbox extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const checkbox = this.querySelector('input[type="checkbox"]');
       const confirmMessage = this.dataset.confirm;
 
@@ -40,7 +44,11 @@ const confirmMessage = confirm === true
         if (confirmMessage && checkbox.checked && !confirm(confirmMessage)) {
           checkbox.checked = false;
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

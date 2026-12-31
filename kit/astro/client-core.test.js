@@ -219,8 +219,13 @@ test('partial handles text modes, validates positions, and scrubs unsafe DOM nod
     };
 
     const appendedScripts = [];
+    const dispatchedEvents = [];
     globalThis.document = {
       scripts: [],
+      dispatchEvent(event) {
+        dispatchedEvents.push(event.type);
+        return true;
+      },
       head: {
         append(el) {
           appendedScripts.push(el);
@@ -363,6 +368,14 @@ test('partial handles text modes, validates positions, and scrubs unsafe DOM nod
       'append',
       'after',
     ]);
+    assert.strictEqual(dispatchedEvents.length, 7);
+    assert.ok(dispatchedEvents.every(type => type === 'astro-kit:partial'));
+
+    const textTarget = { textContent: '' };
+    partial('<b>hi</b>', textTarget, 'text');
+    assert.strictEqual(textTarget.textContent, '<b>hi</b>');
+    assert.strictEqual(dispatchedEvents.length, 8);
+    assert.strictEqual(dispatchedEvents[7], 'astro-kit:partial');
   }
   finally {
     globalThis.document = originalDocument;

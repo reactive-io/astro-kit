@@ -32,8 +32,11 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
   import { htmlId, htmlKey } from './utilities';
 
   customElements.define('kit-form-input-list', class KitFormInputList extends HTMLElement {
-    constructor() {
-      super();
+    connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.config = JSON.parse(this.dataset.config);
 
       this.initialValues = this.config.values ?? [];
@@ -41,12 +44,18 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
       this.inputGroupContainer = this.querySelector('div.kit-form-input-list-container');
       this.inputGroupTemplate = this.querySelector('template.kit-form-input-list-template').content.firstElementChild;
       this.inputGroupAdd = this.querySelector('button.kit-form-input-list-add');
-      this.inputGroupIdx = 0;
+
+      if (!this._initialized) {
+        this._initialized = true;
+        this.inputGroupIdx = 0;
+        this.initializeFields();
+      }
+
+      this.inputGroupAdd.addEventListener('click', () => this.addInputGroup(), { signal });
     }
 
-    connectedCallback() {
-      this.initializeFields();
-      this.inputGroupAdd.addEventListener('click', () => this.addInputGroup());
+    disconnectedCallback() {
+      this._controller?.abort();
     }
 
     initializeFields() {

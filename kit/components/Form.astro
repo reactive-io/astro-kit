@@ -122,8 +122,12 @@ const inputClass = htmlKey('kit-form-input', pathname);
   import { htmlKey } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
-    constructor() {
-      super();
+    connectedCallback() {
+      clearTimeout(this._resetTimer);
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       this.config = JSON.parse(this.dataset.config);
 
       this.form = this.querySelector('form');
@@ -133,9 +137,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       this.inputErrorAlert = this.querySelector('div[data-input-error-alert]');
       this.actionErrorAlert = this.querySelector('div[data-action-error-alert]');
       this.actionErrorAlertBody = this.querySelector('div[data-action-error-alert] div.alert-body');
-    }
 
-    async connectedCallback() {
       // Prevent Enter from submitting the form, but still let Enter add new lines for textarea.
       this.form.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
@@ -143,7 +145,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
             event.preventDefault();
           }
         }
-      });
+      }, { signal });
 
       this.form.addEventListener('submit', (event) => {
         event.preventDefault();
@@ -160,7 +162,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
           this.formButtonSubmit.loading();
           this.submitForm();
         }
-      });
+      }, { signal });
 
       this.form.addEventListener('reset', () => {
         if (this.config.dialog) this.hideDialog();
@@ -179,12 +181,19 @@ const inputClass = htmlKey('kit-form-input', pathname);
         // FormInputList and FormInputSelectList components must be reset manually as they use JavaScript.
         const formInputLists = this.querySelectorAll('kit-form-input-list, kit-form-input-select-list');
         // Using setTimeout ensures the reset happens after the form reset event.
-        setTimeout(() => {
+        clearTimeout(this._resetTimer);
+        this._resetTimer = setTimeout(() => {
+          if (!this.isConnected) return;
           Array.from(formInputLists).forEach((formInputList) => {
             formInputList.resetFields();
           });
         });
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      clearTimeout(this._resetTimer);
+      this._controller?.abort();
     }
 
     async submitForm() {
@@ -316,6 +325,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
       }
       else {
         const error = await response.json();
+        if (!this.isConnected) return;
         this.formButtonSubmit.enable();
 
         if (this.formHeading) {

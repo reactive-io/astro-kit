@@ -25,13 +25,21 @@ const {
 <script>
   customElements.define('kit-form-button-reset', class KitFormButtonReset extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const button = this.querySelector('button');
 
       button.addEventListener('click', (event) => {
         if (!confirm(this.dataset.confirm)) {
           event.preventDefault();
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>

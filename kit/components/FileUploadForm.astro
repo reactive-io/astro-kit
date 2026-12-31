@@ -70,6 +70,10 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
 
   customElements.define('kit-file-upload', class KitFileUpload extends HTMLElement {
     connectedCallback() {
+      this._controller?.abort();
+      this._controller = new AbortController();
+      const { signal } = this._controller;
+
       const config = JSON.parse(this.dataset.config);
 
       const form = this.querySelector('form');
@@ -104,7 +108,7 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
           alert('Error: File not uploaded, click "OK" to reload the page and try again.');
           location.reload();
         }
-      });
+      }, { signal });
 
       function hideDialog() {
         const dialogElem = form.closest('dialog.dialog');
@@ -115,7 +119,7 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
       form.addEventListener('reset', () => {
         if (config.dialog) hideDialog();
         spanFileSize.textContent = '';
-      });
+      }, { signal });
 
       file.addEventListener('change', () => {
         const fileObject = file.files[0];
@@ -146,7 +150,11 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
             submitButton.disable();
           }
         }
-      });
+      }, { signal });
+    }
+
+    disconnectedCallback() {
+      this._controller?.abort();
     }
   });
 </script>
