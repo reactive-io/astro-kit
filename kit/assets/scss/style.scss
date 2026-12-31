@@ -54,6 +54,9 @@
   $nav-tokens: (
     --nav-link-padding-x: 0.8rem,
     --nav-link-padding-y: 0.4rem,
+  ),
+  $menu-tokens: (
+    --menu-transition-property: "opacity, display",
   )
 );
 
@@ -65,6 +68,25 @@
 // Fixes Bootstrap 6 setting overflow-y: clip on .collapse even when open, clipping focus rings
 .collapse.collapse-instant.show {
   overflow-y: visible;
+}
+
+// Fixes Bootstrap 6 menu icon baseline offset and scale(.95) subpixel snap on open
+.menu {
+  transform: none;
+}
+
+@starting-style {
+  .menu.show {
+    transform: none;
+  }
+}
+
+.menu-item > .bi {
+  line-height: 1;
+
+  &::before {
+    vertical-align: 0;
+  }
 }
 
 // Fixes Astro/Bootstrap whitespace issue for buttons

@@ -10,7 +10,7 @@ import Avatar from '@kit/components/Avatar.astro';
 const { user } = Astro.props;
 const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
 ---
-<MenuToggle>
+<MenuToggle align-end>
   <Fragment slot="toggle">
     <Avatar picture={user.picture} text="XX" />
   </Fragment>
