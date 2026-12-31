@@ -17,7 +17,7 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <MenuItemHeading text={user.name} />
   <MenuItemDivider />
   <MenuItemLink href="/profile" icon="person" text="Profile" />
-  <MenuItemCallback icon="brightness-low" text="Toggle Theme" callback="UserMenu.toggle_theme" callback-props={{ theme: nextTheme }} />
+  <MenuItemCallback icon="brightness-high" text="Toggle Theme" callback="UserMenu.toggle_theme" callback-props={{ theme: nextTheme }} />
   <MenuItemCallback icon="box-arrow-left" text="Logout" callback="UserMenu.logout" />
 </MenuToggle>
 
