@@ -81,6 +81,11 @@
   }
 }
 
+// Reserve 1em width before bootstrap-icons.woff2 loads to prevent horizontal jitter on hard reload
+.bi::before {
+  width: 1em;
+}
+
 .menu-item > .bi {
   line-height: 1;
 
