@@ -237,7 +237,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
                   : document.querySelector(successPartialTarget)
               : this;
 
-            const partialResponse = await fetch(successPartial);
+            const partialResponse = await request(successPartial);
             if (partialResponse.ok) {
               const partialResponseBody = await partialResponse.text();
               partial(partialResponseBody, targetElement, successPartialPosition);
@@ -245,7 +245,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
           }
 
           if (successDialog) {
-            const dialogResponse = await fetch(successDialog);
+            const dialogResponse = await request(successDialog);
             if (dialogResponse.ok) {
               const dialogResponseBody = await dialogResponse.text();
               const dialogResponseIcon = dialogResponse.headers.get('x-dialog-icon');

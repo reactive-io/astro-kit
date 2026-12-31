@@ -11,6 +11,7 @@ test('createSecurityCspHandler applies strict production headers by default', as
   assert.strictEqual(response.headers.get('X-Frame-Options'), 'DENY');
   assert.strictEqual(response.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
   assert.strictEqual(response.headers.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=()');
+  assert.strictEqual(response.headers.get('Cache-Control'), 'no-store');
 
   const csp = response.headers.get('Content-Security-Policy');
   assert.ok(csp);
@@ -65,5 +66,19 @@ test('createSecurityCspHandler sets headers on immutable redirect responses', as
   assert.strictEqual(response.headers.get('Location'), 'https://example.com/login');
   assert.strictEqual(response.headers.get('X-Content-Type-Options'), 'nosniff');
   assert.strictEqual(response.headers.get('X-Frame-Options'), 'DENY');
+  assert.strictEqual(response.headers.get('Cache-Control'), 'no-store');
   assert.ok(response.headers.get('Content-Security-Policy'));
+});
+
+test('createSecurityCspHandler respects unauthenticated, prerendered, and explicit Cache-Control', async () => {
+  const handler = createSecurityCspHandler({ isDev: false });
+
+  const publicRes = await handler({ locals: { module: { authenticated: false } } }, async () => new Response('ok'));
+  assert.strictEqual(publicRes.headers.get('Cache-Control'), null);
+
+  const prerenderedRes = await handler({ isPrerendered: true }, async () => new Response('ok'));
+  assert.strictEqual(prerenderedRes.headers.get('Cache-Control'), null);
+
+  const customRes = await handler({}, async () => new Response('ok', { headers: { 'Cache-Control': 'private, max-age=60' } }));
+  assert.strictEqual(customRes.headers.get('Cache-Control'), 'private, max-age=60');
 });

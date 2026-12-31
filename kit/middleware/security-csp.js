@@ -38,12 +38,16 @@ export default function createSecurityCspHandler({
     [cspHeader]: cspValue,
   };
 
-  return async function securityCspHandler(_context, next) {
+  return async function securityCspHandler(context, next) {
     const response = await next();
+    const shouldNoStore = !context?.isPrerendered && context?.locals?.module?.authenticated !== false;
 
     try {
       for (const [name, value] of Object.entries(securityHeaders)) {
         response.headers.set(name, value);
+      }
+      if (shouldNoStore && !response.headers.has('Cache-Control')) {
+        response.headers.set('Cache-Control', 'no-store');
       }
       return response;
     }
@@ -52,6 +56,9 @@ export default function createSecurityCspHandler({
       const headers = new Headers(response.headers);
       for (const [name, value] of Object.entries(securityHeaders)) {
         headers.set(name, value);
+      }
+      if (shouldNoStore && !headers.has('Cache-Control')) {
+        headers.set('Cache-Control', 'no-store');
       }
       return new Response(response.body, {
         status: response.status,

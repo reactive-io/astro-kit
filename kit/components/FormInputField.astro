@@ -86,7 +86,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
     {redirect && (
       <a data-redirect-link
         class:list={['btn-subtle', 'theme-primary']}
-        href={value ? `${redirect}/${value}` : redirect}
+        href={value ? `${redirect}/${encodeURIComponent(value)}` : redirect}
         data-astro-prefetch="false"
         target={redirectPopup && '_blank'}
         data-bs-tooltip={redirectPopup && 'Open New Window'}>
@@ -112,7 +112,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 
 <script>
   import { parse } from 'devalue';
-  import { navigate } from '../astro/client';
+  import { navigate, request } from '../astro/client';
 
   customElements.define('kit-form-input-field', class KitFormInputField extends HTMLElement {
     connectedCallback() {
@@ -190,7 +190,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
       if (redirectHref || endpointHref) {
         input.addEventListener('input', (event) => {
           if (redirectHref) {
-            redirectLink.href = input.value ? `${redirectHref}/${input.value}` : redirectHref;
+            redirectLink.href = input.value ? `${redirectHref}/${encodeURIComponent(input.value)}` : redirectHref;
           }
           if (endpointHref) {
             this.endpointLookup(event, input, endpointHref);
@@ -201,7 +201,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 
     async endpointLookup(event, input, endpointHref) {
       if (input.value.length > 2 && event instanceof InputEvent) {
-        const resp = await fetch(`${endpointHref}?q=${input.value}`);
+        const resp = await request(`${endpointHref}?q=${encodeURIComponent(input.value)}`);
 
         if (resp.ok) {
           const text = await resp.text();

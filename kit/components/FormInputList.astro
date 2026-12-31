@@ -28,6 +28,7 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
 
 <script>
   import { parse } from 'devalue';
+  import { request } from '../astro/client';
   import { htmlId, htmlKey } from './utilities';
 
   customElements.define('kit-form-input-list', class KitFormInputList extends HTMLElement {
@@ -128,7 +129,7 @@ const { label, description, 'add-text': addText = 'Add Item', values = [] } = As
 
     async fieldEndpointLookup(event, inputItem) {
       if (inputItem.value.length > 2 && event instanceof InputEvent) {
-        const resp = await fetch(`${inputItem.dataset.endpoint}?q=${inputItem.value}`);
+        const resp = await request(`${inputItem.dataset.endpoint}?q=${encodeURIComponent(inputItem.value)}`);
 
         if (resp.ok) {
           const text = await resp.text();
