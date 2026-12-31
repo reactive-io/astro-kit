@@ -14,7 +14,7 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <Fragment slot="toggle">
     <Avatar picture={user.picture} text="XX" />
   </Fragment>
-  <MenuItemHeading text={`${user.given_name} ${user.family_name}`} />
+  <MenuItemHeading text={user.name} />
   <MenuItemDivider />
   <MenuItemLink href="/profile" icon="person" text="Profile" />
   <MenuItemCallback icon="brightness-low" text="Toggle Theme" callback="UserMenu.toggle_theme" callback-props={{ theme: nextTheme }} />
