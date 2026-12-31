@@ -370,7 +370,7 @@ const messageUrl = await toMessageUrl({
 </Authenticated>
 
 <script>
-  import { callbacks } from '@kit/components/utilities';
+  import { callbacks } from '@kit/astro/client';
 
   callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
     console.log(input, data, toast, dialog);

@@ -20,15 +20,43 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <button type="button" class="menu-item" data-theme-toggle={nextTheme}>
     <Icon name="brightness-low" />Toggle Theme
   </button>
-  <MenuLink href="/logout" icon="box-arrow-left" text="Logout" reload />
+  <button type="button" class="menu-item" data-logout>
+    <Icon name="box-arrow-left" />Logout
+  </button>
 </MenuToggle>
 
 <script>
-  document.addEventListener('click', (event) => {
+  import { navigate, getAstroConfig } from '@kit/astro/client';
+
+  document.addEventListener('click', async (event) => {
     const toggle = event.target.closest?.('[data-theme-toggle]');
-    if (!toggle) return;
-    const theme = toggle.dataset.themeToggle === 'dark' ? 'dark' : 'light';
-    document.cookie = `bs-theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
-    location.reload();
+    if (toggle) {
+      const theme = toggle.dataset.themeToggle === 'dark' ? 'dark' : 'light';
+      document.cookie = `bs-theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+      location.reload();
+      return;
+    }
+
+    const logout = event.target.closest?.('[data-logout]');
+    if (!logout) return;
+
+    logout.disabled = true;
+    try {
+      const { csrfToken } = getAstroConfig();
+      const response = await fetch('/logout', {
+        method: 'POST',
+        headers: csrfToken ? { 'x-csrf-token': csrfToken } : {},
+      });
+
+      if (response.ok) {
+        const { logoutUrl } = await response.json();
+        navigate(logoutUrl, { allowExternal: true });
+        return;
+      }
+    }
+    catch {
+      // Re-enable button below if the network request fails.
+    }
+    logout.disabled = false;
   });
 </script>

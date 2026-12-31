@@ -49,7 +49,7 @@ const downloadUrl = await fileItem.downloadUrl;
 </kit-file-item>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
+  import { navigate } from '../astro/client';
 
   customElements.define('kit-file-item', class KitFileItem extends HTMLElement {
     connectedCallback() {

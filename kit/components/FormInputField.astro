@@ -112,7 +112,7 @@ const autocompleteAttr = autocomplete === true ? 'on' : (autocomplete || 'off');
 
 <script>
   import { parse } from 'devalue';
-  import { navigate } from 'astro:transitions/client';
+  import { navigate } from '../astro/client';
 
   customElements.define('kit-form-input-field', class KitFormInputField extends HTMLElement {
     connectedCallback() {

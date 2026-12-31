@@ -113,10 +113,19 @@ const head = [
 </Authenticated>
 
 <script>
-  import { callbacks } from '@kit/components/utilities';
+  import { navigate, callbacks, getAstroConfig } from '@kit/astro/client';
 
   callbacks.add('update_callback', async function () {
     alert('You must log out and log back in for the updated claims to appear in your session.');
-    document.location.href = '/logout';
+    const { csrfToken } = getAstroConfig();
+    const response = await fetch('/logout', {
+      method: 'POST',
+      headers: csrfToken ? { 'x-csrf-token': csrfToken } : {},
+    });
+
+    if (response.ok) {
+      const { logoutUrl } = await response.json();
+      navigate(logoutUrl, { allowExternal: true });
+    }
   });
 </script>

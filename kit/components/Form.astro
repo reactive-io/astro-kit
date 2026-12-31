@@ -114,12 +114,12 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
 <script>
   import { isInputError } from 'astro:actions';
-  import { navigate } from 'astro:transitions/client';
+  import { navigate, getAstroConfig, callbacks } from '../astro/client';
   import { parse } from 'devalue';
 
   import { Dialog, Menu } from 'bootstrap';
 
-  import { htmlKey, isSafeUrl, partial, getAstroConfig, callbacks } from './utilities';
+  import { htmlKey, partial } from './utilities';
 
   customElements.define('kit-form', class KitForm extends HTMLElement {
     constructor() {
@@ -227,16 +227,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
       if (response.ok) {
         if (successReload || responseRedirect || successRedirect || successRefresh) {
-          const rawRedirect = responseRedirect || successRedirect;
-          const redirect = (rawRedirect && isSafeUrl(rawRedirect))
-            ? rawRedirect
-            : location.href;
-          if (successReload) {
-            return document.location = redirect;
-          }
-          else {
-            return navigate(redirect);
-          }
+          return navigate(responseRedirect || successRedirect || location.href, { reload: successReload });
         }
 
         if (successPartial || successDialog || successToast || successCallback) {
@@ -323,7 +314,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
         }
         else {
           // If no success options are provided, just refresh the current page.
-          return navigate(location);
+          return navigate(location.href);
         }
       }
       else {

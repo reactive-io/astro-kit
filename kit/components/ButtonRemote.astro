@@ -97,10 +97,10 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
 </kit-button-remote>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
+  import { navigate, callbacks } from '../astro/client';
 
   import { parse } from 'devalue';
-  import { isSafeUrl, partial, callbacks } from './utilities';
+  import { partial } from './utilities';
 
   customElements.define('kit-button-remote', class KitButtonRemote extends HTMLElement {
     constructor() {
@@ -160,15 +160,7 @@ const [partialUrl, dialogUrl, toastUrl, endpointUrl, heartbeatUrl] = await Promi
           response = await fetch(requestUrl);
         }
         else {
-          const redirect = (config.redirect && isSafeUrl(config.redirect))
-            ? config.redirect
-            : location.href;
-          if (config.reload) {
-            return document.location = redirect;
-          }
-          else {
-            return navigate(redirect);
-          }
+          return navigate(config.redirect || location.href, { reload: config.reload });
         }
 
         if (response.ok) {

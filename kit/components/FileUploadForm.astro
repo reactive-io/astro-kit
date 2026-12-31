@@ -63,8 +63,8 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
 </kit-file-upload>
 
 <script>
-  import { navigate } from 'astro:transitions/client';
-  import { byteSize, isSafeUrl } from './utilities';
+  import { navigate } from '../astro/client';
+  import { byteSize } from './utilities';
 
   import { Dialog } from 'bootstrap';
 
@@ -94,10 +94,7 @@ const { url, fields } = await createPresignedUploadPost(Bucket, {
           });
 
           if (response.ok) {
-            const redirect = (config.successRedirect && isSafeUrl(config.successRedirect))
-              ? config.successRedirect
-              : location.href;
-            navigate(redirect);
+            navigate(config.successRedirect || location.href);
           }
           else {
             throw new Error();
