@@ -20,9 +20,9 @@ import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
 import FormButtonReset from '@kit/components/FormButtonReset.astro';
 
 import MenuButton from '@kit/components/MenuButton.astro';
-import MenuHeading from '@kit/components/MenuHeading.astro';
-import MenuDivider from '@kit/components/MenuDivider.astro';
-import MenuLink from '@kit/components/MenuLink.astro';
+import MenuItemHeading from '@kit/components/MenuItemHeading.astro';
+import MenuItemDivider from '@kit/components/MenuItemDivider.astro';
+import MenuItemLink from '@kit/components/MenuItemLink.astro';
 
 import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
 
@@ -288,12 +288,12 @@ const messageUrl = await toMessageUrl({
           group
           icon="link-45deg"
           text="Links">
-          <MenuHeading text="Heading" />
+          <MenuItemHeading text="Heading" />
           {[1, 2, 3].map(i => (
-            <MenuLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
+            <MenuItemLink href={Astro.url.pathname} icon={`${i}-circle-fill`} text={`Link ${i}`} />
           ))}
-          <MenuDivider />
-          <MenuLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
+          <MenuItemDivider />
+          <MenuItemLink href={Astro.url.pathname} icon="4-circle-fill" text="Link 4" />
         </MenuButton>
 
         <MenuButton
@@ -377,12 +377,13 @@ const messageUrl = await toMessageUrl({
     alert(JSON.stringify(data));
   });
 
-  callbacks.add('endpoint_callback', async function ({ args, data }) {
-    console.log(args, data);
+  callbacks.add('endpoint_callback', async function ({ args, data, toast, dialog }) {
+    console.log(args, data, toast, dialog);
     alert(JSON.stringify(data));
   });
 
-  callbacks.add('button_callback', async function ({ toast, icon, props }) {
+  callbacks.add('button_callback', async function ({ icon, text, partial, dialog, toast, props }) {
+    console.log(icon, text, partial, dialog, toast, props);
     await new Promise(r => setTimeout(r, 1000));
 
     toast.show({

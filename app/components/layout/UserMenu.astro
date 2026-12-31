@@ -1,10 +1,10 @@
 ---
 import MenuToggle from '@kit/components/MenuToggle.astro';
-import MenuLink from '@kit/components/MenuLink.astro';
-import MenuHeading from '@kit/components/MenuHeading.astro';
-import MenuDivider from '@kit/components/MenuDivider.astro';
+import MenuItemLink from '@kit/components/MenuItemLink.astro';
+import MenuItemCallback from '@kit/components/MenuItemCallback.astro';
+import MenuItemHeading from '@kit/components/MenuItemHeading.astro';
+import MenuItemDivider from '@kit/components/MenuItemDivider.astro';
 
-import Icon from '@kit/components/Icon.astro';
 import Avatar from '@kit/components/Avatar.astro';
 
 const { user } = Astro.props;
@@ -14,49 +14,28 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <Fragment slot="toggle">
     <Avatar picture={user.picture} text="XX" />
   </Fragment>
-  <MenuHeading text={`${user.given_name} ${user.family_name}`} />
-  <MenuDivider />
-  <MenuLink href="/profile" icon="person" text="Profile" />
-  <button type="button" class="menu-item" data-theme-toggle={nextTheme}>
-    <Icon name="brightness-low" />Toggle Theme
-  </button>
-  <button type="button" class="menu-item" data-logout>
-    <Icon name="box-arrow-left" />Logout
-  </button>
+  <MenuItemHeading text={`${user.given_name} ${user.family_name}`} />
+  <MenuItemDivider />
+  <MenuItemLink href="/profile" icon="person" text="Profile" />
+  <MenuItemCallback icon="brightness-low" text="Toggle Theme" callback="UserMenu.toggle_theme" callback-props={{ theme: nextTheme }} />
+  <MenuItemCallback icon="box-arrow-left" text="Logout" callback="UserMenu.logout" />
 </MenuToggle>
 
 <script>
-  import { navigate, getAstroConfig } from '@kit/astro/client';
+  import { navigate, request, callbacks } from '@kit/astro/client';
 
-  document.addEventListener('click', async (event) => {
-    const toggle = event.target.closest?.('[data-theme-toggle]');
-    if (toggle) {
-      const theme = toggle.dataset.themeToggle === 'dark' ? 'dark' : 'light';
-      document.cookie = `bs-theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
-      location.reload();
-      return;
+  callbacks.add('UserMenu.toggle_theme', ({ props }) => {
+    const theme = props.theme === 'dark' ? 'dark' : 'light';
+    document.cookie = `bs-theme=${theme}; path=/; max-age=31536000; SameSite=Lax`;
+    location.reload();
+  }, '*');
+
+  callbacks.add('UserMenu.logout', async () => {
+    const response = await request('/logout', { method: 'POST' });
+
+    if (response.ok) {
+      const { logoutUrl } = await response.json();
+      navigate(logoutUrl, { allowExternal: true });
     }
-
-    const logout = event.target.closest?.('[data-logout]');
-    if (!logout) return;
-
-    logout.disabled = true;
-    try {
-      const { csrfToken } = getAstroConfig();
-      const response = await fetch('/logout', {
-        method: 'POST',
-        headers: csrfToken ? { 'x-csrf-token': csrfToken } : {},
-      });
-
-      if (response.ok) {
-        const { logoutUrl } = await response.json();
-        navigate(logoutUrl, { allowExternal: true });
-        return;
-      }
-    }
-    catch {
-      // Re-enable button below if the network request fails.
-    }
-    logout.disabled = false;
-  });
+  }, '*');
 </script>

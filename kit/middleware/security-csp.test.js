@@ -20,6 +20,8 @@ test('createSecurityCspHandler applies strict production headers by default', as
   assert.match(csp, /style-src 'self'(;|$)/);
   assert.doesNotMatch(csp, /style-src[^;]*'unsafe-inline'/);
   assert.match(csp, /frame-src 'none'/);
+  assert.match(csp, /worker-src 'none'/);
+  assert.doesNotMatch(csp, /\bblob:/);
   assert.match(csp, /frame-ancestors 'none'/);
   assert.match(csp, /object-src 'none'/);
   assert.doesNotMatch(csp, /\bws:/);
@@ -33,6 +35,7 @@ test('createSecurityCspHandler relaxes script-src, style-src, and connect-src in
   assert.match(csp, /script-src 'self' 'unsafe-inline'/);
   assert.match(csp, /style-src 'self' 'unsafe-inline'/);
   assert.match(csp, /connect-src 'self' ws: wss:/);
+  assert.match(csp, /worker-src 'self' blob:/);
 });
 
 test('createSecurityCspHandler supports custom origins and reportOnly mode', async () => {
@@ -42,6 +45,7 @@ test('createSecurityCspHandler supports custom origins and reportOnly mode', asy
     connectSrc: ['https://*.s3.amazonaws.com'],
     imgSrc: ['https:'],
     frameSrc: ['https://frames.example.com'],
+    workerSrc: ['\'self\''],
   });
   const response = await handler({}, async () => new Response('ok'));
 
@@ -50,6 +54,7 @@ test('createSecurityCspHandler supports custom origins and reportOnly mode', asy
   assert.match(csp, /connect-src 'self' https:\/\/\*\.s3\.amazonaws\.com/);
   assert.match(csp, /img-src 'self' data: https:/);
   assert.match(csp, /frame-src https:\/\/frames\.example\.com/);
+  assert.match(csp, /worker-src 'self'/);
 });
 
 test('createSecurityCspHandler sets headers on immutable redirect responses', async () => {

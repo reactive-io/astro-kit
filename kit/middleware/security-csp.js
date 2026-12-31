@@ -6,15 +6,19 @@ export default function createSecurityCspHandler({
   connectSrc = [],
   formAction = [],
   frameSrc = [],
+  workerSrc = [],
   reportOnly = false,
   isDev = import.meta.env?.DEV ?? false,
 } = {}) {
+  const workerSources = [...new Set([...(isDev ? ['\'self\'', 'blob:'] : []), ...workerSrc])];
+
   const directives = [
     'default-src \'self\'',
     'base-uri \'self\'',
     'object-src \'none\'',
     'frame-ancestors \'none\'',
     `frame-src ${frameSrc.length ? frameSrc.join(' ') : '\'none\''}`,
+    `worker-src ${workerSources.length ? workerSources.join(' ') : '\'none\''}`,
     `form-action ${['\'self\'', ...formAction].join(' ')}`,
     `script-src ${['\'self\'', ...(isDev ? ['\'unsafe-inline\''] : []), ...scriptSrc].join(' ')}`,
     `style-src ${['\'self\'', ...(isDev ? ['\'unsafe-inline\''] : []), ...styleSrc].join(' ')}`,

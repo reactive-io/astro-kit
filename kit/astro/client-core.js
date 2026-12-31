@@ -69,7 +69,7 @@ export const callbacks = {
     routeCallbacks.set(name, callback);
   },
   get(name, route = getRoutePattern()) {
-    return callbackRegistry.get(route)?.get(name);
+    return callbackRegistry.get(route)?.get(name) ?? callbackRegistry.get('*')?.get(name);
   },
   use(name, args = {}, route = getRoutePattern()) {
     const callback = this.get(name, route);
@@ -80,3 +80,40 @@ export const callbacks = {
     return callback(args);
   },
 };
+
+const SAFE_HTTP_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+function isPlainObject(value) {
+  if (typeof value !== 'object' || value === null) return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+export function request(url, { method = 'GET', body, headers, ...init } = {}) {
+  if (!isSafeUrl(url)) {
+    throw new Error(`Blocked unsafe request URL: ${url}`);
+  }
+
+  const normalizedMethod = String(method).toUpperCase();
+  const requestHeaders = new Headers(headers);
+
+  if (!SAFE_HTTP_METHODS.has(normalizedMethod) && !requestHeaders.has('x-astro-csrf-token')) {
+    const { csrfToken } = getAstroConfig();
+    if (csrfToken) requestHeaders.set('x-astro-csrf-token', csrfToken);
+  }
+
+  let requestBody = body;
+  if (isPlainObject(body)) {
+    if (!requestHeaders.has('content-type')) {
+      requestHeaders.set('content-type', 'application/json');
+    }
+    requestBody = JSON.stringify(body);
+  }
+
+  return fetch(url, {
+    ...init,
+    method: normalizedMethod,
+    headers: requestHeaders,
+    ...(requestBody !== undefined ? { body: requestBody } : {}),
+  });
+}

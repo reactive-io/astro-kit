@@ -4,6 +4,7 @@ import { sequence } from 'astro:middleware';
 import createSecurityCspHandler from '@kit/middleware/security-csp';
 import kitModuleHandler from '@kit/middleware/module';
 import kitActionHandler from '@kit/middleware/action';
+import kitEndpointHandler from '@kit/middleware/endpoint';
 import kitThemeHandler from '@kit/middleware/theme';
 
 import sessionHandler from './session';
@@ -23,5 +24,6 @@ export const onRequest = sequence(
   sessionHandler,
   adminHandler,
   kitActionHandler,
+  kitEndpointHandler,
   kitThemeHandler,
 );

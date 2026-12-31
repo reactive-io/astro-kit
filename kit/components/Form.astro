@@ -114,7 +114,7 @@ const inputClass = htmlKey('kit-form-input', pathname);
 
 <script>
   import { isInputError } from 'astro:actions';
-  import { navigate, getAstroConfig, callbacks } from '../astro/client';
+  import { navigate, request, callbacks } from '../astro/client';
   import { parse } from 'devalue';
 
   import { Dialog, Menu } from 'bootstrap';
@@ -191,8 +191,6 @@ const inputClass = htmlKey('kit-form-input', pathname);
       const dialog = document.querySelector('kit-layout-dialog');
       const toast = document.querySelector('kit-layout-toast');
 
-      const formCSRFToken = getAstroConfig().csrfToken;
-
       const formData = new FormData(this.form);
       const formAction = this.form.getAttribute('action');
       const formMethod = this.form.getAttribute('method');
@@ -219,10 +217,9 @@ const inputClass = htmlKey('kit-form-input', pathname);
         body: formData,
       };
 
-      if (formCSRFToken) formActionOptions.headers['x-action-csrf-token'] = formCSRFToken;
       if (successCallback || successToast) formActionOptions.headers['x-action-result'] = 'true';
 
-      const response = await fetch(formAction, formActionOptions);
+      const response = await request(formAction, formActionOptions);
       const responseRedirect = response.headers.get('x-action-redirect');
 
       if (response.ok) {

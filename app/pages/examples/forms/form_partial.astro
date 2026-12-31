@@ -4,20 +4,8 @@ export const partial = true;
 import { actions } from 'astro:actions';
 import Alert from '@kit/components/Alert.astro';
 
-import FileImage from '@kit/components/FileImage.astro';
-import FileUploadButton from '@kit/components/FileUploadButton.astro';
-
-const { claims: { sub: user_id } } = Astro.locals.cognito;
-const s3Prefix = `examples/${user_id}`;
-
 const result = Astro.getActionResult(actions.examples.testFormAction);
 ---
 <Alert action-result={result} />
 
 <p>This Mini Form updates a <b>Partial</b> into a <b>Target</b> after success!</p>
-
-<FileUploadButton text="Upload Avatar" prefix={`${s3Prefix}/single`} filename="avatar.png" filetypes={['image/png']} />
-<div class="mt-4 mb-2">
-  <label>Avatar preview</label>
-</div>
-<FileImage size="100" prefix={`${s3Prefix}/single`} filename="avatar.png" circle border />
