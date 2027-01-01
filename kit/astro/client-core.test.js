@@ -164,6 +164,14 @@ test('isAllowedPartialScriptSrc strictly allows only Astro module script paths',
   assert.strictEqual(isAllowedPartialScriptSrc('/_astro/foo.js', true), true);
   assert.strictEqual(isAllowedPartialScriptSrc('/kit/components/FileUploadForm.astro?astro&type=script&index=0&lang.ts', true), true);
   assert.strictEqual(isAllowedPartialScriptSrc('/app/pages/home.astro?astro&type=script&index=0&lang.js', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/src/pages/home.astro?astro&type=script&index=0&lang.ts', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/node_modules/astro-kit/kit/components/Form.astro?astro&type=script&index=0&lang.ts', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/@fs/home/user/astro-kit/kit/components/Form.astro?astro&type=script&index=0&lang.ts', true), true);
+  assert.strictEqual(isAllowedPartialScriptSrc('/src/pages/home.astro?astro&type=script&index=0&lang.ts', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/node_modules/astro-kit/kit/components/Form.astro?astro&type=script&index=0&lang.ts', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/@fs/home/user/astro-kit/kit/components/Form.astro?astro&type=script&index=0&lang.ts', false), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/node_modules/astro-kit/../evil.astro?astro&type=script&index=0&lang.ts', true), false);
+  assert.strictEqual(isAllowedPartialScriptSrc('/@fs/home/user/../evil.astro?astro&type=script&index=0&lang.ts', true), false);
   assert.strictEqual(isAllowedPartialScriptSrc('https://evil.com/kit/a.astro?astro&type=script&index=0&lang.ts', true), false);
   assert.strictEqual(isAllowedPartialScriptSrc('../kit/a.astro?astro&type=script&index=0&lang.ts', true), false);
 });

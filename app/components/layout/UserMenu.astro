@@ -1,11 +1,11 @@
 ---
-import MenuToggle from '@kit/components/MenuToggle.astro';
-import MenuItemLink from '@kit/components/MenuItemLink.astro';
-import MenuItemCallback from '@kit/components/MenuItemCallback.astro';
-import MenuItemHeading from '@kit/components/MenuItemHeading.astro';
-import MenuItemDivider from '@kit/components/MenuItemDivider.astro';
+import MenuToggle from 'astro-kit/components/MenuToggle.astro';
+import MenuItemLink from 'astro-kit/components/MenuItemLink.astro';
+import MenuItemCallback from 'astro-kit/components/MenuItemCallback.astro';
+import MenuItemHeading from 'astro-kit/components/MenuItemHeading.astro';
+import MenuItemDivider from 'astro-kit/components/MenuItemDivider.astro';
 
-import Avatar from '@kit/components/Avatar.astro';
+import Avatar from 'astro-kit/components/Avatar.astro';
 
 const { user } = Astro.props;
 const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
@@ -22,7 +22,7 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
 </MenuToggle>
 
 <script>
-  import { navigate, request, callbacks } from '@kit/astro/client';
+  import { navigate, request, callbacks } from 'astro-kit/astro/client';
 
   callbacks.add('UserMenu.toggle_theme', async ({ props }) => {
     const theme = props.theme === 'dark' ? 'dark' : 'light';

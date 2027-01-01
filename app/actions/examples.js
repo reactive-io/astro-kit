@@ -1,8 +1,8 @@
-import { z, zx } from '@kit/astro/schema';
-import { defineAction, ActionError } from '@kit/astro/actions';
-import { zipQuery, pivotArray } from '@kit/arrays';
+import { z, zx } from 'astro-kit/astro/schema';
+import { defineAction, ActionError } from 'astro-kit/astro/actions';
+import { zipQuery, pivotArray } from 'astro-kit/arrays';
 
-import * as time from '@kit/time';
+import * as time from 'astro-kit/time';
 
 export default {
   testFormValidation: defineAction({

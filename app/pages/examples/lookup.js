@@ -1,4 +1,4 @@
-import { response } from '@kit/astro/endpoints';
+import { response } from 'astro-kit/astro/endpoints';
 
 import people from './_people';
 

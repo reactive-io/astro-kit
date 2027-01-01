@@ -1,30 +1,30 @@
 ---
 import { actions } from 'astro:actions';
 
-import { toMessageUrl } from '@kit/astro/message';
+import { toMessageUrl } from 'astro-kit/astro/message';
 
-import Grid from '@kit/components/Grid.astro';
-import Heading from '@kit/components/Heading.astro';
+import Grid from 'astro-kit/components/Grid.astro';
+import Heading from 'astro-kit/components/Heading.astro';
 
-import Button from '@kit/components/Button.astro';
-import ButtonAction from '@kit/components/ButtonAction.astro';
-import ButtonRemote from '@kit/components/ButtonRemote.astro';
-import ButtonCallback from '@kit/components/ButtonCallback.astro';
-import ButtonRedirect from '@kit/components/ButtonRedirect.astro';
-import ButtonLink from '@kit/components/ButtonLink.astro';
-import ButtonGroup from '@kit/components/ButtonGroup.astro';
+import Button from 'astro-kit/components/Button.astro';
+import ButtonAction from 'astro-kit/components/ButtonAction.astro';
+import ButtonRemote from 'astro-kit/components/ButtonRemote.astro';
+import ButtonCallback from 'astro-kit/components/ButtonCallback.astro';
+import ButtonRedirect from 'astro-kit/components/ButtonRedirect.astro';
+import ButtonLink from 'astro-kit/components/ButtonLink.astro';
+import ButtonGroup from 'astro-kit/components/ButtonGroup.astro';
 
-import Form from '@kit/components/Form.astro';
-import FormInputField from '@kit/components/FormInputField.astro';
-import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
-import FormButtonReset from '@kit/components/FormButtonReset.astro';
+import Form from 'astro-kit/components/Form.astro';
+import FormInputField from 'astro-kit/components/FormInputField.astro';
+import FormButtonSubmit from 'astro-kit/components/FormButtonSubmit.astro';
+import FormButtonReset from 'astro-kit/components/FormButtonReset.astro';
 
-import MenuButton from '@kit/components/MenuButton.astro';
-import MenuItemHeading from '@kit/components/MenuItemHeading.astro';
-import MenuItemDivider from '@kit/components/MenuItemDivider.astro';
-import MenuItemLink from '@kit/components/MenuItemLink.astro';
+import MenuButton from 'astro-kit/components/MenuButton.astro';
+import MenuItemHeading from 'astro-kit/components/MenuItemHeading.astro';
+import MenuItemDivider from 'astro-kit/components/MenuItemDivider.astro';
+import MenuItemLink from 'astro-kit/components/MenuItemLink.astro';
 
-import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
+import DialogButtonOpen from 'astro-kit/components/DialogButtonOpen.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
@@ -370,7 +370,7 @@ const messageUrl = await toMessageUrl({
 </Authenticated>
 
 <script>
-  import { callbacks } from '@kit/astro/client';
+  import { callbacks } from 'astro-kit/astro/client';
 
   callbacks.add('action_callback', async function ({ input, data, toast, dialog }) {
     console.log(input, data, toast, dialog);

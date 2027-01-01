@@ -1,6 +1,13 @@
-import pkg from '../../package.json' with { type: 'json' };
+/* global __ASTRO_KIT_APP_NAME__, __ASTRO_KIT_SESSION_COOKIE_NAME__ */
 
-export const SESSION_COOKIE_NAME = `${pkg.name}-session`;
+export const APP_NAME_SLUG = typeof __ASTRO_KIT_APP_NAME__ !== 'undefined'
+  ? __ASTRO_KIT_APP_NAME__
+  : 'astro-kit';
+
+export const SESSION_COOKIE_NAME = typeof __ASTRO_KIT_SESSION_COOKIE_NAME__ !== 'undefined'
+  ? __ASTRO_KIT_SESSION_COOKIE_NAME__
+  : `${APP_NAME_SLUG}-session`;
+
 export const SESSION_DEFAULT_TTL = 60 * 60 * 12; // 12 hours
 
 const BASE_COOKIE_OPTIONS = {

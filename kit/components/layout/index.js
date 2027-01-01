@@ -1,0 +1,10 @@
+export { default as Body } from './Body.astro';
+export { default as Footer } from './Footer.astro';
+export { default as Head } from './Head.astro';
+export { default as Header } from './Header.astro';
+export { default as HeaderLink } from './HeaderLink.astro';
+export { default as HeaderProgress } from './HeaderProgress.astro';
+export { default as Html } from './Html.astro';
+export { default as Main } from './Main.astro';
+export { default as Sidenav } from './Sidenav.astro';
+export { default as Tabnav } from './Tabnav.astro';

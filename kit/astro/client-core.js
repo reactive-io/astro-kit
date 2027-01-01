@@ -123,7 +123,7 @@ export function request(url, { method = 'GET', body, headers, ...init } = {}) {
 }
 
 const PROD_ASTRO_SCRIPT_RE = /^\/_astro\/[A-Za-z0-9._-]+\.js$/;
-const DEV_ASTRO_SCRIPT_RE = /^\/(kit|app)\/[A-Za-z0-9._/-]+\.astro\?astro&type=script&index=\d+&lang\.(js|ts)$/;
+const DEV_ASTRO_SCRIPT_RE = /^\/(?:kit|app|src|node_modules\/(?:@[^/]+\/)?astro-kit|@fs\/[A-Za-z0-9._/-]+)\/[A-Za-z0-9._/-]+\.astro\?astro&type=script&index=\d+&lang\.(js|ts)$/;
 
 export function isAllowedPartialScriptSrc(src, isDev = import.meta.env?.DEV ?? false) {
   if (typeof src !== 'string' || src.includes('..')) return false;

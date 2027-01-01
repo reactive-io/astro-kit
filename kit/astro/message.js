@@ -1,9 +1,8 @@
-import pkg from '../../package.json' with { type: 'json' };
-
+import { APP_NAME_SLUG } from './session-config.js';
 import { toSecureProps, fromSecureProps } from './secureProps.js';
 
 const MESSAGE_PATH = '/message';
-const MESSAGE_AAD = `url:${MESSAGE_PATH}:${pkg.name}`;
+const MESSAGE_AAD = `url:${MESSAGE_PATH}:${APP_NAME_SLUG}`;
 const MESSAGE_TTL = 60 * 5; // 5 minutes
 
 const MESSAGE_DEFAULT = {
@@ -42,7 +41,7 @@ export async function getMessage({ url }) {
   if (!query) return normalizeMessage();
 
   try {
-    const payload = await fromSecureProps(query, `url:${url.pathname}:${pkg.name}`);
+    const payload = await fromSecureProps(query, `url:${url.pathname}:${APP_NAME_SLUG}`);
     if (!payload?.exp || Date.now() > payload.exp) {
       return normalizeMessage();
     }

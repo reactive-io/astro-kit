@@ -1,6 +1,6 @@
 import { APP_DEFAULT_TIMEZONE } from 'astro:env/server';
 
-import { getCognitoSession } from '@kit/astro/session';
+import { getCognitoSession } from 'astro-kit/astro/session';
 
 export default async function sessionHandler(context, next) {
   const { isPrerendered, locals, redirect } = context;

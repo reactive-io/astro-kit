@@ -1,0 +1,23 @@
+---
+export const authenticated = false;
+
+import { getMessage } from 'astro-kit/astro/message';
+
+import Grid from 'astro-kit/components/Grid.astro';
+import Card from 'astro-kit/components/Card.astro';
+import ButtonLink from 'astro-kit/components/ButtonLink.astro';
+
+import Unauthenticated from '@app/layouts/Unauthenticated.astro';
+
+const { title, body, link } = await getMessage(Astro);
+---
+<Unauthenticated title={title}>
+  <Grid row justify-content-center>
+    <Grid col-4>
+      <Card title={title} center>
+        {body && <p>{body}</p>}
+        <ButtonLink href={link.href} icon={link.icon} text={link.text} />
+      </Card>
+    </Grid>
+  </Grid>
+</Unauthenticated>

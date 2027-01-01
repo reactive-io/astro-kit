@@ -1,12 +1,12 @@
 ---
 export const partial = true;
 
-import secureProps from '@kit/astro/secureProps';
+import secureProps from 'astro-kit/astro/secureProps';
 
-import TableData from '@kit/components/TableData.astro';
+import TableData from 'astro-kit/components/TableData.astro';
 
-import Link from '@kit/components/Link.astro';
-import DialogButtonOpen from '@kit/components/DialogButtonOpen.astro';
+import Link from 'astro-kit/components/Link.astro';
+import DialogButtonOpen from 'astro-kit/components/DialogButtonOpen.astro';
 
 let { query, total = 0, begin = 0, until = 10 } = await secureProps(Astro);
 // Test with latency by uncommenting this line

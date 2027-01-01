@@ -1,59 +1,60 @@
-# Astro Kit: Basics
+# Astro Kit
 
-## Project Structure
+Astro Kit is an Astro Component Interface Toolkit, based on [Bootstrap](https://getbootstrap.com/) and powered by [AWS](https://aws.amazon.com/).
 
-Inside this Astro Kit project, you'll see the following folders and files:
+## Repository Structure
+
+This single repository hosts three things together:
 
 ```text
-├── app/ <- Your App code lives here
-│   ├── actions/
-│   │   └── examples.js
-│   ├── assets/
-│   │   └── images/
-│   │   └── sass/
-│   ├── components/
-│   │   └── layout/
-│   ├── layouts/
-│   │   └── Layout.astro
-│   └── pages/
-│       └── index.astro
-├── kit/ <- Astro Kit code lives here
-├── web/
-|   └── vendor/ <- Any non packagable JS lives here
-│   └── favicon.svg
-├── astro.config.mjs <- Astro configurations
-└── package.json
-
+├── kit/                <- 1. The `astro-kit` npm package & Astro integration
+├── template/           <- 2. Clean starter template for new apps (no examples/)
+├── app/                <- 3. Live examples / kitchen-sink playground
+├── web/                <- Static assets for the examples playground
+├── astro.config.mjs    <- Playground Astro configuration
+└── package.json        <- Root `astro-kit` package (`"files": ["kit/**/*"]`)
 ```
 
-Astro looks for `.astro` or `.md` files in the `app/pages/` directory. Each page is exposed as a route based on its file name.
+Consumers installing `astro-kit` only receive `kit/` (never `app/` or `template/`).
 
-There's nothing special about `app/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Installing / Creating a New Project
 
-Any static assets, like images, can be placed in the `web/` directory.
+### Create a new app from the starter template
 
-## Commands
+```bash
+npm create astro@latest -- --template reactive-io/astro-kit/template
+```
 
-All commands are run from the root of the project, from a terminal:
+### Install `astro-kit` into an existing Astro project
+
+```bash
+npm install github:reactive-io/astro-kit#main
+```
+
+For pinned releases, replace `#main` with a git tag such as `#v1.0.0`.
+
+## Commands (Playground & Library Development)
+
+All commands are run from the root of the repository:
 
 | Command                   | Action                                           |
 | :------------------------ | :----------------------------------------------- |
 | `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run lint`            | Run ESLint across the repository                 |
+| `npm run dev`             | Starts local playground at `localhost:4321`      |
+| `npm run build`           | Build playground site to `./dist/`               |
+| `npm run preview`         | Preview playground build locally                 |
+| `npm run lint`            | Run ESLint across `kit/`, `app/`, and `template/`|
 | `npm run test`            | Run unit tests under `kit/`                      |
 | `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `npm run astro -- --help` | Get help using the Astro CLI                     |
 
 ## Generating The Astro Key
 
-You must run `npx astro create-key` to generate a new security key for Astro to work. Then, ensure the key is saved as the environmental variable `ASTRO_KEY`.
+Run `npx astro create-key` to generate a new security key, then save it as the `ASTRO_KEY` environment variable.
 
-## Setting the Environmental Variables
+## Setting Environment Variables
 
-Create the following `.env` files:
+Create the following `.env` files for the playground (see `template/.env.example` for the full template):
 
 ```bash
 .env
@@ -61,11 +62,11 @@ Create the following `.env` files:
 .env.production
 ```
 
-In the `.env` file, set all your common configurations. In your `.env.development` and `.env.production` files, set all your environment-specific configurations, such as:
-
 ```bash
 APP_NAME=""
 APP_DEFAULT_TIMEZONE=""
+
+AWS_REGION=""
 
 AWS_COGNITO_DOMAIN=""
 AWS_COGNITO_USER_POOL_ID=""
@@ -81,8 +82,6 @@ AWS_S3_DEFAULT_BUCKET_NAME=""
 
 ## VS Code Debugger Setup
 
-To get this application running in Development Mode in VS Code, setup the following debugger configuration:
-
 ```json
 {
   "version": "0.2.0",
@@ -96,13 +95,9 @@ To get this application running in Development Mode in VS Code, setup the follow
         "TZ": "UTC",
         "ASTRO_KEY": "<run `npx astro create-key` and use that value>",
         "AWS_REGION": "<AWS_REGION>",
-        "AWS_PROFILE": "<AWS_PROFILE>",
+        "AWS_PROFILE": "<AWS_PROFILE>"
       }
     }
   ]
 }
 ```
-
-## Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).

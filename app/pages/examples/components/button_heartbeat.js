@@ -1,4 +1,4 @@
-import { responseCode } from '@kit/astro/endpoints';
+import { responseCode } from 'astro-kit/astro/endpoints';
 
 export async function HEAD() {
   await new Promise(r => setTimeout(r, 5000));

@@ -31,9 +31,10 @@ pnpm-debug.log*
 # aws sam
 .aws-sam
 
-# env viles
+# env files
 .env
 .env.*
+!.env.example
 
 # Windows metadata files
 *:Zone.Identifier

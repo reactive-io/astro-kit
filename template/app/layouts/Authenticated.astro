@@ -1,0 +1,42 @@
+---
+import '@app/assets/scss/application.scss';
+
+import Html from 'astro-kit/components/layout/Html.astro';
+import Head from 'astro-kit/components/layout/Head.astro';
+
+import Body from 'astro-kit/components/layout/Body.astro';
+import Header from 'astro-kit/components/layout/Header.astro';
+import Main from 'astro-kit/components/layout/Main.astro';
+import Footer from 'astro-kit/components/layout/Footer.astro';
+
+import HeaderLogo from '@app/components/layout/HeaderLogo.astro';
+import UserMenu from '@app/components/layout/UserMenu.astro';
+
+import FooterLogo from '@app/components/layout/FooterLogo.astro';
+import FooterLinks from '@app/components/layout/FooterLinks.astro';
+
+const { title, sidenav, tabnav } = Astro.props;
+const config = await Astro.session.get('astro.config');
+
+const topnav = [
+  ['Home', '/home', 'house'],
+];
+---
+<Html theme={Astro.locals.theme}>
+  <Head title={title} config={config} />
+  <Body>
+    <Header topnav={topnav}>
+      <HeaderLogo slot="start" />
+      <UserMenu slot="end" user={Astro.locals.cognito.claims} />
+    </Header>
+
+    <Main sidenav={sidenav} tabnav={tabnav}>
+      <slot />
+    </Main>
+
+    <Footer>
+      <FooterLogo slot="start" />
+      <FooterLinks slot="end" />
+    </Footer>
+  </Body>
+</Html>

@@ -1,6 +1,6 @@
 export const authenticated = false;
 
-import { hasSession } from '@kit/astro/session';
+import { hasSession } from '../astro/session.js';
 
 export async function GET(context) {
   if (hasSession(context)) {

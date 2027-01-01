@@ -1,19 +1,19 @@
 ---
-import { actions } from '@kit/astro/actions';
-import TimeZones from '@kit/constants/TimeZones';
-import * as time from '@kit/time';
+import { actions } from 'astro-kit/astro/actions';
+import USTimeZones from 'astro-kit/constants/USTimeZones';
+import * as time from 'astro-kit/time';
 
-import Avatar from '@kit/components/Avatar.astro';
-import Badge from '@kit/components/Badge.astro';
-import Form from '@kit/components/Form.astro';
-import FormButtonReset from '@kit/components/FormButtonReset.astro';
-import FormButtonSubmit from '@kit/components/FormButtonSubmit.astro';
-import FormInputField from '@kit/components/FormInputField.astro';
-import FormInputSelect from '@kit/components/FormInputSelect.astro';
-import Grid from '@kit/components/Grid.astro';
-import Heading from '@kit/components/Heading.astro';
-import Table from '@kit/components/Table.astro';
-import TableData from '@kit/components/TableData.astro';
+import Avatar from 'astro-kit/components/Avatar.astro';
+import Badge from 'astro-kit/components/Badge.astro';
+import Form from 'astro-kit/components/Form.astro';
+import FormButtonReset from 'astro-kit/components/FormButtonReset.astro';
+import FormButtonSubmit from 'astro-kit/components/FormButtonSubmit.astro';
+import FormInputField from 'astro-kit/components/FormInputField.astro';
+import FormInputSelect from 'astro-kit/components/FormInputSelect.astro';
+import Grid from 'astro-kit/components/Grid.astro';
+import Heading from 'astro-kit/components/Heading.astro';
+import Table from 'astro-kit/components/Table.astro';
+import TableData from 'astro-kit/components/TableData.astro';
 
 import Authenticated from '@app/layouts/Authenticated.astro';
 
@@ -62,7 +62,7 @@ const head = [
     <Form action={actions.profile.updateUserAttributes} success-callback="update_callback" success-retain-inputs>
       <Grid row>
         <Grid col-4>
-          <FormInputSelect label="Time Zone" name="zoneinfo" options={TimeZones} value={claims.zoneinfo || timezone} required />
+          <FormInputSelect label="Time Zone" name="zoneinfo" options={USTimeZones} value={claims.zoneinfo || timezone} required />
         </Grid>
         <Grid col-4>
           <FormInputField label="Nickname" name="nickname" value={claims.nickname} clearable />
@@ -113,7 +113,7 @@ const head = [
 </Authenticated>
 
 <script>
-  import { navigate, request, callbacks } from '@kit/astro/client';
+  import { navigate, request, callbacks } from 'astro-kit/astro/client';
 
   callbacks.add('update_callback', async function () {
     alert('You must log out and log back in for the updated claims to appear in your session.');

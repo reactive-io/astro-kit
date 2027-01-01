@@ -1,0 +1,127 @@
+---
+import { actions } from 'astro-kit/astro/actions';
+import USTimeZones from 'astro-kit/constants/USTimeZones';
+import * as time from 'astro-kit/time';
+
+import Avatar from 'astro-kit/components/Avatar.astro';
+import Badge from 'astro-kit/components/Badge.astro';
+import Form from 'astro-kit/components/Form.astro';
+import FormButtonReset from 'astro-kit/components/FormButtonReset.astro';
+import FormButtonSubmit from 'astro-kit/components/FormButtonSubmit.astro';
+import FormInputField from 'astro-kit/components/FormInputField.astro';
+import FormInputSelect from 'astro-kit/components/FormInputSelect.astro';
+import Grid from 'astro-kit/components/Grid.astro';
+import Heading from 'astro-kit/components/Heading.astro';
+import Table from 'astro-kit/components/Table.astro';
+import TableData from 'astro-kit/components/TableData.astro';
+
+import Authenticated from '@app/layouts/Authenticated.astro';
+
+const { claims = {} } = Astro.locals.cognito;
+const timezone = Astro.locals.timezone;
+
+const groups = Array.isArray(claims['cognito:groups']) ? claims['cognito:groups'] : [];
+
+function formatUnix(seconds) {
+  return seconds ? time.format(time.fromUnix(seconds, timezone), 'zonetime') : '—';
+}
+
+const timestampClaims = new Set(['auth_time', 'iat', 'exp']);
+const claimEntries = Object.entries(claims).sort(([a], [b]) => a.localeCompare(b));
+
+const head = [
+  { width: '25%', text: 'Claim' },
+  { width: '75%', text: 'Value' },
+];
+---
+<Authenticated title="Profile">
+  <Heading title="Profile" description="Current authenticated user from Cognito." />
+
+  <Grid row my-4 align-items-center>
+    <Grid col-auto>
+      <Avatar picture={claims.picture} size="xl" color="primary" status="online" />
+    </Grid>
+    <Grid col>
+      <h5 class="mb-1">{claims.name}</h5>
+      <Grid d-flex flex-wrap align-items-center gap-1>
+        {typeof claims.email_verified === 'boolean' && (
+          <Badge
+            color={claims.email_verified ? 'success' : 'warning'}
+            icon={claims.email_verified ? 'check-circle-fill' : 'exclamation-triangle-fill'}
+            text={claims.email_verified ? 'Email Verified' : 'Email Unverified'}
+          />
+        )}
+        {groups.map(group => (
+          <Badge color="info" icon="people-fill" text={group} />
+        ))}
+      </Grid>
+    </Grid>
+  </Grid>
+
+  <Heading title="Update User Attributes" description="Update writable attributes for your account.">
+    <Form action={actions.profile.updateUserAttributes} success-callback="update_callback" success-retain-inputs>
+      <Grid row>
+        <Grid col-4>
+          <FormInputSelect label="Time Zone" name="zoneinfo" options={USTimeZones} value={claims.zoneinfo || timezone} required />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Nickname" name="nickname" value={claims.nickname} clearable />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Preferred Username" name="preferred_username" value={claims.preferred_username} clearable />
+        </Grid>
+      </Grid>
+      <Grid row>
+        <Grid col-4>
+          <FormInputField type="date" label="Birthdate" name="birthdate" value={claims.birthdate} clearable />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Website" name="website" value={claims.website} clearable />
+        </Grid>
+        <Grid col-4>
+          <FormInputField label="Address" name="address" value={claims.address?.formatted} clearable />
+        </Grid>
+      </Grid>
+      <FormButtonSubmit text="Save Attributes" />
+      <FormButtonReset />
+    </Form>
+  </Heading>
+
+  <Heading title="Claims" description="Complete list of decoded JWT claims from the current session.">
+    <Table head={head}>
+      <TableData data={claimEntries}>
+        {([key, value]) => (
+          <tr>
+            <td><code>{key}</code></td>
+            <td>
+              {typeof value === 'boolean'
+                ? <Badge color={value ? 'success' : 'danger'} text={String(value)} />
+                : Array.isArray(value) && value.every(item => typeof item !== 'object' || item === null)
+                  ? value.map(item => <Badge color="info" text={String(item)} />)
+                  : typeof value === 'object' && value !== null
+                    ? <pre>{JSON.stringify(value, null, 2)}</pre>
+                    : timestampClaims.has(key) && typeof value === 'number'
+                      ? <Fragment>{formatUnix(value)}<code class="ms-1">({value})</code></Fragment>
+                      : <Fragment>{String(value)}</Fragment>
+              }
+            </td>
+          </tr>
+        )}
+      </TableData>
+    </Table>
+  </Heading>
+</Authenticated>
+
+<script>
+  import { navigate, request, callbacks } from 'astro-kit/astro/client';
+
+  callbacks.add('update_callback', async function () {
+    alert('You must log out and log back in for the updated claims to appear in your session.');
+    const response = await request('/logout', { method: 'POST' });
+
+    if (response.ok) {
+      const { logoutUrl } = await response.json();
+      navigate(logoutUrl, { allowExternal: true });
+    }
+  });
+</script>

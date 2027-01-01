@@ -1,7 +1,7 @@
 ---
 export const partial = true;
 
-import secureProps from '@kit/astro/secureProps';
+import secureProps from 'astro-kit/astro/secureProps';
 
 const { first_name, last_name, method } = await secureProps(Astro, { required: true });
 ---

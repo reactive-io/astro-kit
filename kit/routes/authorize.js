@@ -1,7 +1,7 @@
 export const authenticated = false;
 
-import { authorizeSession } from '@kit/astro/session';
-import { redirectMessage } from '@kit/astro/message';
+import { authorizeSession } from '../astro/session.js';
+import { redirectMessage } from '../astro/message.js';
 
 export async function GET(context) {
   try {

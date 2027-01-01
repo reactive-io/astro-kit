@@ -1,5 +1,5 @@
-import { deleteSession } from '@kit/astro/session';
-import { responseJSON } from '@kit/astro/endpoints';
+import { deleteSession } from '../astro/session.js';
+import { responseJSON } from '../astro/endpoints.js';
 
 export async function POST(context) {
   const { logoutUrl } = await deleteSession(context);

@@ -1,12 +1,12 @@
-import { z, zx } from '@kit/astro/schema';
-import { defineAction, ActionError } from '@kit/astro/actions';
-import { updateSessionUserAttributes } from '@kit/astro/session';
-import TimeZones from '@kit/constants/TimeZones';
+import { z, zx } from 'astro-kit/astro/schema';
+import { defineAction, ActionError } from 'astro-kit/astro/actions';
+import { updateSessionUserAttributes } from 'astro-kit/astro/session';
+import USTimeZones from 'astro-kit/constants/USTimeZones';
 
 export default {
   updateUserAttributes: defineAction({
     input: z.object({
-      zoneinfo: z.enum(TimeZones, { error: 'Valid time zone is required' }),
+      zoneinfo: z.enum(USTimeZones, { error: 'Valid time zone is required' }),
       nickname: z.string().optional(),
       preferred_username: z.string().optional(),
       website: z.string().url({ error: 'Valid website URL is required' }).optional(),

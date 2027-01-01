@@ -2,6 +2,45 @@
   "type": "module",
   "name": "astro-kit",
   "version": "1.0.0",
+  "files": [
+    "kit/**/*",
+    "!kit/**/*.test.js"
+  ],
+  "exports": {
+    ".": "./kit/astro/integration.js",
+    "./integration": "./kit/astro/integration.js",
+    "./arrays": "./kit/arrays.js",
+    "./crypto": "./kit/crypto.js",
+    "./markdown": "./kit/markdown.js",
+    "./time": "./kit/time.js",
+    "./astro/actions": "./kit/astro/actions.js",
+    "./astro/client": "./kit/astro/client.js",
+    "./astro/endpoints": "./kit/astro/endpoints.js",
+    "./astro/message": "./kit/astro/message.js",
+    "./astro/schema": "./kit/astro/schema.js",
+    "./astro/secureProps": "./kit/astro/secureProps.js",
+    "./astro/session": "./kit/astro/session.js",
+    "./astro/session-config": "./kit/astro/session-config.js",
+    "./aws/cognito": "./kit/aws/cognito.js",
+    "./aws/dynamodb": "./kit/aws/dynamodb.js",
+    "./aws/dynamodb-session-driver": "./kit/aws/dynamodb-session-driver.js",
+    "./aws/s3": "./kit/aws/s3.js",
+    "./components": "./kit/components/index.js",
+    "./components/*.astro": "./kit/components/*.astro",
+    "./components/layout": "./kit/components/layout/index.js",
+    "./components/layout/*.astro": "./kit/components/layout/*.astro",
+    "./constants/Conditions": "./kit/constants/Conditions.js",
+    "./constants/USStates": "./kit/constants/USStates.js",
+    "./constants/USTimeZones": "./kit/constants/USTimeZones.js",
+    "./middleware/action": "./kit/middleware/action.js",
+    "./middleware/endpoint": "./kit/middleware/endpoint.js",
+    "./middleware/module": "./kit/middleware/module.js",
+    "./middleware/security-csp": "./kit/middleware/security-csp.js",
+    "./middleware/theme": "./kit/middleware/theme.js",
+    "./routes/*.js": "./kit/routes/*.js",
+    "./scss": "./kit/assets/scss/style.scss",
+    "./assets/scss/style.scss": "./kit/assets/scss/style.scss"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -10,30 +49,34 @@
     "lint": "eslint .",
     "test": "node --test \"kit/**/*.test.js\""
   },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
   "dependencies": {
-    "@astrojs/node": "^11.2.0",
     "@aws-sdk/client-dynamodb": "^3.1189.0",
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/lib-dynamodb": "^3.1189.0",
     "@aws-sdk/s3-presigned-post": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@date-fns/tz": "^1.5.0",
-    "astro": "^7.5.1",
     "aws-jwt-verify": "^5.2.1",
     "bootstrap": "^6.0.0-alpha.2",
     "bootstrap-icons": "^1.13.2",
     "date-fns": "^4.4.0",
+    "devalue": "^6.0.4",
     "easymde": "^2.21.0",
-    "markdown-it": "^15.2.2"
+    "markdown-it": "^15.2.2",
+    "sass-embedded": "^1.109.0"
   },
   "devDependencies": {
+    "@astrojs/node": "^11.2.0",
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^6.1.0",
+    "astro": "^7.5.1",
     "eslint": "^10.17.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
-    "sass": "^1.109.0",
-    "sass-embedded": "^1.109.0"
+    "sass": "^1.109.0"
   },
   "overrides": {
     "css-what": "^8.1.0"

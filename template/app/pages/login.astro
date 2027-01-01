@@ -1,0 +1,23 @@
+---
+export const authenticated = false;
+
+import { generateAuthorization } from 'astro-kit/astro/session';
+
+import Grid from 'astro-kit/components/Grid.astro';
+import Card from 'astro-kit/components/Card.astro';
+import ButtonRedirect from 'astro-kit/components/ButtonRedirect.astro';
+
+import Unauthenticated from '@app/layouts/Unauthenticated.astro';
+
+const { authorizeUrl, expiresIn } = await generateAuthorization(Astro);
+---
+<Unauthenticated title="Login">
+  <Grid row justify-content-center>
+    <Grid col-4>
+      <Card title="Please Login" center>
+        <p>Login with your Identity Provider</p>
+        <ButtonRedirect reload href={authorizeUrl} icon="google" text="Login" expires={expiresIn} />
+      </Card>
+    </Grid>
+  </Grid>
+</Unauthenticated>

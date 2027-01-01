@@ -1,0 +1,35 @@
+---
+import '@app/assets/scss/application.scss';
+
+import Html from 'astro-kit/components/layout/Html.astro';
+import Head from 'astro-kit/components/layout/Head.astro';
+import Body from 'astro-kit/components/layout/Body.astro';
+import Main from 'astro-kit/components/layout/Main.astro';
+import Footer from 'astro-kit/components/layout/Footer.astro';
+
+import HeaderProgress from 'astro-kit/components/layout/HeaderProgress.astro';
+import HeaderLogoFull from '@app/components/layout/HeaderLogoFull.astro';
+
+import FooterLogo from '@app/components/layout/FooterLogo.astro';
+import FooterLinks from '@app/components/layout/FooterLinks.astro';
+
+const { title } = Astro.props;
+---
+<Html theme={Astro.locals.theme}>
+  <Head title={title} />
+  <Body>
+    <HeaderProgress />
+    <Main>
+      <HeaderLogoFull/>
+      <div class="row">
+        <div class="col-12">
+          <slot />
+        </div>
+      </div>
+    </Main>
+    <Footer>
+      <FooterLogo slot="start" />
+      <FooterLinks slot="end" />
+    </Footer>
+  </Body>
+</Html>
