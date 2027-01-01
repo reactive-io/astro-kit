@@ -76,7 +76,6 @@ function hostHasRoute(srcDirUrl, name) {
 
 function buildEnvSchema({ cognito, dynamodbSession, s3 }) {
   const schema = {
-    APP_NAME: envField.string({ context: 'server', access: 'public' }),
     APP_DEFAULT_TIMEZONE: envField.string({ context: 'server', access: 'public' }),
     AWS_REGION: envField.string({ context: 'server', access: 'public' }),
   };

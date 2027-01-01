@@ -63,7 +63,6 @@ Create the following `.env` files for the playground (see `template/.env.example
 ```
 
 ```bash
-APP_NAME=""
 APP_DEFAULT_TIMEZONE=""
 
 AWS_REGION=""

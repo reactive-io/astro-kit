@@ -123,3 +123,17 @@ test('secureProps falls back to context.props unless required is true', async ()
 
   await assert.rejects(() => secureProps(withoutProps, { required: true }));
 });
+
+test('toSecureProps throws a clear error when ASTRO_KEY is missing', async () => {
+  const originalKey = process.env.ASTRO_KEY;
+  delete process.env.ASTRO_KEY;
+  try {
+    await assert.rejects(
+      () => toSecureProps({ ok: true }, 'test:aad'),
+      /ASTRO_KEY environment variable is required/,
+    );
+  }
+  finally {
+    if (originalKey !== undefined) process.env.ASTRO_KEY = originalKey;
+  }
+});

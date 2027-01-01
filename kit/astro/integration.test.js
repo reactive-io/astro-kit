@@ -85,7 +85,7 @@ test('astroKit honors explicit name, cookieName, /src/pages, and feature flags',
     assert.strictEqual(updated.session, undefined);
 
     const schemaKeys = Object.keys(updated.env.schema).sort();
-    assert.deepStrictEqual(schemaKeys, ['APP_DEFAULT_TIMEZONE', 'APP_NAME', 'AWS_REGION']);
+    assert.deepStrictEqual(schemaKeys, ['APP_DEFAULT_TIMEZONE', 'AWS_REGION']);
 
     assert.deepStrictEqual(injected.map(r => r.pattern), ['/health']);
 

@@ -1,9 +1,22 @@
-import { getEnvironmentKey, encryptString, decryptString } from '@astrojs/runtime/_internal/core/encryption.js';
+import { decodeKey, encryptString, decryptString } from '@astrojs/runtime/_internal/core/encryption.js';
 import { stringify, parse } from 'devalue';
 
 import { SESSION_COOKIE_NAME } from './session-config.js';
 
-const EnvironmentKey = await getEnvironmentKey();
+let cachedEncodedKey;
+let cachedKeyPromise;
+
+function resolveEnvironmentKey() {
+  const encodedKey = process.env.ASTRO_KEY || import.meta.env?.ASTRO_KEY || '';
+  if (!encodedKey) {
+    throw new Error('ASTRO_KEY environment variable is required. Run "npx astro create-key" and set ASTRO_KEY in your environment or .env file.');
+  }
+  if (encodedKey !== cachedEncodedKey) {
+    cachedEncodedKey = encodedKey;
+    cachedKeyPromise = decodeKey(encodedKey);
+  }
+  return cachedKeyPromise;
+}
 
 function sessionScope(context) {
   const sessionId = context?.cookies?.get(SESSION_COOKIE_NAME)?.value;
@@ -54,12 +67,14 @@ export async function toSecureUrl(context, path, { props, params } = {}) {
 }
 
 export async function toSecureProps(props, additionalData) {
-  return await encryptString(EnvironmentKey, stringify(props), additionalData);
+  const key = await resolveEnvironmentKey();
+  return await encryptString(key, stringify(props), additionalData);
 }
 
 export async function fromSecureProps(cipherText, additionalData) {
+  const key = await resolveEnvironmentKey();
   try {
-    const plainText = await decryptString(EnvironmentKey, cipherText, additionalData);
+    const plainText = await decryptString(key, cipherText, additionalData);
     return parse(plainText);
   }
   catch {

@@ -20,10 +20,10 @@ const kitSecurityCspHandler = createSecurityCspHandler({
 
 export const onRequest = sequence(
   kitSecurityCspHandler,
+  kitThemeHandler,
   kitModuleHandler,
   sessionHandler,
   adminHandler,
   kitActionHandler,
   kitEndpointHandler,
-  kitThemeHandler,
 );
