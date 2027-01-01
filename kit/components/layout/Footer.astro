@@ -1,3 +1,8 @@
+---
+import FooterLink from './FooterLink.astro';
+
+const { bottomnav = [] } = Astro.props;
+---
 <footer class:list={['mt-auto', 'mb-0', 'py-2', 'border-top']}>
   <div class:list={['lg:container', 'd-flex', 'align-items-center', 'justify-content-between']}>
     <div class="my-2">
@@ -6,19 +11,15 @@
     <div>
       <slot />
     </div>
-    <div>
+    <div class="d-flex align-items-center">
+      {bottomnav.length > 0 && (
+        <ul class="nav">
+          {bottomnav.map(([name, href, { target, reload } = {}]) => (
+            <FooterLink name={name} href={href} target={target} reload={reload} />
+          ))}
+        </ul>
+      )}
       <slot name="end" />
     </div>
   </div>
 </footer>
-
-<style>
-  footer :global(.nav-link) {
-    --nav-link-hover-bg: transparent;
-    --nav-link-active-bg: transparent;
-  }
-
-  footer :global(.nav-link:hover) {
-    color: color-mix(in srgb, var(--fg, var(--nav-link-color)) 70%, transparent);
-  }
-</style>

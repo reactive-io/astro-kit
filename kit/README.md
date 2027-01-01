@@ -84,8 +84,13 @@ Horizontal tab navigation rendered inside `Main`. Resolves route params via `Ast
 - **Props:** `tabnav` — `{ base: string, paths: Array<[label, path, icon?, reload?]> }`
 
 ### `Footer`
-Page footer with start/center/end regions.
+Page footer with start/center/end regions and optional bottom navigation links.
+- **Props:** `bottomnav` (default `[]`) — array of `[name, href]` or `[name, href, { target?, reload? }]` tuples
 - **Slots:** `start`, `default`, `end`
+
+### `FooterLink`
+Individual nav link used inside `Footer`. Uses a subtle hover color fade without a background box.
+- **Props:** `name`, `href`, `target`, `reload`
 
 ---
 

@@ -1,0 +1,26 @@
+---
+const { name, href, target, reload } = Astro.props;
+const linkTarget = target || undefined;
+---
+<li class="nav-item">
+  <a
+    href={href}
+    target={linkTarget}
+    rel={linkTarget === '_blank' ? 'noopener noreferrer' : undefined}
+    data-astro-prefetch={reload && 'false'}
+    data-astro-reload={reload}
+    class="ps-1 nav-link fg-body">
+    {name}
+  </a>
+</li>
+
+<style>
+  .nav-link {
+    --nav-link-hover-bg: transparent;
+    --nav-link-active-bg: transparent;
+  }
+
+  .nav-link:hover {
+    color: color-mix(in srgb, var(--fg, var(--nav-link-color)) 70%, transparent);
+  }
+</style>

@@ -115,7 +115,7 @@ See the **[full Component & API Reference (`kit/README.md`)](./kit/README.md)** 
 
 | Category | Components |
 | :-- | :-- |
-| **Layout** (`astro-kit/components/layout`) | `Html`, `Head`, `Body`, `Header`, `HeaderLink`, `HeaderProgress`, `Main`, `Sidenav`, `Tabnav`, `Footer` |
+| **Layout** (`astro-kit/components/layout`) | `Html`, `Head`, `Body`, `Header`, `HeaderLink`, `HeaderProgress`, `Main`, `Sidenav`, `Tabnav`, `Footer`, `FooterLink` |
 | **Structure & Navigation** | `Grid`, `Card`, `Heading`, `Wrapper`, `Link`, `Breadcrumbs` |
 | **Forms & Inputs** | `Form`, `FormButtonSubmit`, `FormButtonReset`, `FormInputField`, `FormInputSelect`, `FormInputTextarea`, `FormInputCheckbox`, `FormInputList`, `FormInputListField`, `FormInputListSelect` |
 | **Buttons & Menus** | `Button`, `ButtonGroup`, `ButtonLink`, `ButtonRedirect`, `ButtonAction`, `ButtonCallback`, `ButtonRemote`, `MenuButton`, `MenuToggle`, `MenuItemLink`, `MenuItemCallback`, `MenuItemHeading`, `MenuItemDivider` |

@@ -11,7 +11,8 @@ import HeaderProgress from 'astro-kit/components/layout/HeaderProgress.astro';
 import HeaderLogoFull from '@app/components/layout/HeaderLogoFull.astro';
 
 import FooterLogo from '@app/components/layout/FooterLogo.astro';
-import FooterLinks from '@app/components/layout/FooterLinks.astro';
+
+import bottomnav from './_bottomnav';
 
 const { title } = Astro.props;
 ---
@@ -27,9 +28,8 @@ const { title } = Astro.props;
         </div>
       </div>
     </Main>
-    <Footer>
+    <Footer bottomnav={bottomnav}>
       <FooterLogo slot="start" />
-      <FooterLinks slot="end" />
     </Footer>
   </Body>
 </Html>

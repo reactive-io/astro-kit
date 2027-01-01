@@ -13,7 +13,8 @@ import HeaderLogo from '@app/components/layout/HeaderLogo.astro';
 import UserMenu from '@app/components/layout/UserMenu.astro';
 
 import FooterLogo from '@app/components/layout/FooterLogo.astro';
-import FooterLinks from '@app/components/layout/FooterLinks.astro';
+
+import bottomnav from './_bottomnav';
 
 const { title, sidenav, tabnav } = Astro.props;
 const config = await Astro.session.get('astro.config');
@@ -35,9 +36,8 @@ const topnav = [
       <slot />
     </Main>
 
-    <Footer>
+    <Footer bottomnav={bottomnav}>
       <FooterLogo slot="start" />
-      <FooterLinks slot="end" />
     </Footer>
   </Body>
 </Html>

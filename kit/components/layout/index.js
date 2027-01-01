@@ -1,5 +1,6 @@
 export { default as Body } from './Body.astro';
 export { default as Footer } from './Footer.astro';
+export { default as FooterLink } from './FooterLink.astro';
 export { default as Head } from './Head.astro';
 export { default as Header } from './Header.astro';
 export { default as HeaderLink } from './HeaderLink.astro';
