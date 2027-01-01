@@ -475,8 +475,8 @@ To override or add Bootstrap 6 theme colors, pass `$theme-colors` via `with (...
 @use "astro-kit/scss" with (
   $theme-colors: (
     "primary": (
-      "base": var(--emerald-500),
-      "fg": light-dark(var(--emerald-600), var(--emerald-300)),
+      "base": var(--teal-500),
+      "fg": light-dark(var(--teal-600), var(--teal-300)),
     ),
     "brand": (
       "base": var(--purple-500),
