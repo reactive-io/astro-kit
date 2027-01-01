@@ -8,7 +8,6 @@ import MenuItemDivider from 'astro-kit/components/MenuItemDivider.astro';
 import Avatar from 'astro-kit/components/Avatar.astro';
 
 const { user } = Astro.props;
-const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
 ---
 <MenuToggle align-end>
   <Fragment slot="toggle">
@@ -17,31 +16,13 @@ const nextTheme = Astro.locals.theme === 'light' ? 'dark' : 'light';
   <MenuItemHeading text={user.name} />
   <MenuItemDivider />
   <MenuItemLink href="/profile" icon="person" text="Profile" />
-  <MenuItemCallback icon="brightness-high" text="Toggle Theme" callback="UserMenu.toggle_theme" callback-props={{ theme: nextTheme }} />
+  <MenuItemCallback icon="brightness-high" text="Toggle Theme" callback="UserMenu.toggle_theme" />
   <MenuItemCallback icon="box-arrow-left" text="Logout" callback="UserMenu.logout" />
 </MenuToggle>
 
 <script>
-  import { navigate, request, callbacks } from 'astro-kit/astro/client';
+  import { callbacks, toggleTheme, logout } from 'astro-kit/astro/client';
 
-  callbacks.add('UserMenu.toggle_theme', async ({ props }) => {
-    const theme = props.theme === 'dark' ? 'dark' : 'light';
-    await cookieStore.set({
-      name: 'bs-theme',
-      value: theme,
-      path: '/',
-      expires: Date.now() + 1000 * 60 * 60 * 24 * 365,
-      sameSite: 'lax',
-    });
-    location.reload();
-  }, '*');
-
-  callbacks.add('UserMenu.logout', async () => {
-    const response = await request('/logout', { method: 'POST' });
-
-    if (response.ok) {
-      const { logoutUrl } = await response.json();
-      navigate(logoutUrl, { allowExternal: true });
-    }
-  }, '*');
+  callbacks.add('UserMenu.toggle_theme', () => toggleTheme(), '*');
+  callbacks.add('UserMenu.logout', () => logout(), '*');
 </script>

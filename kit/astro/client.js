@@ -1,8 +1,32 @@
 import { navigate as astroNavigate } from 'astro:transitions/client';
 
-import { uuid, isSafeUrl, getAstroConfig, callbacks, request, partial } from './client-core.js';
+import {
+  uuid,
+  isSafeUrl,
+  getAstroConfig,
+  callbacks,
+  request,
+  partial,
+  getThemeSetting,
+  getTheme,
+  setTheme,
+  toggleTheme,
+  logout,
+} from './client-core.js';
 
-export { uuid, isSafeUrl, getAstroConfig, callbacks, request, partial };
+export {
+  uuid,
+  isSafeUrl,
+  getAstroConfig,
+  callbacks,
+  request,
+  partial,
+  getThemeSetting,
+  getTheme,
+  setTheme,
+  toggleTheme,
+  logout,
+};
 
 export function navigate(url = window.location.href, { reload = false, allowExternal = false } = {}) {
   const target = url instanceof Location ? url.href : url;

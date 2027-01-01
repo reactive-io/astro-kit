@@ -19,7 +19,7 @@ For complete component props, defaults, slots, and export signatures, read [`REA
 - **`Astro.locals` available on authenticated requests:**
   - `Astro.locals.cognito` (`{ idToken, accessToken, claims }`)
   - `Astro.locals.timezone` (user `zoneinfo` claim or `APP_DEFAULT_TIMEZONE`)
-  - `Astro.locals.theme` (`'light' | 'dark'`, set by `kitThemeHandler`)
+  - `Astro.locals.theme` (`'light' | 'dark' | 'auto'`, set by `kitThemeHandler`; defaults to `'auto'` following OS preference)
   - `Astro.locals.module` (exported metadata of the matched route module)
 - **Auto-injected routes:** Do not recreate `/health`, `/authorize`, `/logout`, or `/` unless you intentionally want to override them.
 
@@ -64,15 +64,17 @@ import { Form, FormInputField, FormButtonSubmit } from 'astro-kit/components';
 Import browser helpers from `astro-kit/astro/client`:
 
 ```js
-import { navigate, request, callbacks, partial } from 'astro-kit/astro/client';
+import { navigate, request, callbacks, partial, toggleTheme, logout } from 'astro-kit/astro/client';
 ```
 
 - **`request(url, init)`** — Always use for same-origin API/endpoint calls. Enforces same-origin, automatically attaches `x-astro-csrf-token` on non-`GET`/`HEAD`/`OPTIONS` requests, and serializes plain objects as JSON.
 - **`navigate(url, { reload, allowExternal })`** — Safe navigation wrapper around Astro View Transitions.
 - **`partial(html, targetEl, position)`** — Sanitizes HTML (allows inert `<template>` and strictly validated same-origin Astro module scripts), updates the DOM, and dispatches `astro-kit:partial` (tooltips sync automatically).
+- **`toggleTheme()` / `setTheme('light' | 'dark' | 'auto')` / `getTheme()` / `getThemeSetting()`** — Live theme switching with `bs-theme` cookie persistence (no reload needed). Use `.kit-theme-light` / `.kit-theme-dark` CSS classes for theme-specific SVGs/assets so `'auto'` mode updates automatically.
+- **`logout(url = '/logout')`** — Posts to the logout endpoint with the CSRF token, validates the returned `logoutUrl`, redirects via `window.location.assign()`, and returns the `Response`.
 - **`callbacks.add(name, fn, route?)`:**
   - **Page-specific callbacks:** omit `route` (defaults to current route pattern), e.g. `callbacks.add('refresh_list', async ({ partial }) => { ... })`.
-  - **Shared component callbacks** (like `UserMenu.astro`): pass `'*'` as route and namespace as `'ComponentName.action'`, e.g. `callbacks.add('UserMenu.logout', async () => { ... }, '*')`.
+  - **Shared component callbacks** (like `UserMenu.astro`): pass `'*'` as route and namespace as `'ComponentName.action'`, e.g. `callbacks.add('UserMenu.logout', () => logout(), '*')`.
 
 ## Endpoints
 

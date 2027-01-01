@@ -248,3 +248,71 @@ export function partial(text, targetElement, targetPosition = 'insert') {
     document.head.append(script);
   }
 }
+
+const THEME_COOKIE_NAME = 'bs-theme';
+const THEME_COOKIE_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 365;
+const VALID_THEME_SETTINGS = new Set(['light', 'dark', 'auto']);
+
+export function getThemeSetting() {
+  const value = document.documentElement.getAttribute('data-bs-theme');
+  return (value === 'light' || value === 'dark') ? value : 'auto';
+}
+
+export function getTheme() {
+  const setting = getThemeSetting();
+  if (setting !== 'auto') return setting;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export async function setTheme(theme) {
+  if (!VALID_THEME_SETTINGS.has(theme)) {
+    throw new RangeError(`Invalid theme "${theme}". Expected "light", "dark", or "auto".`);
+  }
+
+  if (theme === 'auto') {
+    document.documentElement.removeAttribute('data-bs-theme');
+    if (typeof cookieStore !== 'undefined') {
+      await cookieStore.delete({ name: THEME_COOKIE_NAME, path: '/' });
+    }
+    else {
+      document.cookie = `${THEME_COOKIE_NAME}=; path=/; max-age=0; samesite=lax`;
+    }
+  }
+  else {
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    if (typeof cookieStore !== 'undefined') {
+      await cookieStore.set({
+        name: THEME_COOKIE_NAME,
+        value: theme,
+        path: '/',
+        expires: Date.now() + THEME_COOKIE_MAX_AGE_MS,
+        sameSite: 'lax',
+      });
+    }
+    else {
+      document.cookie = `${THEME_COOKIE_NAME}=${theme}; path=/; max-age=${THEME_COOKIE_MAX_AGE_MS / 1000}; samesite=lax`;
+    }
+  }
+
+  return theme;
+}
+
+export function toggleTheme() {
+  return setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+}
+
+export async function logout(url = '/logout') {
+  const response = await request(url, { method: 'POST' });
+
+  if (response.ok) {
+    const { logoutUrl } = await response.json();
+    if (logoutUrl) {
+      if (!isSafeUrl(logoutUrl, { allowExternal: true })) {
+        throw new Error(`Blocked unsafe logout URL: ${logoutUrl}`);
+      }
+      window.location.assign(logoutUrl);
+    }
+  }
+
+  return response;
+}

@@ -102,6 +102,32 @@
   }
 }
 
+.kit-theme-dark {
+  display: none;
+}
+
+[data-bs-theme="dark"] {
+  .kit-theme-light {
+    display: none;
+  }
+
+  .kit-theme-dark {
+    display: initial;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme="light"]) {
+    .kit-theme-light {
+      display: none;
+    }
+
+    .kit-theme-dark {
+      display: initial;
+    }
+  }
+}
+
 img.grayed-out {
   filter: grayscale(100%); 
   -webkit-filter: grayscale(100%);

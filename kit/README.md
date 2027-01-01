@@ -45,8 +45,8 @@ Most components use **Light DOM Web Components** (`<kit-*>`) that automatically 
 Import from `astro-kit/components/layout` or `astro-kit/components/layout/<Name>.astro`.
 
 ### `Html`
-Root `<!doctype html>` wrapper (`<html class="h-100" data-bs-theme={theme}>`).
-- **Props:** `theme` (`'light' | 'dark'`)
+Root `<!doctype html>` wrapper (`<html class="h-100">`). Renders `data-bs-theme` only when `theme` is `'light'` or `'dark'`; omits it for `'auto'` so Bootstrap 6 follows OS preference natively.
+- **Props:** `theme` (`'light' | 'dark' | 'auto'`)
 - **Slots:** `default`
 
 ### `Head`
@@ -359,6 +359,11 @@ Renders a signed S3 preview image with bundled placeholder fallback.
 - `navigate(url, { reload, allowExternal })` — safe wrapper around Astro View Transitions `navigate()`.
 - `partial(text, targetElement, targetPosition = 'insert')` — scrubs untrusted HTML/SVG/scripts/attributes (allowing `<template>` recursively and strictly validated same-origin Astro module scripts), updates the DOM, and dispatches `astro-kit:partial` on `document`.
 - `callbacks` — `{ add(name, fn, route?), get(name, route?), use(name, args?, route?) }`. Omit `route` for page-scoped callbacks; pass `'*'` for global component callbacks (`'ComponentName.action'`).
+- `getThemeSetting()` — returns `'light'`, `'dark'`, or `'auto'` (from `<html data-bs-theme>`).
+- `getTheme()` — returns `'light'` or `'dark'`, resolving `'auto'` via `prefers-color-scheme`.
+- `setTheme(theme)` — sets `'light'`, `'dark'`, or `'auto'` live on `<html>` and persists/deletes the `bs-theme` cookie (1-year expiry, `path: '/'`, `sameSite: 'lax'`).
+- `toggleTheme()` — smart 2-state toggle flipping between `'light'` and `'dark'` based on `getTheme()`.
+- `logout(url = '/logout')` — sends a CSRF-protected `POST` to the logout endpoint, validates the returned `logoutUrl`, redirects the browser with `window.location.assign()`, and returns the `Response`.
 
 ### `astro-kit/astro/actions` (server)
 - Re-exports `actions`, `ActionError`, `isActionError`, `isInputError` from `astro:actions`.
@@ -428,7 +433,7 @@ The default S3 bucket (`AWS_S3_DEFAULT_BUCKET_NAME`) is automatically added to `
 Exported handlers:
 
 - **`security-csp`** — `createSecurityCspHandler({ scriptSrc, styleSrc, imgSrc, fontSrc, connectSrc, formAction, frameSrc, workerSrc, reportOnly, isDev })`. Sets strict CSP, security headers, and `Cache-Control: no-store` on authenticated non-prerendered responses (including redirects).
-- **`theme`** — Reads `bs-theme` cookie and sets `locals.theme` (`'dark'` or `'light'`). Place early so error pages always have a theme.
+- **`theme`** — Reads `bs-theme` cookie and sets `locals.theme` (`'light'`, `'dark'`, or `'auto'` when unset). Place early so error pages always have a theme.
 - **`module`** — Attaches the matched route module's exports (e.g. `authenticated = false`) to `locals.module` (covers both host pages and injected routes).
 - **`action`** — Enforces CSRF (`x-astro-csrf-token`), blocks unauthenticated RPC action bypasses, forwards `X-Action-Redirect`, and replays flash state.
 - **`endpoint`** — Enforces CSRF (`x-astro-csrf-token`) on all non-`GET`/`HEAD`/`OPTIONS` authenticated endpoints (skips prerendered routes and `export const authenticated = false`).
@@ -464,4 +469,4 @@ Import once in your app's SCSS entry file:
 @use "astro-kit/scss";
 ```
 
-Includes Bootstrap 6 with Astro Kit's theme tokens, Bootstrap Icons, dark-mode support via `data-bs-theme`, and fixes for Bootstrap 6 dialogs/menus/collapse/icons.
+Includes Bootstrap 6 with Astro Kit's theme tokens, Bootstrap Icons, light/dark/`auto` system preference support via `data-bs-theme`, `.kit-theme-light` / `.kit-theme-dark` visibility helpers, and fixes for Bootstrap 6 dialogs/menus/collapse/icons.

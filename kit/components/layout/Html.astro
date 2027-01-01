@@ -1,4 +1,9 @@
+---
+const themeAttr = (Astro.props.theme === 'light' || Astro.props.theme === 'dark')
+  ? Astro.props.theme
+  : undefined;
+---
 <!doctype html>
-<html class="h-100" data-bs-theme={Astro.props.theme}>
+<html class="h-100" data-bs-theme={themeAttr}>
   <slot />
 </html>

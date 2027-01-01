@@ -1,7 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import { uuid, isSafeUrl, getAstroConfig, callbacks, request, isAllowedPartialScriptSrc, partial } from './client-core.js';
+import {
+  uuid,
+  isSafeUrl,
+  getAstroConfig,
+  callbacks,
+  request,
+  isAllowedPartialScriptSrc,
+  partial,
+  getThemeSetting,
+  getTheme,
+  setTheme,
+  toggleTheme,
+  logout,
+} from './client-core.js';
 
 test('uuid generates unique v4 UUIDs', () => {
   const first = uuid();
@@ -387,5 +400,154 @@ test('partial handles text modes, validates positions, and scrubs unsafe DOM nod
   }
   finally {
     globalThis.document = originalDocument;
+  }
+});
+
+test('theme helpers resolve auto preference, persist cookies, and toggle between light and dark', async () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalCookieStore = globalThis.cookieStore;
+
+  let currentAttr = null;
+  let prefersDark = true;
+  const cookieCalls = [];
+
+  globalThis.document = {
+    documentElement: {
+      getAttribute: name => (name === 'data-bs-theme' ? currentAttr : null),
+      setAttribute: (name, value) => {
+        if (name === 'data-bs-theme') currentAttr = value;
+      },
+      removeAttribute: (name) => {
+        if (name === 'data-bs-theme') currentAttr = null;
+      },
+    },
+  };
+  globalThis.window = {
+    matchMedia: query => ({
+      matches: query === '(prefers-color-scheme: dark)' ? prefersDark : false,
+    }),
+  };
+  globalThis.cookieStore = {
+    set: async opts => cookieCalls.push(['set', opts]),
+    delete: async opts => cookieCalls.push(['delete', opts]),
+  };
+
+  try {
+    // Default (no attribute) resolves to OS preference
+    assert.strictEqual(getThemeSetting(), 'auto');
+    assert.strictEqual(getTheme(), 'dark');
+
+    prefersDark = false;
+    assert.strictEqual(getTheme(), 'light');
+
+    // Toggle from auto (OS light) -> dark
+    assert.strictEqual(await toggleTheme(), 'dark');
+    assert.strictEqual(getThemeSetting(), 'dark');
+    assert.strictEqual(getTheme(), 'dark');
+    assert.strictEqual(cookieCalls[0][0], 'set');
+    assert.strictEqual(cookieCalls[0][1].name, 'bs-theme');
+    assert.strictEqual(cookieCalls[0][1].value, 'dark');
+    assert.strictEqual(cookieCalls[0][1].path, '/');
+    assert.strictEqual(cookieCalls[0][1].sameSite, 'lax');
+
+    // Toggle from dark -> light
+    assert.strictEqual(await toggleTheme(), 'light');
+    assert.strictEqual(getThemeSetting(), 'light');
+    assert.strictEqual(getTheme(), 'light');
+    assert.strictEqual(cookieCalls[1][1].value, 'light');
+
+    // Reset back to auto deletes cookie and removes attribute
+    assert.strictEqual(await setTheme('auto'), 'auto');
+    assert.strictEqual(getThemeSetting(), 'auto');
+    assert.strictEqual(cookieCalls[2][0], 'delete');
+    assert.deepStrictEqual(cookieCalls[2][1], { name: 'bs-theme', path: '/' });
+
+    // Toggle from auto (OS dark) -> light
+    prefersDark = true;
+    assert.strictEqual(getTheme(), 'dark');
+    assert.strictEqual(await toggleTheme(), 'light');
+    assert.strictEqual(getThemeSetting(), 'light');
+
+    // Invalid theme rejected
+    await assert.rejects(() => setTheme('sepia'), RangeError);
+  }
+  finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    globalThis.cookieStore = originalCookieStore;
+  }
+});
+
+test('logout posts to endpoint with CSRF token and redirects to safe logoutUrl', async () => {
+  const originalFetch = globalThis.fetch;
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalLocation = globalThis.location;
+
+  const fetchCalls = [];
+  const assignedUrls = [];
+  let nextResponse = {
+    ok: true,
+    status: 200,
+    json: async () => ({ logoutUrl: 'https://auth.example.com/logout?client_id=abc' }),
+  };
+
+  globalThis.fetch = async (url, init) => {
+    fetchCalls.push([url, init]);
+    return nextResponse;
+  };
+  globalThis.document = {
+    querySelector: selector => (selector === 'meta[name="astro-config"]'
+      ? { content: JSON.stringify({ csrfToken: 'tok-123' }) }
+      : null),
+  };
+  globalThis.location = { origin: 'https://app.example.com' };
+  globalThis.window = {
+    location: {
+      origin: 'https://app.example.com',
+      assign: url => assignedUrls.push(url),
+    },
+  };
+
+  try {
+    // Default endpoint posts to /logout with CSRF token and redirects
+    const res1 = await logout();
+    assert.strictEqual(res1, nextResponse);
+    assert.strictEqual(fetchCalls[0][0], '/logout');
+    assert.strictEqual(fetchCalls[0][1].method, 'POST');
+    assert.strictEqual(fetchCalls[0][1].headers.get('x-astro-csrf-token'), 'tok-123');
+    assert.deepStrictEqual(assignedUrls, ['https://auth.example.com/logout?client_id=abc']);
+
+    // Custom endpoint URL
+    const res2 = await logout('/custom-logout');
+    assert.strictEqual(res2, nextResponse);
+    assert.strictEqual(fetchCalls[1][0], '/custom-logout');
+    assert.strictEqual(fetchCalls[1][1].method, 'POST');
+    assert.strictEqual(assignedUrls.length, 2);
+
+    // Non-OK response does not redirect and returns response
+    nextResponse = { ok: false, status: 500 };
+    const res3 = await logout();
+    assert.strictEqual(res3, nextResponse);
+    assert.strictEqual(assignedUrls.length, 2);
+
+    // Unsafe logoutUrl throws and does not redirect
+    nextResponse = {
+      ok: true,
+      status: 200,
+      json: async () => ({ logoutUrl: 'javascript:alert(1)' }),
+    };
+    await assert.rejects(() => logout(), /Blocked unsafe logout URL/);
+    assert.strictEqual(assignedUrls.length, 2);
+
+    // External endpoint URL is blocked by request()'s same-origin check
+    await assert.rejects(() => logout('https://evil.example/logout'), /Blocked unsafe request URL/);
+  }
+  finally {
+    globalThis.fetch = originalFetch;
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    globalThis.location = originalLocation;
   }
 });

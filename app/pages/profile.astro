@@ -113,15 +113,10 @@ const head = [
 </Authenticated>
 
 <script>
-  import { navigate, request, callbacks } from 'astro-kit/astro/client';
+  import { callbacks, logout } from 'astro-kit/astro/client';
 
   callbacks.add('update_callback', async function () {
     alert('You must log out and log back in for the updated claims to appear in your session.');
-    const response = await request('/logout', { method: 'POST' });
-
-    if (response.ok) {
-      const { logoutUrl } = await response.json();
-      navigate(logoutUrl, { allowExternal: true });
-    }
+    await logout();
   });
 </script>
