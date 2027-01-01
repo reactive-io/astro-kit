@@ -11,3 +11,14 @@
     </div>
   </div>
 </footer>
+
+<style>
+  footer :global(.nav-link) {
+    --nav-link-hover-bg: transparent;
+    --nav-link-active-bg: transparent;
+  }
+
+  footer :global(.nav-link:hover) {
+    color: color-mix(in srgb, var(--fg, var(--nav-link-color)) 70%, transparent);
+  }
+</style>

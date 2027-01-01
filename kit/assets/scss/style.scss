@@ -9,6 +9,7 @@
   ),
   $toast-tokens: (
     --toast-max-width: 500px,
+    --toast-header-color: var(--fg-body),
   ),
   $nav-tokens: (
     --nav-link-padding-x: 0.8rem,
