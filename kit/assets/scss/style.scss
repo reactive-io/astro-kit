@@ -1,50 +1,9 @@
+@forward "theme" show $theme-colors;
+@use "theme";
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
 @use "bootstrap/scss/bootstrap" with (
-  $theme-colors: (
-    "primary": (
-      "base": var(--orange-500),
-      "fg": light-dark(var(--orange-600), var(--orange-300)),
-      "fg-emphasis": light-dark(var(--orange-800), var(--orange-200)),
-      "bg": light-dark(var(--orange-400), var(--orange-700)),
-      "bg-subtle": light-dark(var(--orange-100), var(--orange-900)),
-      "bg-muted": light-dark(var(--orange-200), var(--orange-800)),
-      "border": light-dark(var(--orange-300), var(--orange-600)),
-      "focus-ring": light-dark(
-        color-mix(in srgb, var(--orange-500) 40%, transparent),
-        color-mix(in srgb, var(--orange-500) 75%, transparent)
-      ),
-      "contrast": var(--white)
-    ),
-    "info": (
-      "base": var(--blue-500),
-      "fg": light-dark(var(--blue-600), var(--blue-300)),
-      "fg-emphasis": light-dark(var(--blue-800), var(--blue-200)),
-      "bg": var(--blue-500),
-      "bg-subtle": light-dark(var(--blue-100), var(--blue-900)),
-      "bg-muted": light-dark(var(--blue-200), var(--blue-800)),
-      "border": light-dark(var(--blue-300), var(--blue-600)),
-      "focus-ring": light-dark(
-        color-mix(in srgb, var(--blue-500) 40%, transparent),
-        color-mix(in srgb, var(--blue-500) 75%, transparent)
-      ),
-      "contrast": var(--white)
-    ),
-    "danger": (
-      "base": var(--red-500),
-      "fg": light-dark(var(--red-600), var(--red-500)),
-      "fg-emphasis": light-dark(var(--red-800), var(--red-300)),
-      "bg": var(--red-500),
-      "bg-subtle": light-dark(var(--red-100), var(--red-900)),
-      "bg-muted": light-dark(var(--red-200), var(--red-800)),
-      "border": light-dark(var(--red-300), var(--red-600)),
-      "focus-ring": light-dark(
-        color-mix(in srgb, var(--red-500) 50%, transparent),
-        color-mix(in srgb, var(--red-500) 75%, transparent)
-      ),
-      "contrast": var(--white)
-    )
-  ),
+  $theme-colors: theme.$resolved-theme-colors,
   $tooltip-tokens: (
     --tooltip-max-width: 500px,
   ),

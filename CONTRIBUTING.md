@@ -94,7 +94,7 @@ Follow `eslint.config.js`:
 
 ### Updating `template/`
 - Only put app-owned scaffolding in `template/`. Push shared plumbing into `kit/` (or `kit/routes/`) so existing apps receive updates via `npm install`.
-- When updating shared layout/middleware files in `app/` (like `app/middleware/index.js` or `HeaderLogo*.astro`), mirror intentional changes to `template/app/`.
+- Run `npm run sync:template` to mirror shared `app/` and `web/` changes into `template/` (and `npm run check:template` to verify there is no drift). The script intentionally excludes `app/pages/examples/`, `app/actions/examples.js`, `app/actions/index.js`, and `app/layouts/Authenticated.astro`.
 - Never commit `app/pages/examples/`, `app/actions/examples.js`, or real `.env` values into `template/`.
 
 ## Verification Before Committing
@@ -102,6 +102,7 @@ Follow `eslint.config.js`:
 ```bash
 npm run lint
 npm test
+npm run check:template
 AWS_REGION=us-east-1 ASTRO_TELEMETRY_DISABLED=1 XDG_CONFIG_HOME=/tmp npm run build
 ```
 

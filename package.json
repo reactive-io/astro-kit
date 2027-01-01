@@ -48,7 +48,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
-    "test": "TZ=UTC node --test \"kit/**/*.test.js\""
+    "test": "TZ=UTC node --test \"kit/**/*.test.js\"",
+    "sync:template": "node scripts/sync-template.js",
+    "check:template": "node scripts/sync-template.js --check"
   },
   "peerDependencies": {
     "astro": "^7.0.0"

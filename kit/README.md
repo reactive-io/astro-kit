@@ -469,4 +469,22 @@ Import once in your app's SCSS entry file:
 @use "astro-kit/scss";
 ```
 
+To override or add Bootstrap 6 theme colors, pass `$theme-colors` via `with (...)`. Overrides are deep-merged onto Astro Kit's defaults so untouched colors and tokens are preserved. Only `$theme-colors` is exposed for Sass configuration.
+
+```scss
+@use "astro-kit/scss" with (
+  $theme-colors: (
+    "primary": (
+      "base": var(--emerald-500),
+      "fg": light-dark(var(--emerald-600), var(--emerald-300)),
+    ),
+    "brand": (
+      "base": var(--purple-500),
+      "fg": light-dark(var(--purple-600), var(--purple-300)),
+      "contrast": var(--white),
+    ),
+  )
+);
+```
+
 Includes Bootstrap 6 with Astro Kit's theme tokens, Bootstrap Icons, light/dark/`auto` system preference support via `data-bs-theme`, `.kit-theme-light` / `.kit-theme-dark` visibility helpers, and fixes for Bootstrap 6 dialogs/menus/collapse/icons.
