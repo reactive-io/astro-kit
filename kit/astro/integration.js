@@ -255,6 +255,9 @@ export default function astroKit({
 
         const nextConfig = {
           vite: {
+            optimizeDeps: {
+              exclude: ['astro-kit', 'astro-kit/astro/client'],
+            },
             ssr: {
               noExternal: ['astro-kit'],
             },

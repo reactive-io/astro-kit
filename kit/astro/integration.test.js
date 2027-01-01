@@ -42,6 +42,7 @@ test('astroKit resolves appName from host package.json, injects default routes, 
     assert.strictEqual(middlewares[1].order, 'post');
     assert.match(String(middlewares[1].entrypoint), /middleware\/post\.js$/);
 
+    assert.deepStrictEqual(updated.vite.optimizeDeps.exclude, ['astro-kit', 'astro-kit/astro/client']);
     assert.deepStrictEqual(updated.vite.ssr.noExternal, ['astro-kit']);
     assert.strictEqual(updated.vite.build.assetsInlineLimit, 0);
     assert.strictEqual(updated.vite.define.__ASTRO_KIT_APP_NAME__, JSON.stringify('my-app'));
