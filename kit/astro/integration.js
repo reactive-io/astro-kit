@@ -4,9 +4,13 @@ import { fileURLToPath } from 'node:url';
 import { envField } from 'astro/config';
 
 import { SESSION_DEFAULT_TTL, sessionConfig } from './session-config.js';
+import { assertUtcTimezone } from '../middleware/utc-core.js';
 
 const VIRTUAL_PAGES_ID = 'virtual:astro-kit/pages';
 const RESOLVED_VIRTUAL_PAGES_ID = `\0${VIRTUAL_PAGES_ID}`;
+
+const VIRTUAL_CSP_ID = 'virtual:astro-kit/csp';
+const RESOLVED_VIRTUAL_CSP_ID = `\0${VIRTUAL_CSP_ID}`;
 
 const PAGE_EXTENSIONS = ['.astro', '.js', '.ts', '.md', '.mdx'];
 
@@ -76,8 +80,9 @@ function hostHasRoute(srcDirUrl, name) {
 
 function buildEnvSchema({ cognito, dynamodbSession, s3 }) {
   const schema = {
-    APP_DEFAULT_TIMEZONE: envField.string({ context: 'server', access: 'public' }),
-    AWS_REGION: envField.string({ context: 'server', access: 'public' }),
+    APP_DEFAULT_TIMEZONE: envField.string({ context: 'server', access: 'public', default: 'US/Eastern' }),
+    AWS_REGION: envField.string({ context: 'server', access: 'public', default: 'us-east-1' }),
+    AWS_PROFILE: envField.string({ context: 'server', access: 'public', optional: true }),
   };
 
   if (cognito) {
@@ -137,6 +142,49 @@ function createPagesVirtualPlugin(pagesDir, injectedRoutes) {
   };
 }
 
+function createCspVirtualPlugin({ csp, s3, s3Buckets }) {
+  return {
+    name: 'astro-kit:csp',
+    resolveId(id) {
+      if (id === VIRTUAL_CSP_ID) return RESOLVED_VIRTUAL_CSP_ID;
+      return undefined;
+    },
+    load(id) {
+      if (id === RESOLVED_VIRTUAL_CSP_ID) {
+        if (csp === false) {
+          return [
+            'export const cspEnabled = false;',
+            'export const cspOptions = {};',
+            'export const defaultS3Bucket = undefined;',
+            'export const awsRegion = undefined;',
+            'export const extraS3Buckets = [];',
+          ].join('\n');
+        }
+
+        const envImports = [];
+        const needDefaultBucket = Boolean(s3);
+        const needRegion = Boolean(s3) || s3Buckets.length > 0;
+        if (needRegion) envImports.push('AWS_REGION');
+        if (needDefaultBucket) envImports.push('AWS_S3_DEFAULT_BUCKET_NAME');
+
+        const lines = [];
+        if (envImports.length > 0) {
+          lines.push(`import { ${envImports.join(', ')} } from 'astro:env/server';`);
+        }
+        lines.push(
+          'export const cspEnabled = true;',
+          `export const cspOptions = ${JSON.stringify(csp && typeof csp === 'object' ? csp : {})};`,
+          `export const defaultS3Bucket = ${needDefaultBucket ? 'AWS_S3_DEFAULT_BUCKET_NAME' : 'undefined'};`,
+          `export const awsRegion = ${needRegion ? 'AWS_REGION' : 'undefined'};`,
+          `export const extraS3Buckets = ${JSON.stringify(s3Buckets)};`,
+        );
+        return lines.join('\n');
+      }
+      return undefined;
+    },
+  };
+}
+
 export default function astroKit({
   name,
   cookieName,
@@ -145,14 +193,36 @@ export default function astroKit({
   inlineStylesheets = 'never',
   cognito = true,
   s3 = true,
+  s3Buckets = [],
   dynamodbSession = true,
   envSchema = true,
   routes = true,
+  middleware = true,
+  csp = {},
 } = {}) {
   return {
     name: 'astro-kit',
     hooks: {
-      'astro:config:setup'({ config, updateConfig, injectRoute }) {
+      'astro:config:setup'({ config, updateConfig, injectRoute, addMiddleware }) {
+        assertUtcTimezone();
+
+        if (middleware !== false) {
+          addMiddleware?.({
+            order: 'pre',
+            entrypoint: new URL('../middleware/pre.js', import.meta.url),
+          });
+          addMiddleware?.({
+            order: 'post',
+            entrypoint: new URL('../middleware/post.js', import.meta.url),
+          });
+        }
+        else {
+          addMiddleware?.({
+            order: 'pre',
+            entrypoint: new URL('../middleware/utc.js', import.meta.url),
+          });
+        }
+
         const appName = name ?? readAppName(config.root) ?? 'astro-kit';
         const resolvedCookieName = cookieName ?? `${appName}-session`;
         const pagesDir = resolvePagesDir(config.root, config.srcDir);
@@ -195,7 +265,10 @@ export default function astroKit({
               __ASTRO_KIT_APP_NAME__: JSON.stringify(appName),
               __ASTRO_KIT_SESSION_COOKIE_NAME__: JSON.stringify(resolvedCookieName),
             },
-            plugins: [createPagesVirtualPlugin(pagesDir, injectedRoutes)],
+            plugins: [
+              createPagesVirtualPlugin(pagesDir, injectedRoutes),
+              createCspVirtualPlugin({ csp, s3, s3Buckets }),
+            ],
           },
         };
 

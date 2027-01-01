@@ -15,6 +15,11 @@ export default defineConfig({
     mode: 'standalone',
   }),
   integrations: [
-    astroKit({ sessionTtl: ASTRO_SESSION_TTL }),
+    astroKit({
+      sessionTtl: ASTRO_SESSION_TTL,
+      csp: {
+        imgSrc: ['https://*.googleusercontent.com'],
+      },
+    }),
   ],
 });

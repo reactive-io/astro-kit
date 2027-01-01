@@ -4,8 +4,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "TZ=UTC node --env-file-if-exists=.env.development --env-file-if-exists=.env ./node_modules/.bin/astro dev",
+    "build": "TZ=UTC node --env-file-if-exists=.env.production --env-file-if-exists=.env ./node_modules/.bin/astro build",
+    "start": "TZ=UTC node ./dist/server/entry.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint ."

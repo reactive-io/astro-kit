@@ -1,3 +1,21 @@
+export function buildS3Origins({ defaultBucket, extraBuckets = [], region } = {}) {
+  const origins = new Set();
+
+  if (defaultBucket && region) {
+    origins.add(`https://${defaultBucket}.s3.${region}.amazonaws.com`);
+  }
+
+  for (const entry of extraBuckets) {
+    const bucket = typeof entry === 'string' ? entry : entry?.bucket;
+    const entryRegion = (typeof entry === 'object' && entry?.region) || region;
+    if (bucket && entryRegion) {
+      origins.add(`https://${bucket}.s3.${entryRegion}.amazonaws.com`);
+    }
+  }
+
+  return [...origins];
+}
+
 export default function createSecurityCspHandler({
   scriptSrc = [],
   styleSrc = [],

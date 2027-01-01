@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 
-import createSecurityCspHandler from './security-csp.js';
+import createSecurityCspHandler, { buildS3Origins } from './security-csp.js';
 
 test('createSecurityCspHandler applies strict production headers by default', async () => {
   const handler = createSecurityCspHandler({ isDev: false });
@@ -81,4 +81,34 @@ test('createSecurityCspHandler respects unauthenticated, prerendered, and explic
 
   const customRes = await handler({}, async () => new Response('ok', { headers: { 'Cache-Control': 'private, max-age=60' } }));
   assert.strictEqual(customRes.headers.get('Cache-Control'), 'private, max-age=60');
+});
+
+test('buildS3Origins builds deduplicated default and extra bucket origins', () => {
+  assert.deepStrictEqual(buildS3Origins(), []);
+  assert.deepStrictEqual(
+    buildS3Origins({ defaultBucket: 'main-bucket', region: 'us-east-1' }),
+    ['https://main-bucket.s3.us-east-1.amazonaws.com'],
+  );
+  assert.deepStrictEqual(
+    buildS3Origins({
+      defaultBucket: 'main-bucket',
+      extraBuckets: [
+        'main-bucket',
+        'assets-bucket',
+        { bucket: 'west-bucket', region: 'us-west-2' },
+        { bucket: 'empty-region' },
+      ],
+      region: 'us-east-1',
+    }),
+    [
+      'https://main-bucket.s3.us-east-1.amazonaws.com',
+      'https://assets-bucket.s3.us-east-1.amazonaws.com',
+      'https://west-bucket.s3.us-west-2.amazonaws.com',
+      'https://empty-region.s3.us-east-1.amazonaws.com',
+    ],
+  );
+  assert.deepStrictEqual(
+    buildS3Origins({ extraBuckets: [{ bucket: 'west-bucket', region: 'us-west-2' }] }),
+    ['https://west-bucket.s3.us-west-2.amazonaws.com'],
+  );
 });

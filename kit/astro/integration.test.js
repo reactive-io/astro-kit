@@ -6,10 +6,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import astroKit from './integration.js';
+import { assertUtcTimezone } from '../middleware/utc-core.js';
 
 function runSetup(integration, config) {
   let updated;
   const injected = [];
+  const middlewares = [];
   integration.hooks['astro:config:setup']({
     config,
     updateConfig(next) {
@@ -18,8 +20,11 @@ function runSetup(integration, config) {
     injectRoute(route) {
       injected.push(route);
     },
+    addMiddleware(middleware) {
+      middlewares.push(middleware);
+    },
   });
-  return { updated, injected };
+  return { updated, injected, middlewares };
 }
 
 test('astroKit resolves appName from host package.json, injects default routes, and configures virtual pages plugin', () => {
@@ -29,7 +34,13 @@ test('astroKit resolves appName from host package.json, injects default routes, 
     const rootUrl = pathToFileURL(`${dir}/`);
     const srcDirUrl = pathToFileURL(`${dir}/app/`);
 
-    const { updated, injected } = runSetup(astroKit(), { root: rootUrl, srcDir: srcDirUrl });
+    const { updated, injected, middlewares } = runSetup(astroKit(), { root: rootUrl, srcDir: srcDirUrl });
+
+    assert.strictEqual(middlewares.length, 2);
+    assert.strictEqual(middlewares[0].order, 'pre');
+    assert.match(String(middlewares[0].entrypoint), /middleware\/pre\.js$/);
+    assert.strictEqual(middlewares[1].order, 'post');
+    assert.match(String(middlewares[1].entrypoint), /middleware\/post\.js$/);
 
     assert.deepStrictEqual(updated.vite.ssr.noExternal, ['astro-kit']);
     assert.strictEqual(updated.vite.build.assetsInlineLimit, 0);
@@ -56,6 +67,16 @@ test('astroKit resolves appName from host package.json, injects default routes, 
     assert.match(loaded, /"\/authorize": __injected_1,/);
     assert.match(loaded, /"\/logout": __injected_2,/);
     assert.match(loaded, /"\/": __injected_3,/);
+
+    const cspPlugin = updated.vite.plugins[1];
+    assert.strictEqual(cspPlugin.resolveId('virtual:astro-kit/csp'), '\0virtual:astro-kit/csp');
+    assert.strictEqual(cspPlugin.resolveId('virtual:other'), undefined);
+    const cspLoaded = cspPlugin.load('\0virtual:astro-kit/csp');
+    assert.match(cspLoaded, /import \{ AWS_REGION, AWS_S3_DEFAULT_BUCKET_NAME \} from 'astro:env\/server';/);
+    assert.match(cspLoaded, /export const cspEnabled = true;/);
+    assert.match(cspLoaded, /export const defaultS3Bucket = AWS_S3_DEFAULT_BUCKET_NAME;/);
+    assert.match(cspLoaded, /export const awsRegion = AWS_REGION;/);
+    assert.match(cspLoaded, /export const extraS3Buckets = \[\];/);
   }
   finally {
     rmSync(dir, { recursive: true, force: true });
@@ -85,7 +106,11 @@ test('astroKit honors explicit name, cookieName, /src/pages, and feature flags',
     assert.strictEqual(updated.session, undefined);
 
     const schemaKeys = Object.keys(updated.env.schema).sort();
-    assert.deepStrictEqual(schemaKeys, ['APP_DEFAULT_TIMEZONE', 'AWS_REGION']);
+    assert.deepStrictEqual(schemaKeys, ['APP_DEFAULT_TIMEZONE', 'AWS_PROFILE', 'AWS_REGION']);
+    assert.strictEqual(process.env.TZ, 'UTC');
+    assert.strictEqual(updated.env.schema.APP_DEFAULT_TIMEZONE.default, 'US/Eastern');
+    assert.strictEqual(updated.env.schema.AWS_REGION.default, 'us-east-1');
+    assert.strictEqual(updated.env.schema.AWS_PROFILE.optional, true);
 
     assert.deepStrictEqual(injected.map(r => r.pattern), ['/health']);
 
@@ -156,4 +181,44 @@ test('astroKit respects existing custom session driver, inlineStylesheets: false
   assert.strictEqual(updated.env, undefined);
   assert.strictEqual(updated.vite.define.__ASTRO_KIT_APP_NAME__, JSON.stringify('astro-kit'));
   assert.strictEqual(updated.vite.define.__ASTRO_KIT_SESSION_COOKIE_NAME__, JSON.stringify('astro-kit-session'));
+});
+
+test('astroKit configures virtual csp plugin for s3Buckets, custom csp, s3: false, csp: false, and middleware: false', () => {
+  const { updated: custom, middlewares: customMiddlewares } = runSetup(
+    astroKit({
+      s3Buckets: ['extra-bucket', { bucket: 'west-bucket', region: 'us-west-2' }],
+      csp: { imgSrc: ['https://*.googleusercontent.com'] },
+    }),
+    {},
+  );
+  assert.strictEqual(customMiddlewares.length, 2);
+  const customCsp = custom.vite.plugins[1].load('\0virtual:astro-kit/csp');
+  assert.match(customCsp, /import \{ AWS_REGION, AWS_S3_DEFAULT_BUCKET_NAME \} from 'astro:env\/server';/);
+  assert.match(customCsp, /"imgSrc":\["https:\/\/\*\.googleusercontent\.com"\]/);
+  assert.match(customCsp, /"extra-bucket"/);
+  assert.match(customCsp, /"west-bucket"/);
+
+  const { updated: noS3 } = runSetup(astroKit({ s3: false }), {});
+  const noS3Csp = noS3.vite.plugins[1].load('\0virtual:astro-kit/csp');
+  assert.doesNotMatch(noS3Csp, /astro:env\/server/);
+  assert.match(noS3Csp, /export const defaultS3Bucket = undefined;/);
+  assert.match(noS3Csp, /export const awsRegion = undefined;/);
+
+  const { updated: noCsp, middlewares: noCspMiddlewares } = runSetup(
+    astroKit({ csp: false, middleware: false }),
+    {},
+  );
+  assert.strictEqual(noCspMiddlewares.length, 1);
+  assert.strictEqual(noCspMiddlewares[0].order, 'pre');
+  assert.match(String(noCspMiddlewares[0].entrypoint), /middleware\/utc\.js$/);
+  const noCspLoaded = noCsp.vite.plugins[1].load('\0virtual:astro-kit/csp');
+  assert.doesNotMatch(noCspLoaded, /astro:env\/server/);
+  assert.match(noCspLoaded, /export const cspEnabled = false;/);
+});
+
+test('assertUtcTimezone accepts UTC and Etc/UTC and throws for non-UTC zones', () => {
+  assert.doesNotThrow(() => assertUtcTimezone('UTC'));
+  assert.doesNotThrow(() => assertUtcTimezone('Etc/UTC'));
+  assert.throws(() => assertUtcTimezone('America/Chicago'), /requires the server timezone to be UTC/);
+  assert.throws(() => assertUtcTimezone('Europe/London'), /requires the server timezone to be UTC/);
 });

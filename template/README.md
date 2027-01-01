@@ -1,66 +1,63 @@
 # Astro Kit Starter App
 
+A clean Astro 7 SSR starter app powered by [`astro-kit`](https://github.com/reactive-io/astro-kit) (Bootstrap 6 + Light DOM Web Components + AWS Cognito/DynamoDB/S3).
+
 ## Project Structure
 
-Inside this Astro Kit project, you'll see the following folders and files:
-
 ```text
-├── app/                <- Your app code lives here
-│   ├── actions/
-│   │   ├── index.js
-│   │   └── profile.js
-│   ├── assets/
-│   │   ├── images/
-│   │   └── scss/
-│   ├── components/
-│   │   └── layout/
-│   ├── layouts/
-│   │   ├── Authenticated.astro
-│   │   └── Unauthenticated.astro
-│   ├── middleware/
-│   │   ├── admin.js
-│   │   ├── index.js
-│   │   └── session.js
-│   └── pages/
-│       └── home.astro
-├── web/                <- Static assets (favicon, robots.txt, images)
-├── astro.config.mjs    <- Astro configuration (uses `astroKit()` integration)
-├── .env.example        <- Required environment variable template
+├── app/                <- Your app code
+│   ├── actions/        <- Server actions (index.js, profile.js)
+│   ├── assets/         <- App images & SCSS (application.scss)
+│   ├── components/     <- App-specific layout/branding components
+│   ├── layouts/        <- Authenticated.astro & Unauthenticated.astro
+│   ├── middleware/     <- index.js (CSP & sequence), session.js, admin.js
+│   └── pages/          <- Routes (.astro / .js)
+├── web/                <- Static files (favicon.svg, robots.txt)
+├── AGENTS.md           <- Guidance entrypoint for AI coding agents
+├── astro.config.mjs    <- Astro config using astroKit() integration
+├── .env.example        <- Required environment variables
 └── package.json
 ```
 
-Astro looks for `.astro`, `.js`, or `.md` files in the `app/pages/` directory. Each page is exposed as a route based on its file name.
+Core plumbing routes (`/health`, `/authorize`, `/logout`, `/`) are injected automatically by `astroKit()`. Creating a matching file in `app/pages/` overrides any injected route.
 
 ## Commands
 
-All commands are run from the root of the project, from a terminal:
+| Command | Action |
+| :-- | :-- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Start local dev server at `localhost:4321` |
+| `npm run build` | Build production server to `./dist/` |
+| `npm start` | Start production server (`TZ=UTC`) |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run lint`            | Run ESLint across the repository                 |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## Generating The Astro Key
-
-Run `npx astro create-key` to generate a security key, then save it as the `ASTRO_KEY` environment variable.
-
-## Setting Environment Variables
-
-Copy `.env.example` into your environment files:
+## Upgrading `astro-kit`
 
 ```bash
-cp .env.example .env.development
-cp .env.example .env.production
+npm install github:reactive-io/astro-kit#main
 ```
 
-You can also create a shared `.env` file for common values. See `.env.example` for the full list of variables expected by `astro-kit`.
+All `astro-kit` components, middleware, AWS helpers, styles, and injected routes update in `node_modules/astro-kit/`. Your `app/` files are never overwritten.
+
+## Documentation
+
+- **Full Component & API Reference:** `node_modules/astro-kit/kit/README.md` (or [on GitHub](https://github.com/reactive-io/astro-kit/blob/main/kit/README.md))
+- **AI Agent Guide:** `node_modules/astro-kit/kit/AGENTS.md` (referenced from [`AGENTS.md`](./AGENTS.md))
+
+## Environment Setup
+
+1. Generate an Astro encryption key (used by Astro Server Islands, `secureProps`, action `_p` payloads, and auth state cookies):
+
+   ```bash
+   npx astro create-key
+   ```
+
+2. Copy `.env.example` to `.env.development` / `.env.production` (and optionally `.env` for shared values) and fill in `ASTRO_KEY` and your AWS Cognito / DynamoDB / S3 settings. (`APP_DEFAULT_TIMEZONE` defaults to `'US/Eastern'`, `AWS_REGION` to `'us-east-1'`, `AWS_PROFILE` is optional, and `TZ=UTC` is enforced automatically.)
 
 ## VS Code Debugger Setup
+
+Since `npm run dev` preloads `.env.development` and `.env` directly into Node (`--env-file-if-exists`), you don't need to duplicate environment variables in `launch.json`:
 
 ```json
 {
@@ -70,13 +67,7 @@ You can also create a shared `.env` file for common values. See `.env.example` f
       "name": "Development",
       "type": "node-terminal",
       "request": "launch",
-      "command": "./node_modules/.bin/astro dev",
-      "env": {
-        "TZ": "UTC",
-        "ASTRO_KEY": "<run `npx astro create-key` and use that value>",
-        "AWS_REGION": "<AWS_REGION>",
-        "AWS_PROFILE": "<AWS_PROFILE>"
-      }
+      "command": "npm run dev"
     }
   ]
 }

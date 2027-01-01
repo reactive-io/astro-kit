@@ -1,4 +1,4 @@
-import { AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
+import { AWS_REGION, AWS_PROFILE, AWS_S3_DEFAULT_BUCKET_NAME } from 'astro:env/server';
 
 import { basename, dirname, extname } from 'node:path/posix';
 
@@ -8,7 +8,10 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 
 const CREDENTIAL_ERROR_NAMES = new Set(['TokenProviderError', 'CredentialsProviderError', 'ExpiredTokenException', 'ExpiredToken']);
 
-export const s3Client = new S3Client();
+export const s3Client = new S3Client({
+  region: AWS_REGION,
+  ...(AWS_PROFILE ? { profile: AWS_PROFILE } : {}),
+});
 
 async function resolveUrls(Bucket, Key, { includePreviewUrl, includeDownloadUrl, includeDeleteUrl } = {}) {
   const [previewUrl, downloadUrl, deleteUrl] = await Promise.all([

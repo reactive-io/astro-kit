@@ -42,12 +42,13 @@
     "./assets/scss/style.scss": "./kit/assets/scss/style.scss"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "TZ=UTC node --env-file-if-exists=.env.development --env-file-if-exists=.env ./node_modules/.bin/astro dev",
+    "build": "TZ=UTC node --env-file-if-exists=.env.production --env-file-if-exists=.env ./node_modules/.bin/astro build",
+    "start": "TZ=UTC node ./dist/server/entry.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
-    "test": "node --test \"kit/**/*.test.js\""
+    "test": "TZ=UTC node --test \"kit/**/*.test.js\""
   },
   "peerDependencies": {
     "astro": "^7.0.0"
