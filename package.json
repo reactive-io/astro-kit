@@ -2,6 +2,7 @@
   "type": "module",
   "name": "astro-kit",
   "version": "1.0.0",
+  "license": "MIT-0",
   "files": [
     "kit/**/*",
     "!kit/**/*.test.js"

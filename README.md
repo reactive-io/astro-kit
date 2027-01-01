@@ -149,4 +149,4 @@ See the **[full Component & API Reference (`kit/README.md`)](./kit/README.md)** 
 
 ## License
 
-[MIT-0](./kit/LICENSE)
+[MIT-0](./LICENSE)
